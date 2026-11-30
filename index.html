@@ -575,8 +575,11 @@ const EMO = /(?:\p{RI}\p{RI}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier}|
 const EMO1 = new RegExp(EMO.source, 'u');
 const cp = (e, keepFE) => [...e].map(c => c.codePointAt(0).toString(16)).filter(h => keepFE || h !== 'fe0f').join('-');
 const BROKEN = new Set();
-const CDN = 'https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/';
-window.mmImgErr = img => { const e = img.dataset.e; if (!img.dataset.t) { img.dataset.t = 1; const alt = CDN + cp(e, true) + '.webp'; if (alt !== img.src) { img.src = alt; return; } } BROKEN.add(e); const sp = document.createElement('span'); sp.className = 'raw'; sp.textContent = e; img.replaceWith(sp); };
+const CDN = 'https://registry.npmmirror.com/@lobehub/fluent-emoji-3d/1.1.0/files/assets/';
+const CDN2 = 'https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/';
+window.mmImgErr = img => { const e = img.dataset.e, t = +(img.dataset.t || 0);
+  const tries = [CDN + cp(e) + '.webp', CDN + cp(e, true) + '.webp', CDN2 + cp(e) + '.webp', CDN2 + cp(e, true) + '.webp'].filter((u, i, a) => a.indexOf(u) === i);
+  if (t + 1 < tries.length) { img.dataset.t = t + 1; img.src = tries[t + 1]; return; } BROKEN.add(e); const sp = document.createElement('span'); sp.className = 'raw'; sp.textContent = e; img.replaceWith(sp); };
 function emojify(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && !n.parentElement.closest('input,textarea,script,style,.raw') && EMO1.test(n.data) ? 1 : 2 });
   const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
