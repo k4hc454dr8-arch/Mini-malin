@@ -314,6 +314,9 @@ function renderSettings() {
 
 /* ---------- PROFIL & PROGRESSION ---------- */
 const AVATARS = [['🦸‍♂️','Captain Éclair'],['🦸‍♀️','Super Étoile'],['🦸🏾‍♂️','Turbo Man'],['🦸🏽‍♀️','Miss Tornade'],['🦹‍♂️','Ombre Ninja'],['🦹🏻‍♀️','Lady Flash'],['🥷','Ninja Malin'],['🤖','Robo Héros'],['🧙‍♂️','Super Magicien'],['🧚‍♀️','Fée Lumière'],['🧜🏾‍♀️','Reine des Mers'],['🦖','Dino Force']];
+// Prononciation des noms de héros (façon anglaise, sans accent français)
+const HERO_SAY = { 'Captain Éclair': 'Kaptène Éclair', 'Turbo Man': 'Turbo Manne', 'Ombre Ninja': 'Ombre Ninn-dja', 'Lady Flash': 'Lédi Flache', 'Ninja Malin': 'Ninn-dja Malin' };
+const heroSay = h => HERO_SAY[h] || h;
 const prof = Object.assign({ name: '', av: AVATARS[0][0], hero: AVATARS[0][1] }, load('mm_profile', {}));
 if (!AVATARS.some(a => a[0] === prof.av)) { prof.av = AVATARS[0][0]; prof.hero = AVATARS[0][1]; }
 let stars = load('mm_stars', 0);
@@ -456,7 +459,7 @@ function openProfile() {
   $('#avs').innerHTML = AVATARS.map(([a, n]) => `<button data-a="${a}" data-h="${n}" class="${a === tmpAv ? 'sel' : ''}">${a}<span class="hn">${n}</span></button>`).join('');
   show('profile');
 }
-$('#avs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tmpAv = b.dataset.a; tmpHero = b.dataset.h; speak(`${tmpHero} !`); document.querySelectorAll('#avs button').forEach(x => x.classList.toggle('sel', x === b)); };
+$('#avs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tmpAv = b.dataset.a; tmpHero = b.dataset.h; speak(`${heroSay(tmpHero)} !`); document.querySelectorAll('#avs button').forEach(x => x.classList.toggle('sel', x === b)); };
 $('#pListen').onclick = () => { const t = $('#psay').value.trim() || $('#pname').value.trim(); speak(t ? `Bonjour ${t} !` : 'Écris ton prénom !'); };
 $('#psave').onclick = () => {
   const n = $('#pname').value.trim().slice(0, 14); if (!n) { $('#pname').focus(); speak('Écris ton prénom !'); return; }
@@ -542,7 +545,7 @@ function celebrate() {
   $('#sNext').textContent = last ? 'Retour aux niveaux' : 'Niveau suivant ➜';
   st.querySelectorAll('.hero,.crown,.hname').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
   st.classList.add('on'); sndWin();
-  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! Tu es le roi des mini malins !` : `Bravo ${kid()} ! ${prof.hero || 'Super héros'} a gagné ! Tu passes en ${LEVELS[level].t} ! Tout le monde applaudit le champion !`);
+  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! Tu es le roi des mini malins !` : `Bravo ${kid()} ! ${heroSay(prof.hero) || 'Super héros'} a gagné ! Tu passes en ${LEVELS[level].t} ! Tout le monde applaudit le champion !`);
   let n = 0; const fw = setInterval(() => { if (!st.classList.contains('on') || n++ > 8) return clearInterval(fw); firework(st); }, 450);
 }
 function firework(st) {
