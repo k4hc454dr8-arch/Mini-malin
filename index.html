@@ -110,6 +110,13 @@
   .avs button { font-size: 46px; font-family: inherit; border: 3px solid transparent; background: #fff; border-radius: 22px; padding: 6px 0; box-shadow: 0 5px 0 #d0ebff; }
   .avs button.sel { border-color: #ff9f1c; background: #fff4e0; transform: scale(1.06); }
 
+  /* Qui joue */
+  #kids { overflow-y: auto; }
+  .kidlist { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; margin: 10px 0 16px; }
+  .kid { display: flex; gap: 10px; align-items: center; }
+  .kgo { flex: 1; display: flex; align-items: center; gap: 14px; border: 0; border-radius: 28px; background: #fff; padding: 10px 18px; font: inherit; color: #2b2150; box-shadow: 0 7px 0 #9bd4f5; min-height: 88px; text-align: left; }
+  .kgo:active { transform: translateY(5px); box-shadow: 0 2px 0 #9bd4f5; }
+  .kav { font-size: 56px; line-height: 1; } .kn { font-size: 26px; font-weight: 700; flex: 1; } .ks { font-size: 18px; font-weight: 700; white-space: nowrap; }
   /* Carte des niveaux */
   .ltitle { font-size: 34px; font-weight: 700; color: #fff; text-shadow: 0 3px 0 #1c5d99; margin: 6px 0 2px; text-align: center; }
   .levels { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; margin-top: 12px; overflow-y: auto; padding: 4px 4px 24vh; }
@@ -160,7 +167,8 @@
 
 <!-- PROFIL -->
 <div class="screen" id="profile">
-  <div class="logo">Mini Malins</div>
+  <div class="top"><button class="round" id="pBack" aria-label="Retour">⬅️</button><span></span></div>
+  <div class="logo" style="margin-top:0">Mini Malins</div>
   <div class="sub">Comment tu t'appelles ?</div>
   <div class="form">
     <input class="text" id="pname" maxlength="14" placeholder="Ton prénom" autocomplete="off">
@@ -170,8 +178,16 @@
       <input class="text" id="psay" maxlength="24" placeholder="Prononciation (facultatif)" autocomplete="off" style="font-size:20px;padding:10px">
     </div>
     <div class="box"><h3>Choisis ton super-héros</h3><div class="avs" id="avs"></div></div>
-    <div style="text-align:center;margin-top:14px"><button class="btn alt" id="psave">C'est parti !</button></div>
+    <div style="text-align:center;margin-top:14px"><button class="btn alt" id="psave">C'est parti !</button><br><button class="btn small" id="pDel" style="background:#fa5252;box-shadow:0 6px 0 #c92a2a">Supprimer ce profil</button></div>
   </div>
+</div>
+
+<!-- QUI JOUE ? -->
+<div class="screen" id="kids">
+  <div class="logo">Mini Malins</div>
+  <div class="sub">Qui joue ?</div>
+  <div class="kidlist" id="kidList"></div>
+  <button class="btn" id="addKid">➕ Ajouter un enfant</button>
 </div>
 
 <!-- ACCUEIL -->
@@ -315,12 +331,19 @@ function renderSettings() {
 /* ---------- PROFIL & PROGRESSION ---------- */
 const AVATARS = [['🦸‍♂️','Captain Éclair'],['🦸‍♀️','Super Étoile'],['🦸🏾‍♂️','Turbo Man'],['🦸🏽‍♀️','Miss Tornade'],['🦹‍♂️','Ombre Ninja'],['🦹🏻‍♀️','Lady Flash'],['🥷','Ninja Malin'],['🤖','Robo Héros'],['🧙‍♂️','Super Magicien'],['🧚‍♀️','Fée Lumière'],['🧜🏾‍♀️','Reine des Mers'],['🦖','Dino Force']];
 // Prononciation des noms de héros (façon anglaise, sans accent français)
-const HERO_SAY = { 'Captain Éclair': 'Kaptène Éclair', 'Turbo Man': 'Turbo Manne', 'Ombre Ninja': 'Ombre Ninn-dja', 'Lady Flash': 'Lédi Flache', 'Ninja Malin': 'Ninn-dja Malin' };
-const heroSay = h => HERO_SAY[h] || h;
-const prof = Object.assign({ name: '', av: AVATARS[0][0], hero: AVATARS[0][1] }, load('mm_profile', {}));
-if (!AVATARS.some(a => a[0] === prof.av)) { prof.av = AVATARS[0][0]; prof.hero = AVATARS[0][1]; }
-let stars = load('mm_stars', 0);
-const prog = load('mm_prog', {}); // { lettres: { open: 1, best: { 1: 18 } } }
+const HERO_SAY = { 'Captain Éclair': [['Captain', 'en'], ['Éclair', 'fr']], 'Turbo Man': [['Turbo Man', 'en']], 'Ombre Ninja': [['Ombre', 'fr'], ['Ninja', 'en']], 'Lady Flash': [['Lady Flash', 'en']], 'Ninja Malin': [['Ninja', 'en'], ['Malin', 'fr']] };
+const heroParts = h => HERO_SAY[h] || [[h || 'Super héros', 'fr']];
+// Plusieurs enfants : chacun a son prénom, son héros, ses étoiles et ses niveaux
+let kids = load('mm_kids', null);
+if (!Array.isArray(kids)) { // reprise de l'ancien profil unique
+  const old = load('mm_profile', {});
+  kids = old.name ? [Object.assign(old, { stars: load('mm_stars', 0), prog: load('mm_prog', {}) })] : [];
+}
+kids.forEach(k => { if (!AVATARS.some(a => a[0] === k.av)) { k.av = AVATARS[0][0]; k.hero = AVATARS[0][1]; } k.prog = k.prog || {}; k.stars = k.stars || 0; });
+let prof = null, stars = 0, prog = {}; // prog = { lettres: { open: 1, best: { 1: 18 } } }
+function useKid(i) { prof = kids[i]; stars = prof.stars; prog = prof.prog; store('mm_cur', i); }
+function saveKids() { if (prof) prof.stars = stars; store('mm_kids', kids); }
+if (kids.length) useKid(Math.min(load('mm_cur', 0), kids.length - 1));
 const P = g => (prog[g] = prog[g] || { open: 1, best: {} });
 const kid = () => prof.say || prof.name || 'champion';
 
@@ -453,18 +476,40 @@ function refreshHome() {
 function goHome() { hush(); refreshHome(); show('home'); }
 
 /* Profil */
-let tmpAv = prof.av, tmpHero = prof.hero;
-function openProfile() {
-  $('#pname').value = prof.name; $('#psay').value = prof.say || ''; tmpAv = prof.av; tmpHero = prof.hero;
+let tmpAv = AVATARS[0][0], tmpHero = AVATARS[0][1], editIdx = -1, delArmed = false;
+function openProfile(i = -1) {
+  editIdx = i; delArmed = false; const d = AVATARS[kids.length % AVATARS.length];
+  const k = kids[i] || { name: '', say: '', av: d[0], hero: d[1] };
+  $('#pname').value = k.name; $('#psay').value = k.say || ''; tmpAv = k.av; tmpHero = k.hero;
+  $('#pBack').style.visibility = kids.length ? 'visible' : 'hidden';
+  $('#pDel').style.display = i >= 0 && kids.length > 1 ? '' : 'none'; $('#pDel').textContent = 'Supprimer ce profil';
   $('#avs').innerHTML = AVATARS.map(([a, n]) => `<button data-a="${a}" data-h="${n}" class="${a === tmpAv ? 'sel' : ''}">${a}<span class="hn">${n}</span></button>`).join('');
   show('profile');
 }
-$('#avs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tmpAv = b.dataset.a; tmpHero = b.dataset.h; speak(`${heroSay(tmpHero)} !`); document.querySelectorAll('#avs button').forEach(x => x.classList.toggle('sel', x === b)); };
+$('#avs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tmpAv = b.dataset.a; tmpHero = b.dataset.h; speak(heroParts(tmpHero)); document.querySelectorAll('#avs button').forEach(x => x.classList.toggle('sel', x === b)); };
 $('#pListen').onclick = () => { const t = $('#psay').value.trim() || $('#pname').value.trim(); speak(t ? `Bonjour ${t} !` : 'Écris ton prénom !'); };
 $('#psave').onclick = () => {
   const n = $('#pname').value.trim().slice(0, 14); if (!n) { $('#pname').focus(); speak('Écris ton prénom !'); return; }
-  prof.name = n; prof.say = $('#psay').value.trim().slice(0, 24); prof.av = tmpAv; prof.hero = tmpHero; store('mm_profile', prof); goHome(); speak(`Bienvenue ${kid()} ! On va bien s'amuser !`);
+  const data = { name: n, say: $('#psay').value.trim().slice(0, 24), av: tmpAv, hero: tmpHero };
+  if (editIdx >= 0) { Object.assign(kids[editIdx], data); useKid(editIdx); }
+  else { kids.push(Object.assign(data, { stars: 0, prog: {} })); useKid(kids.length - 1); }
+  saveKids(); goHome(); speak(`Bienvenue ${kid()} ! On va bien s'amuser !`);
 };
+
+/* Qui joue ? */
+function openKids() {
+  hush();
+  $('#kidList').innerHTML = kids.map((k, i) => `<div class="kid"><button class="kgo" data-i="${i}"><span class="kav">${k.av}</span><span class="kn"></span><span class="ks">⭐ ${k.stars}</span></button><button class="round kedit" data-e="${i}" aria-label="Modifier">✏️</button></div>`).join('');
+  $('#kidList').querySelectorAll('.kn').forEach((e, i) => e.textContent = kids[i].name);
+  show('kids'); speak('Qui joue ?');
+}
+$('#kidList').onclick = e => { const g = e.target.closest('.kgo'), ed = e.target.closest('.kedit');
+  if (ed) return openProfile(+ed.dataset.e);
+  if (g) { useKid(+g.dataset.i); goHome(); speak(`Coucou ${kid()} !`); } };
+$('#addKid').onclick = () => openProfile(-1);
+$('#pBack').onclick = () => { if (kids.length) openKids(); };
+$('#pDel').onclick = () => { if (!delArmed) { delArmed = true; $('#pDel').textContent = 'Touche encore pour confirmer'; return; }
+  kids.splice(editIdx, 1); useKid(0); saveKids(); openKids(); };
 
 /* Carte des niveaux */
 let gameId = null, level = 1;
@@ -496,7 +541,7 @@ function next() {
       if (locked) return;
       if (o.ok) {
         locked = true; b.classList.add('good'); sndGood();
-        if (first) { good++; stars++; store('mm_stars', stars); }
+        if (first) { good++; stars++; saveKids(); }
         const praise = pick(PRAISE)(kid());
         $('#compl').textContent = first ? praise : 'Bien trouvé !';
         if (cur.show2) $('#show').textContent = cur.show2;
@@ -528,9 +573,9 @@ function finishLevel() {
   const p = P(gameId); p.best[level] = Math.max(p.best[level] || 0, good);
   if (good >= TO_PASS) {
     const unlocked = level === p.open && level < LEVELS.length; if (unlocked) p.open = level + 1;
-    store('mm_prog', prog); celebrate();
+    saveKids(); celebrate();
   } else {
-    store('mm_prog', prog);
+    saveKids();
     $('#endIcon').textContent = good >= TO_PASS - 4 ? '💪' : '🌱';
     $('#endMsg').innerHTML = `${esc(good)} bonnes réponses sur ${QUESTIONS_PER_LEVEL}.<br><span style="font-size:22px">Il en faut ${TO_PASS} pour passer au niveau suivant.</span>`;
     show('end'); speak(`Tu as eu ${good} bonnes réponses, ${kid()}. Il en faut ${TO_PASS}. Tu y es presque, on recommence ensemble !`);
@@ -545,7 +590,7 @@ function celebrate() {
   $('#sNext').textContent = last ? 'Retour aux niveaux' : 'Niveau suivant ➜';
   st.querySelectorAll('.hero,.crown,.hname').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
   st.classList.add('on'); sndWin();
-  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! Tu es le roi des mini malins !` : `Bravo ${kid()} ! ${heroSay(prof.hero) || 'Super héros'} a gagné ! Tu passes en ${LEVELS[level].t} ! Tout le monde applaudit le champion !`);
+  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! Tu es le roi des mini malins !` : [[`Bravo ${kid()} !`, 'fr'], ...heroParts(prof.hero), [`a gagné ! Tu passes en ${LEVELS[level].t} ! Tout le monde applaudit le champion !`, 'fr']]);
   let n = 0; const fw = setInterval(() => { if (!st.classList.contains('on') || n++ > 8) return clearInterval(fw); firework(st); }, 450);
 }
 function firework(st) {
@@ -557,7 +602,7 @@ $('#sNext').onclick = () => { $('#stage').classList.remove('on'); hush(); if (le
 
 /* Boutons */
 document.querySelectorAll('.tile').forEach(t => t.onclick = () => openMap(t.dataset.game));
-$('#editProfile').onclick = openProfile;
+$('#editProfile').onclick = openKids;
 $('#mapBack').onclick = goHome;
 $('#back').onclick = () => { hush(); openMap(gameId); };
 $('#repeat').onclick = () => cur && speak(cur.say);
@@ -573,7 +618,7 @@ $('#pitch').onchange = () => speak('Et voilà ma voix !');
 $('#testVoice').onclick = () => speak([['Bonjour ! Je suis ta copine Mini Malins.', 'fr'], ['Hello!', 'en']]);
 let resetArmed = false;
 $('#resetProg').onclick = () => { if (!resetArmed) { resetArmed = true; $('#resetNote').textContent = 'Touche encore une fois pour confirmer.'; return; }
-  resetArmed = false; for (const k in prog) delete prog[k]; store('mm_prog', prog); $('#resetNote').textContent = 'Niveaux remis à zéro.'; };
+  resetArmed = false; for (const k in prog) delete prog[k]; stars = 0; saveKids(); $('#resetNote').textContent = `Niveaux de ${prof.name} remis à zéro.`; };
 
 /* ---------- IMAGES 3D (Fluent Emoji, licence MIT) ---------- */
 const EMO = /(?:\p{RI}\p{RI}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier}|‍\p{Extended_Pictographic}️?|‍[♀♂]️?)*)/gu;
@@ -619,7 +664,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* Démarrage */
-if (prof.name) goHome(); else openProfile();
+if (!kids.length) openProfile(-1); else if (kids.length > 1) openKids(); else goHome();
 }
 </script>
 </body>
