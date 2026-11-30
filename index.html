@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#7fd3ff">
+<meta name="apple-mobile-web-app-title" content="Mini Malins">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <title>Mini Malins</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -136,6 +139,7 @@
   .stage .btn { position: relative; z-index: 2; }
   .firework { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: burst 1.2s ease-out forwards; }
   @keyframes burst { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
+  img.e3d { width: 1.15em; height: 1.15em; vertical-align: -0.2em; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
 </head>
@@ -486,7 +490,7 @@ function next() {
     b.onclick = () => {
       if (locked) return;
       if (o.ok) {
-        locked = true; b.classList.add('good');
+        locked = true; b.classList.add('good'); sndGood();
         if (first) { good++; stars++; store('mm_stars', stars); }
         const praise = pick(PRAISE)(kid());
         $('#compl').textContent = first ? praise : 'Bien trouvé !';
@@ -498,7 +502,7 @@ function next() {
         $('#count').textContent = `Question ${Math.min(qi + 1, QUESTIONS_PER_LEVEL)} / ${QUESTIONS_PER_LEVEL} · ✅ ${good}`;
         setTimeout(next, 3200);
       } else {
-        first = false; b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        first = false; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
         speak(pick(RETRY));
       }
     };
@@ -535,7 +539,7 @@ function celebrate() {
   $('#sMsg').textContent = last ? `Tu as réussi le niveau CP Champion en ${GAMES[gameId].name} ! Tu es un vrai expert !` : `${good}/${QUESTIONS_PER_LEVEL} ! Tu passes au niveau ${LEVELS[level].t} !`;
   $('#sNext').textContent = last ? 'Retour aux niveaux' : 'Niveau suivant ➜';
   st.querySelectorAll('.hero,.crown,.hname').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
-  st.classList.add('on');
+  st.classList.add('on'); sndWin();
   speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! Tu es le roi des mini malins !` : `Bravo ${kid()} ! ${prof.hero || 'Super héros'} a gagné ! Tu passes en ${LEVELS[level].t} ! Tout le monde applaudit le champion !`);
   let n = 0; const fw = setInterval(() => { if (!st.classList.contains('on') || n++ > 8) return clearInterval(fw); firework(st); }, 450);
 }
@@ -565,6 +569,46 @@ $('#testVoice').onclick = () => speak([['Bonjour ! Je suis ta copine Mini Malins
 let resetArmed = false;
 $('#resetProg').onclick = () => { if (!resetArmed) { resetArmed = true; $('#resetNote').textContent = 'Touche encore une fois pour confirmer.'; return; }
   resetArmed = false; for (const k in prog) delete prog[k]; store('mm_prog', prog); $('#resetNote').textContent = 'Niveaux remis à zéro.'; };
+
+/* ---------- IMAGES 3D (Fluent Emoji, licence MIT) ---------- */
+const EMO = /(?:\p{RI}\p{RI}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier}|‍\p{Extended_Pictographic}️?|‍[♀♂]️?)*)/gu;
+const EMO1 = new RegExp(EMO.source, 'u');
+const cp = (e, keepFE) => [...e].map(c => c.codePointAt(0).toString(16)).filter(h => keepFE || h !== 'fe0f').join('-');
+const BROKEN = new Set();
+const CDN = 'https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/';
+window.mmImgErr = img => { const e = img.dataset.e; if (!img.dataset.t) { img.dataset.t = 1; const alt = CDN + cp(e, true) + '.webp'; if (alt !== img.src) { img.src = alt; return; } } BROKEN.add(e); const sp = document.createElement('span'); sp.className = 'raw'; sp.textContent = e; img.replaceWith(sp); };
+function emojify(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && !n.parentElement.closest('input,textarea,script,style,.raw') && EMO1.test(n.data) ? 1 : 2 });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  for (const n of nodes) {
+    EMO.lastIndex = 0;
+    const frag = document.createDocumentFragment(); let last = 0, m;
+    while ((m = EMO.exec(n.data))) {
+      if (m.index > last) frag.append(n.data.slice(last, m.index));
+      if (BROKEN.has(m[0])) { const sp = document.createElement('span'); sp.className = 'raw'; sp.textContent = m[0]; frag.append(sp); last = m.index + m[0].length; continue; }
+      const im = document.createElement('img'); im.className = 'e3d'; im.alt = m[0]; im.dataset.e = m[0]; im.draggable = false;
+      im.setAttribute('onerror', 'mmImgErr(this)'); im.src = CDN + cp(m[0]) + '.webp'; frag.append(im); last = m.index + m[0].length;
+    }
+    if (last < n.data.length) frag.append(n.data.slice(last));
+    n.replaceWith(frag);
+  }
+  EMO.lastIndex = 0;
+}
+const mo = new MutationObserver(list => { for (const r of list) { if (r.type === 'characterData') { if (r.target.parentNode) emojify(r.target.parentNode); } else r.addedNodes.forEach(n => { if (n.nodeType === 1) emojify(n); else if (n.nodeType === 3 && n.parentNode) emojify(n.parentNode); }); } });
+emojify(document.body);
+mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+/* ---------- PETITS SONS ---------- */
+let actx = null;
+function tone(freqs, dur = .12, type = 'sine', vol = .18) {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+    freqs.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * dur;
+      o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur * 1.6);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur * 1.7); }); } catch {}
+}
+const sndGood = () => tone([660, 880, 1320], .09, 'triangle');
+const sndBad = () => tone([220, 170], .14, 'sine', .12);
+const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* Démarrage */
 if (prof.name) goHome(); else openProfile();
