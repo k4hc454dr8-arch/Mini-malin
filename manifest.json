@@ -1,0 +1,16 @@
+{
+  "name": "Mini Malins",
+  "short_name": "Mini Malins",
+  "description": "Jeux éducatifs pour les enfants de 3 à 7 ans : lettres, chiffres, le monde, anglais, l'heure, tracer, mémoire et puzzle.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#bfe9ff",
+  "theme_color": "#7fd3ff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
