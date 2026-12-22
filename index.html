@@ -151,7 +151,7 @@
   .firework { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: burst 1.2s ease-out forwards; }
   @keyframes burst { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
   img.e3d { width: 1.15em; height: 1.15em; vertical-align: -0.2em; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
-  /* Accueil : 8 jeux */
+  /* Accueil : 9 jeux */
   #home { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   #home .grid { flex: none; padding-bottom: 6px; }
   #home .tile { min-height: 128px; font-size: 19px; }
@@ -159,6 +159,9 @@
   .tile:nth-child(5) .em { animation-delay: 1.2s } .tile:nth-child(6) .em { animation-delay: 1.5s } .tile:nth-child(7) .em { animation-delay: 1.8s } .tile:nth-child(8) .em { animation-delay: 2.1s }
   .t5 { background: linear-gradient(160deg, #c3a6ff, #8b5cf6); --d: #6d28d9; } .t6 { background: linear-gradient(160deg, #ffa8d9, #e64980); --d: #a61e4d; }
   .t7 { background: linear-gradient(160deg, #66e0d0, #12b886); --d: #087f5b; } .t8 { background: linear-gradient(160deg, #ffd8a8, #f76707); --d: #c2410c; }
+  .t9 { background: linear-gradient(120deg, #ff5d73, #ff9f1c 28%, #2fb344 58%, #3b82f6 80%, #9c36b5); --d: #6b2a8f; } .t9, .t9 .score { text-shadow: 0 2px 3px rgba(0,0,0,.55); }
+  #home .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .mix { display: flex; align-items: center; justify-content: center; gap: 10px; } .mix .dot { width: 74px; height: 74px; }
   .stars { border: 0; font: inherit; font-size: 20px; font-weight: 700; color: #2b2150; }
   .stars:active { transform: translateY(4px); box-shadow: 0 1px 0 #9bd4f5; }
   .acc { font-size: .55em; margin-left: 2px; letter-spacing: -2px; }
@@ -269,6 +272,7 @@
   <div class="grid">
     <button class="tile t1" data-game="lettres"><span class="em">🔤</span>Lettres<span class="score" style="color:#fff" data-lv="lettres"></span></button>
     <button class="tile t2" data-game="chiffres"><span class="em">🔢</span>Chiffres<span class="score" style="color:#fff" data-lv="chiffres"></span></button>
+    <button class="tile t9" data-game="couleurs"><span class="em">🌈</span>Couleurs<span class="score" style="color:#fff" data-lv="couleurs"></span></button>
     <button class="tile t3" data-game="monde"><span class="em">🐶</span>Le monde<span class="score" style="color:#fff" data-lv="monde"></span></button>
     <button class="tile t4" data-game="anglais"><span class="em">🇬🇧</span>Anglais<span class="score" style="color:#fff" data-lv="anglais"></span></button>
     <button class="tile t5" data-game="heure"><span class="em">🕒</span>L'heure<span class="score" style="color:#fff" data-lv="heure"></span></button>
@@ -541,6 +545,13 @@ const GAMES = {
       if (r < .7) { const a = 5 + rnd(11), b = 1 + rnd(Math.min(a, 9)), n = a - b; return numQ(n, numsAround(n, 0, 15), `${a} − ${b} = ?`, `Combien font ${a} moins ${b} ?`, '', `${a} moins ${b}, ça fait ${n} !`); }
       const n = 20 + rnd(80); return numQ(n, [n + 10 > 99 ? n - 10 : n + 10, +String(n).split('').reverse().join('') === n ? n + 1 : +String(n).split('').reverse().join('')], `Où est le ${n} ?`, `Où est le nombre ${n} ?`, '', `Bravo, c'est ${n} !`); }
   ]},
+  couleurs: { name: 'Couleurs', gen: [
+    () => findColor(COLORS.slice(0, 4)),
+    () => findColor(COLORS.slice(0, 7)),
+    () => Math.random() < .5 ? findColor(COLORS) : colorOfThing(),
+    () => Math.random() < .55 ? thingOfColor() : oddColor(),
+    () => Math.random() < .6 ? mixColors() : shadeQ()
+  ]},
   monde: { name: 'Le monde', gen: [
     () => { if (Math.random() < .5) { const c = COLORS.slice(0, 4), g = pick(c); return { key: g[0], q: `Trouve le ${g[0]}`, say: `Trouve la couleur ${g[0]} !`, opts: shuffle([g, ...others(c, g)]).map(x => ({ html: dot(x[1]), ok: x === g })), explain: `C'est ${g[0]} !` }; }
       const a = ANIMALS.slice(0, 6), g = pick(a); return { key: g[0], q: `Où est ${g[0]} ?`, say: `Où est ${g[0]} ?`, opts: shuffle([g, ...others(a, g)]).map(x => ({ html: x[1], ok: x === g })), explain: `Voici ${g[0]} !` }; },
@@ -582,6 +593,31 @@ const GAMES = {
   ]}
 };
 
+/* ---------- COULEURS ---------- */
+const GRIS = ['gris', '#868e96'];
+const colorBy = n => n === 'gris' ? GRIS : COLORS.find(c => c[0] === n);
+const COLOR_THINGS = [['la pomme', '🍎', 'rouge'], ['la fraise', '🍓', 'rouge'], ['le ballon', '🎈', 'rouge'], ['la baleine', '🐳', 'bleu'], ['le dauphin', '🐬', 'bleu'], ['la robe', '👗', 'bleu'],
+  ['la banane', '🍌', 'jaune'], ["l'étoile", '⭐', 'jaune'], ['le concombre', '🥒', 'vert'], ['le brocoli', '🥦', 'vert'], ['le dinosaure', '🦖', 'vert'], ['la carotte', '🥕', 'orange'], ["l'orange", '🍊', 'orange'],
+  ['le raisin', '🍇', 'violet'], ['le cochon', '🐷', 'rose'], ['la fleur', '🌸', 'rose'], ["l'ours", '🐻', 'marron'], ['le chapeau', '🎩', 'noir'], ['le mouton', '🐑', 'blanc']];
+// Couleurs trop proches : jamais proposées ensemble quand on parle d'un objet
+const TOO_CLOSE = [['rouge', 'rose'], ['jaune', 'orange'], ['rouge', 'orange'], ['orange', 'marron'], ['bleu', 'violet'], ['violet', 'noir'], ['marron', 'noir']];
+const farFrom = c => COLORS.map(x => x[0]).filter(n => n !== c && !TOO_CLOSE.some(p => p.includes(n) && p.includes(c)));
+const COLOR_MIXES = [['jaune', 'bleu', 'vert'], ['rouge', 'jaune', 'orange'], ['rouge', 'bleu', 'violet'], ['rouge', 'blanc', 'rose'], ['noir', 'blanc', 'gris']];
+const COLOR_SHADES = { bleu: ['#a5d0ff', '#2f7bff', '#0b2f7a'], vert: ['#b2f2bb', '#2fb344', '#0f5323'], violet: ['#e5c1f2', '#9c36b5', '#4a1259'], marron: ['#dcb892', '#8d5524', '#432508'], gris: ['#dee2e6', '#868e96', '#343a40'] };
+const cap = t => t[0].toUpperCase() + t.slice(1);
+function findColor(pool) { const g = pick(pool);
+  return { key: g[0], q: `Trouve le ${g[0]}`, say: `Trouve la couleur ${g[0]} !`, opts: shuffle([g, ...others(pool, g)]).map(x => ({ html: dot(x[1]), ok: x === g })), explain: `C'est ${g[0]} !` }; }
+function colorOfThing() { const [n, e, c] = pick(COLOR_THINGS), wrong = shuffle(farFrom(c)).slice(0, 2);
+  return { key: 'c' + n, q: `De quelle couleur est ${n} ?`, show: e, say: `De quelle couleur est ${n} ?`, opts: shuffle([c, ...wrong]).map(x => ({ html: dot(colorBy(x)[1]), ok: x === c })), explain: `${cap(n)}, c'est ${c} !` }; }
+function thingOfColor() { const g = pick(COLOR_THINGS), far = farFrom(g[2]), wrong = shuffle(COLOR_THINGS.filter(t => far.includes(t[2]))).slice(0, 2);
+  return { key: 't' + g[0], q: `Trouve ce qui est ${g[2]}`, show: dot(colorBy(g[2])[1]).replace('class="dot" style="', 'class="dot" style="margin:0 auto;'), say: `Trouve ce qui est ${g[2]} !`, opts: shuffle([g, ...wrong]).map(x => ({ html: x[1], ok: x === g })), explain: `${cap(g[0])}, c'est ${g[2]} !` }; }
+function oddColor() { const c = pick(['rouge', 'bleu', 'vert']), same = shuffle(COLOR_THINGS.filter(t => t[2] === c)).slice(0, 3), odd = pick(COLOR_THINGS.filter(t => farFrom(c).includes(t[2])));
+  return { key: 'i' + c + odd[0], q: 'Quelle couleur est différente ?', say: 'Trois ont la même couleur. Trouve celui qui a une autre couleur !', opts: shuffle([...same, odd]).map(x => ({ html: x[1], ok: x === odd })), explain: `Les autres sont de couleur ${c}. ${cap(odd[0])}, c'est ${odd[2]} !` }; }
+function mixColors() { const [a, b, r] = pick(COLOR_MIXES), wrong = shuffle(['vert', 'orange', 'violet', 'rose', 'gris'].filter(x => x !== r)).slice(0, 2);
+  return { key: 'm' + r, q: `${cap(a)} et ${b}, ça donne ?`, show: `<div class="mix">${dot(colorBy(a)[1])}<span>➕</span>${dot(colorBy(b)[1])}</div>`, say: `Si je mélange du ${a} et du ${b}, quelle couleur j'obtiens ?`, opts: shuffle([r, ...wrong]).map(x => ({ html: dot(colorBy(x)[1]), ok: x === r })), explain: `${cap(a)} et ${b}, ça donne ${r} !` }; }
+function shadeQ() { const c = pick(Object.keys(COLOR_SHADES)), dark = Math.random() < .5, w = `${c} ${dark ? 'foncé' : 'clair'}`, good = dark ? 2 : 0;
+  return { key: 'f' + w, q: `Trouve le ${w}`, say: `Trouve le ${w} !`, opts: shuffle([0, 1, 2]).map(i => ({ html: dot(COLOR_SHADES[c][i]), ok: i === good })), explain: `C'est le ${w} !` }; }
+
 /* ---------- L'HEURE ---------- */
 const MOMENTS = [['le matin', '🌅'], ['le midi', '☀️'], ['le soir', '🌆'], ['la nuit', '🌙']];
 const DAY_ACTS = [['On se réveille', '⏰', 'le matin'], ['On prend le petit-déjeuner', '🥐', 'le matin'], ['On part à l\'école', '🎒', 'le matin'],
@@ -612,7 +648,7 @@ function timeQ(h, m, reverse, wrongs) {
 }
 
 /* ---------- SUIVI (pour les parents) ---------- */
-const GAME_EMO = { lettres: '🔤', chiffres: '🔢', monde: '🐶', anglais: '🇬🇧', heure: '🕒', tracer: '✏️', memoire: '🃏', puzzle: '🧩' };
+const GAME_EMO = { lettres: '🔤', chiffres: '🔢', couleurs: '🌈', monde: '🐶', anglais: '🇬🇧', heure: '🕒', tracer: '✏️', memoire: '🃏', puzzle: '🧩' };
 function record(g, label, ok) {
   prof.stats = prof.stats || {}; const st = prof.stats[g] = prof.stats[g] || { n: 0, ok: 0, miss: {} };
   st.n = (st.n || 0) + 1; if (ok) st.ok = (st.ok || 0) + 1; else { st.miss = st.miss || {}; st.miss[label] = (st.miss[label] || 0) + 1; }
@@ -622,7 +658,7 @@ function record(g, label, ok) {
 function recordWS(g) { prof.stats = prof.stats || {}; const st = prof.stats[g] = prof.stats[g] || {}; st.done = (st.done || 0) + 1; st.last = Date.now(); }
 function renderStats() {
   $('#statName').textContent = prof.name || 'ton enfant'; const S = prof.stats || {}; let h = '', weak = [];
-  for (const g of ['lettres', 'chiffres', 'monde', 'anglais', 'heure']) {
+  for (const g of ['lettres', 'chiffres', 'couleurs', 'monde', 'anglais', 'heure']) {
     const st = S[g] || {}, p = P(g), pct = st.n ? Math.round(st.ok / st.n * 100) : 0, lv = Math.min(p.open, LEVELS.length);
     h += `<div class="stat"><span class="se">${GAME_EMO[g]}</span><span class="sn">${esc(GAMES[g].name)}<br><small style="font-weight:500">Niveau ${lv} · ${esc(LEVELS[lv - 1].t)}</small></span>`
       + `<span class="sv">${st.n ? `${pct} % du premier coup<br><small>${st.n} questions</small><div class="meter"><i style="width:${pct}%"></i></div>` : 'Pas encore joué'}</span></div>`;
