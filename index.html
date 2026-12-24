@@ -233,6 +233,7 @@
   .goon.on { display: block; } .goon small { display: block; font-size: 16px; font-weight: 600; } .goon:active { transform: translateY(5px); box-shadow: 0 2px 0 #1e7b2d; }
 
   /* Le guide */
+  .tip { display: block; margin: 12px auto 0; max-width: 400px; background: #fff; color: #2b2150; border-radius: 22px; padding: 10px 16px; font-size: 18px; font-weight: 600; line-height: 1.25; text-shadow: none; }
   #guide { overflow-y: auto; -webkit-overflow-scrolling: touch; } #guide > * { flex-shrink: 0; }
   .owl { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 460px; margin: 10px 0 18px; }
   .owl .oi { font-size: 92px; line-height: 1; animation: bob 2.4s ease-in-out infinite; flex: none; }
@@ -578,12 +579,12 @@ const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 // Remet un profil au propre : sert au démarrage et quand on reprend une sauvegarde
 function cleanKid(o) {
   o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || AVATARS[0], list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
-  const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null, guide: o.guide !== false, tuto: !!o.tuto };
-  const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) k.now = { g: w.g, n: num(w.n, 5), qi: num(w.qi, 9), good: num(w.good, num(w.qi, 9)) };
+  const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null, guide: o.guide !== false, tuto: !!o.tuto, tips: num(o.tips), tipsP: num(o.tipsP) };
+  const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) { const half = obj(obj(o.prog)[w.g]).v3 ? 1 : 2, q = Math.min(4, Math.floor(num(w.qi) / half)); k.now = { g: w.g, n: num(w.n, 5), qi: q, good: Math.min(q, Math.floor(num(w.good) / half)) }; }
   for (const g of GAME_IDS) {
     const p = obj(o.prog)[g], st = obj(o.stats)[g], w = obj(o.wsLv)[g];
-    if (p && typeof p === 'object') { const best = {}; for (let n = 1; n <= 5; n++) { const b = obj(p.best)[n]; if (b != null) best[n] = Math.min(10, p.v2 ? num(b) : Math.round(num(b) / 2)); } // anciens scores sur 20 → sur 10
-      k.prog[g] = { open: Math.min(5, Math.max(1, num(p.open))), best, v2: 1 }; }
+    if (p && typeof p === 'object') { const best = {}; for (let n = 1; n <= 5; n++) { const b = obj(p.best)[n]; if (b != null) best[n] = Math.min(5, p.v3 ? num(b) : Math.floor((p.v2 ? num(b) : Math.round(num(b) / 2)) / 2)); } // anciens scores sur 20 ou sur 10 → sur 5
+      k.prog[g] = { open: Math.min(5, Math.max(1, num(p.open))), best, v3: 1 }; }
     if (st && typeof st === 'object') { const m = {}; for (const [l, n] of Object.entries(obj(st.miss)).slice(0, 60)) if (l !== 'Quelle heure est-il ?') m[l.slice(0, 80)] = num(n);
       k.stats[g] = { n: num(st.n), ok: num(st.ok), done: num(st.done), miss: m, last: num(st.last, 9e15) }; }
     if (w != null) k.wsLv[g] = num(w, 2);
@@ -598,7 +599,7 @@ let prof = null, stars = 0, prog = {}; // prog = { lettres: { open: 1, best: { 1
 function useKid(i) { prof = kids[i]; stars = prof.stars; prog = prof.prog; store('mm_cur', i); }
 function saveKids() { if (prof) prof.stars = stars; store('mm_kids', kids); }
 if (kids.length) useKid(Math.min(load('mm_cur', 0), kids.length - 1));
-const P = g => (prog[g] = prog[g] || { open: 1, best: {}, v2: 1 });
+const P = g => (prog[g] = prog[g] || { open: 1, best: {}, v3: 1 });
 const G = (m, f, n) => prof.g === 'f' ? f : prof.g === 'm' ? m : n; // garçon, fille, ou neutre si on n'a pas choisi
 const kid = () => prof.say || prof.name || G('champion', 'championne', 'mini malin');
 
@@ -656,7 +657,7 @@ const LEVELS = [
   { t: 'CP · Début', d: 'Comme à la grande école' },
   { t: 'CP · Champion', d: 'Le niveau des experts' }
 ];
-const QUESTIONS_PER_LEVEL = 10, TO_PASS = 8; // des niveaux courts : 10 questions, 8 bonnes réponses pour passer
+const QUESTIONS_PER_LEVEL = 5, TO_PASS = 4; // des niveaux courts : 5 questions, 4 bonnes réponses pour passer
 
 const GAMES = {
   lettres: { name: 'Lettres', gen: [
@@ -893,7 +894,7 @@ $('#wsChips').onclick = e => { const b = e.target.closest('button'); if (b) open
 $('#wsBack').onclick = () => homeBtn();
 $('#wsRepeat').onclick = () => speak(wsSay);
 const wsSpeak = t => { wsSay = t; speak(t); setNudge(() => speak(wsSay)); };
-function wsWin(n, msg, then) { stars += n; recordWS(wsId); saveKids(); sndWin(); cheer(); if (then) speakThen(msg, 3000, then); else speak(msg); }
+function wsWin(n, msg, then) { stars += n; recordWS(wsId); sndWin(); cheer(); if (then) speakThen(msg, 3000, then); else speak(`${msg} ${tipSay(tipLife())}`); saveKids(); }
 document.querySelectorAll('[data-ws]').forEach(t => t.onclick = () => openWS(t.dataset.ws));
 
 /* Tracer */
@@ -1109,7 +1110,7 @@ function next() {
       if (locked) return;
       if (o.ok) {
         locked = true; b.classList.remove('hint'); b.classList.add('good'); sndGood();
-        if (first) { good++; stars++; } record(gameId, cur.label || cur.q, first); noteRedo(cur.key, first);
+        if (first) { good++; stars += 2; } record(gameId, cur.label || cur.q, first); noteRedo(cur.key, first);
         qi++; if (qi >= QUESTIONS_PER_LEVEL) won = settleLevel();
         // où reprendre la prochaine fois : question suivante, ou niveau suivant
         prof.now = qi < QUESTIONS_PER_LEVEL ? { g: gameId, n: level, qi, good } : won.pass && level < LEVELS.length ? { g: gameId, n: level + 1, qi: 0, good: 0 } : won.pass ? null : { g: gameId, n: level, qi: 0, good: 0 }; // le résultat est gardé tout de suite, pour le bon enfant
@@ -1121,7 +1122,7 @@ function next() {
         const ex = typeof cur.explain === 'string' ? [[cur.explain, 'fr']] : (cur.explain || []);
         $('#bar').style.width = (qi / QUESTIONS_PER_LEVEL * 100) + '%';
         $('#count').textContent = `Question ${Math.min(qi + 1, QUESTIONS_PER_LEVEL)} / ${QUESTIONS_PER_LEVEL} · ✅ ${good}`;
-        speakThen([[praise, 'fr'], ...ex, ...(qi === 5 ? [['Tu as déjà fait la moitié !', 'fr']] : qi === QUESTIONS_PER_LEVEL - 1 ? [['Attention, dernière question !', 'fr']] : [])], 2200, next);
+        speakThen([[praise, 'fr'], ...ex, ...(qi === 2 ? [[tipPlay(), 'fr']] : qi === QUESTIONS_PER_LEVEL - 1 ? [['Attention, dernière question !', 'fr']] : [])], 2200, next);
       } else {
         first = false; errors++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
         if (errors >= 2) { // deux erreurs : on explique, puis la bonne réponse brille
@@ -1151,28 +1152,39 @@ function settleLevel() {
   if (good >= TO_PASS && level === p.open && level < LEVELS.length) p.open = level + 1;
   const after = levelsDone(); return { pass: good >= TO_PASS, game: ARC.find(a => a.need > before && a.need <= after) };
 }
+/* ---------- LES CONSEILS DE MALIN ---------- */
+// Pour bien jouer : un seul, très court, au milieu du niveau
+const TIPS_PLAY = ['Prends ton temps, rien ne presse.', 'Regarde bien toutes les images avant de choisir.', 'Tu as le droit de te tromper, c\'est comme ça qu\'on apprend.', 'Si tu n\'as pas bien entendu, touche le haut-parleur.', 'Respire un bon coup, et on continue.', 'Répète la réponse à voix haute, tu vas mieux la retenir.', 'Écoute bien jusqu\'au bout.', 'Tiens-toi bien droit, comme un héros.'];
+// Pour la vie de tous les jours : à la fin d'une activité
+const TIPS_LIFE = ['Dis merci quand on t\'aide, ça fait toujours plaisir.', 'Lave-toi les mains avant de manger.', 'Brosse-toi bien les dents, matin et soir.', 'Quand tu as un problème, parles-en à un adulte que tu aimes.', 'Range un jouet avant d\'en sortir un autre.', 'Bois de l\'eau quand tu as soif.', 'Si quelqu\'un est triste, demande-lui s\'il veut jouer avec toi.', 'Goûte un petit bout avant de dire que tu n\'aimes pas.', 'Donne toujours la main à un adulte pour traverser la rue.', 'Une bonne nuit de sommeil, et tu apprends mieux le lendemain.', 'Quand tu es en colère, respire doucement trois fois.', 'Montre à tes parents ce que tu viens d\'apprendre.', 'Demande une histoire ce soir, c\'est bon pour l\'imagination.', 'Prête tes jouets, on s\'amuse mieux à plusieurs.', 'Va courir et sauter dehors, ton corps adore ça.', 'Dis bonjour et au revoir, c\'est poli.', 'On ne se moque jamais de quelqu\'un qui se trompe.', 'Attache toujours ta ceinture en voiture.', 'Mets ton casque quand tu fais du vélo.', 'Si tu casses quelque chose, dis la vérité, c\'est courageux.', 'Aide à mettre la table, tu verras, tout le monde sera content.', 'Quand tu ne sais pas, pose une question. Les malins posent des questions !'];
+// Chacun son tour : jamais deux fois le même avant d'avoir fait le tour de la liste
+const tipPlay = () => TIPS_PLAY[prof.tipsP++ % TIPS_PLAY.length];
+const tipLife = () => TIPS_LIFE[prof.tips++ % TIPS_LIFE.length];
+const tipSay = t => `Le conseil de Malin : ${t}`;
 function finishLevel() {
   if (won.pass) {
     celebrate(won.game);
   } else {
     $('#endIcon').textContent = good >= TO_PASS - 2 ? '💪' : '🌱';
     $('#endMsg').innerHTML = `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur ${QUESTIONS_PER_LEVEL}.<br><span style="font-size:22px">Il en faut ${TO_PASS} pour passer au niveau suivant.</span>`;
-    show('end'); speak(`Tu as eu ${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}, ${kid()}. Il en faut ${TO_PASS}. ${good >= TO_PASS - 2 ? 'Tu y es presque' : 'Tu apprends, c\'est bien'}, on recommence ensemble ! Touche le bouton bleu.`);
+    show('end'); speak(`Tu as eu ${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}, ${kid()}. Il en faut ${TO_PASS}. ${good >= TO_PASS - 2 ? 'Tu y es presque' : 'Tu apprends, c\'est bien'}, on recommence ensemble ! ${tipPlay()} Touche le bouton bleu.`);
     $('#toMap').textContent = guided ? 'Autre chose' : 'Les niveaux'; setNudge(() => { glow($('#again')); speak('Touche le bouton bleu pour réessayer, ou le bouton orange pour faire autre chose.', () => glow()); });
   }
 }
 /* Scène de victoire */
 function celebrate(game) {
+  const tip = tipLife(); saveKids();
   const last = level >= LEVELS.length, st = $('#stage');
   $('#sAv').textContent = prof.av; $('#sAcc').textContent = (prof.wear || []).join(' '); $('#sName').textContent = prof.name ? `Bravo ${prof.name} !` : 'Bravo !';
   $('#sAv').title = prof.hero || '';
   $('#sMsg').textContent = last ? `Tu as réussi le niveau CP Champion en ${GAMES[gameId].name} ! ${G('Tu es un vrai expert', 'Tu es une vraie experte', 'Quel travail')} !` : `${good}/${QUESTIONS_PER_LEVEL} ! Tu passes au niveau ${LEVELS[level].t} !`;
   if (game) $('#sMsg').append(document.createElement('br'), `${game.em} Jeu bonus débloqué : ${game.name} !`);
+  const tp = document.createElement('span'); tp.className = 'tip'; tp.textContent = `🦉 ${tip}`; $('#sMsg').append(tp);
   $('#sNext').textContent = guided ? 'Continuer ➜' : last ? 'Retour aux niveaux' : 'Niveau suivant ➜';
   setNudge(() => { glow($('#sNext')); speak('Touche le bouton pour continuer !', () => glow()); });
   st.querySelectorAll('.hero,.crown,.hname').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
   st.classList.add('on'); sndWin();
-  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! ${G('Tu es le roi des mini malins', 'Tu es la reine des mini malines', 'Quel exploit')} ! Touche le bouton orange pour continuer.` : [[`Bravo ${kid()} !`, 'fr'], ...heroParts(prof.hero), [`a gagné ! Tu passes en ${LEVELS[level].t} ! ${G('Tout le monde applaudit le champion', 'Tout le monde applaudit la championne', 'Tout le monde t\'applaudit')} !${game ? ` Et tu as ouvert un jeu bonus : ${game.name} !` : ''} Touche le bouton orange pour continuer.`, 'fr']]);
+  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! ${G('Tu es le roi des mini malins', 'Tu es la reine des mini malines', 'Quel exploit')} ! ${tipSay(tip)} Touche le bouton orange pour continuer.` : [[`Bravo ${kid()} !`, 'fr'], ...heroParts(prof.hero), [`a gagné !${game ? ` Tu as ouvert un jeu bonus : ${game.name} !` : ''} ${tipSay(tip)} Touche le bouton orange pour continuer.`, 'fr']]);
   let n = 0; const fw = setInterval(() => { if (!st.classList.contains('on') || n++ > 8) return clearInterval(fw); firework(st); }, 450);
 }
 function firework(st) {
@@ -1223,7 +1235,7 @@ function arcPoint() { sndGood(); $('#arcScore').textContent = arcG.hud(); }
 function arcOver(score) {
   const a = arc, old = prof.arc[a.id] || 0, rec = score > old; if (rec) prof.arc[a.id] = score; saveKids(); stopArc();
   $('#arcMsg').textContent = `${score} ${score > 1 ? a.unit : a.unit.slice(0, -1)} !`; $('#arcRec').textContent = rec ? 'Nouveau record !' : `Ton record : ${Math.max(old, score)}`;
-  $('#arcEnd').classList.add('on'); if (rec) { sndWin(); cheer(); } speak(rec ? `Bravo ${kid()} ! Nouveau record !` : `Bien joué ${kid()} ! On recommence ?`);
+  $('#arcEnd').classList.add('on'); if (rec) { sndWin(); cheer(); } const eyes = 'Repose un peu tes yeux : regarde loin, par la fenêtre.'; speak(rec ? `Bravo ${kid()} ! Nouveau record ! ${eyes}` : `Bien joué ${kid()} ! ${eyes}`);
   $('#arcOther').textContent = guided ? 'Autre chose' : 'Les jeux'; setNudge(() => { glow($('#arcAgain')); speak('Touche le bouton bleu pour rejouer, ou le bouton orange pour faire autre chose.', () => glow()); });
 }
 $('#arcAgain').onclick = () => startArc(arc); $('#arcOther').onclick = () => guided ? guideNext('D\'accord !') : openArcMenu();
@@ -1345,12 +1357,8 @@ function askGame(page, pre) {
   ask(pre, 'Tu veux apprendre quoi ?', [...l.map(g => ({ em: GAME_EMO[g], t: GAMES[g].name, sub: `Niveau ${P(g).open}`, say: GAME_SAY[g], go: () => askLevel(g) })), { em: '❓', t: 'Autre chose', say: 'autre chose', go: () => askGame(page ? 0 : 1, 'D\'accord !') }]);
 }
 let guideList = ORDER.slice();
-function askLevel(g) {
-  gameId = g; const n = P(g).open, pre = `${pick(['Super', 'Bonne idée', 'Très bien'])} ! On commence avec ${GAME_SAY[g]}.`;
-  if (n === 1) return startLevel(1, null, pre);
-  const done = P(g).best[n] >= TO_PASS;
-  ask(pre, 'Choisis ton niveau !', [{ em: '⭐', t: `Niveau ${n}`, sub: LEVELS[n - 1].t, say: done ? `le niveau ${ORD[n]}, le plus fort` : `le niveau ${ORD[n]}, le nouveau`, go: () => startLevel(n) },
-    { em: '💪', t: `Niveau ${n - 1}`, sub: LEVELS[n - 2].t, say: `le niveau ${ORD[n - 1]}, plus facile`, go: () => startLevel(n - 1) }]);
+function askLevel(g) { // droit au niveau de l'enfant, sans question de plus
+  gameId = g; startLevel(P(g).open, null, `${pick(['Super', 'Bonne idée', 'Très bien'])} ! On commence avec ${GAME_SAY[g]}.`);
 }
 function askWS() {
   const o = []; if (arcOpen().length) o.push(G_OPT.arc()); if (canBuy()) o.push(G_OPT.shop());
@@ -1361,7 +1369,7 @@ function askWSLevel(id) {
   ask(`C'est parti pour ${tr ? 'tracer' : id === 'memoire' ? 'le jeu de mémoire' : 'le puzzle'} !`, tr ? 'Tu veux tracer quoi ?' : 'Tu le veux comment ?', L.map(([em, t, say], i) => ({ em, t, say, go: () => openWS(id, i) })));
 }
 function askArc() { const l = arcOpen(); ask('Tu l\'as bien mérité !', l.length > 1 ? 'Tu choisis quel jeu ?' : 'Touche ton jeu !', l.map(a => ({ em: a.em, t: a.name, say: a.name, go: () => startArc(a) }))); }
-function guideBye() { const k = kid(), n = stars; openKids(true); speak(`Bravo ${k} ! Tu as bien travaillé. Tu as ${n} étoile${n > 1 ? 's' : ''}. À bientôt !`); }
+function guideBye() { const k = kid(), n = stars, t = tipLife(); saveKids(); openKids(true); speak(`Bravo ${k} ! Tu as bien travaillé. ${tipSay(t)} Tu as ${n} étoile${n > 1 ? 's' : ''}. À bientôt !`); }
 // L'enfant vient de toucher son avatar
 function enter(pre) { guided = prof.guide; if (guided) guideMenu(`${pre} Moi, c'est Malin le hibou.`); else { goHome(); speak(pre); } }
 // Fin d'une activité de l'atelier : rejouer, ou autre chose
@@ -1457,7 +1465,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v7'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v8'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
