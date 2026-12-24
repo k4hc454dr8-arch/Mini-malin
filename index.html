@@ -244,9 +244,27 @@
   .gcard:active { transform: translateY(6px); box-shadow: 0 2px 0 #9bd4f5; } .gcards.odd .gcard:last-child { grid-column: 1 / -1; min-height: 116px; }
   .gcard .ge { font-size: 64px; line-height: 1.1; } .gcard .gt { font-size: 21px; font-weight: 700; line-height: 1.1; text-align: center; } .gcard .gs { font-size: 15px; font-weight: 600; color: #1c5d99; text-align: center; }
   .say { animation: glow 1s ease-in-out infinite !important; background: #fff9db !important; box-shadow: 0 8px 0 #fab005, 0 0 0 6px #ffe066, 0 0 34px #ffd43b !important; color: #2b2150 !important; }
-  .gfoot { margin: 14px 0 6px; }
-  @media (max-height: 740px) { .owl { margin: 6px 0 12px; } .owl .oi { font-size: 66px; } .owl p { font-size: 20px; padding: 12px 14px; } .gcards { gap: 12px; } .gcard { min-height: 116px; padding: 10px 6px; } .gcards.odd .gcard:last-child { min-height: 92px; } .gcard .ge { font-size: 48px; } .gcard .gt { font-size: 18px; } .gfoot { margin-top: 8px; } }
-  @media (orientation: landscape) and (max-height: 520px) { .gcards { grid-template-columns: repeat(3, minmax(0,1fr)); max-width: 640px; } .gcards.odd .gcard:last-child { grid-column: auto; min-height: 116px; } }
+  .gfoot { margin: 14px 0 6px; font-size: 15px; opacity: .75; }
+  .gcards.color .gcard { color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.35); min-height: 168px; } .gcards.color .ge { font-size: 82px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.2)); } .gcards.color .gt { font-size: 24px; }
+  .color .c0 { background: linear-gradient(160deg,#ff8fa3,#f03e5e); box-shadow: 0 9px 0 #b3203c; } .color .c1 { background: linear-gradient(160deg,#b197fc,#7048e8); box-shadow: 0 9px 0 #4527a8; } .color .c2 { background: linear-gradient(160deg,#ffc46b,#f08c00); box-shadow: 0 9px 0 #b86200; } .color .c3 { background: linear-gradient(160deg,#69db7c,#2b9a40); box-shadow: 0 9px 0 #1c6b2b; }
+  .gcards.color .say { text-shadow: none; }
+  .gcards.n1 { grid-template-columns: minmax(0, 260px); justify-content: center; } .gcards.n3 .gcard:last-child { grid-column: 1 / -1; } 
+  #scene { overflow-y: auto; -webkit-overflow-scrolling: touch; } #scene > * { flex-shrink: 0; }
+  #scene[data-bg=foret] { background: linear-gradient(#9be3a5 0 45%, #3fa054); } #scene[data-bg=nuit] { background: radial-gradient(circle at 70% 12%, #4b3fa8, #1d1650 70%); } #scene[data-bg=eau] { background: linear-gradient(#aee4ff 0 38%, #2f8fd8 38.5%, #1a66b0); } #scene[data-bg=plage] { background: linear-gradient(#9fdcff 0 34%, #38a3e0 34.5% 42%, #ffe3a0 42.5%, #f4c566); } #scene[data-bg=pre] { background: linear-gradient(#a6e0ff 0 34%, #7ed07f 34.5%, #46a857); } #scene[data-bg=fete] { background: radial-gradient(circle at 50% 20%, #ffe98a, #ff9f6b 75%); } #scene[data-bg=ciel] { background: linear-gradient(#8fd0ff, #e3f4ff); }
+  .scart { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; min-height: 150px; width: 100%; max-width: 460px; margin: 6px 0; font-size: 104px; line-height: 1.05; }
+  .scart > span { animation: bob 2.4s ease-in-out calc(var(--i) * -.5s) infinite; filter: drop-shadow(0 6px 5px rgba(0,0,0,.25)); } .scart.many { font-size: 62px; } .scart.one { font-size: 138px; }
+  .sctext { background: #fff; border-radius: 24px; padding: 10px 20px; font-size: 23px; font-weight: 700; text-align: center; line-height: 1.2; max-width: 460px; margin: 4px 0 16px; box-shadow: 0 6px 0 rgba(20,40,90,.18); }
+  #scCards.n3 { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; } #scCards.n3 .gcard:last-child { grid-column: auto; min-height: 128px; }
+  #scCards .gcard { min-height: 128px; } #scCards .ge { font-size: 70px; } #scCards .solo .ge { font-size: 76px; } .ge .dot { width: 1em; height: 1em; } .ge .shape { width: 1em; height: 1em; } .ge .big { color: #2b2150; }
+  .gcard.right { animation: glow 1s ease-in-out infinite; background: #d3f9d8 !important; box-shadow: 0 8px 0 #2f9e44, 0 0 0 6px #69db7c, 0 0 34px #69db7c !important; color: #2b2150 !important; } .gcard.bad { animation: shake .4s; background: #ffe3e3; }
+  .petb { background: #fff; border: 0; border-radius: 40px; width: 84px; height: 72px; font-size: 48px; line-height: 1; box-shadow: 0 6px 0 #9bd4f5; display: flex; align-items: center; justify-content: center; }
+  .pet { display: inline-block; } .pet.s1 { animation: egg 1.1s ease-in-out infinite; } .pet.s2 { transform: scale(.78); } .pet.s3 { transform: scale(1.12); }
+  @keyframes egg { 0%,60%,100% { transform: rotate(0); } 70% { transform: rotate(-13deg); } 85% { transform: rotate(13deg); } }
+  @media (min-height: 640px) and (orientation: portrait) { #scene .scart { flex: 1 1 auto; max-height: 44vh; align-content: center; font-size: 128px; } #scene .scart.many { font-size: 74px; } #scene .scart.one { font-size: 176px; } #scene .sctext { font-size: 25px; } #scCards .gcard, #scCards.n3 .gcard:last-child { min-height: 17vh; } #scCards { margin-bottom: 11vh; } .gcards.color .gcard { min-height: 21vh; } }
+  .dots { display: flex; gap: 9px; justify-content: center; } .dots i { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.75); box-shadow: inset 0 2px 3px rgba(20,40,90,.25); } .dots i.on { background: #2fb344; } .dots i.now { background: #ffd43b; transform: scale(1.25); }
+  @media (max-height: 740px) { .owl { margin: 6px 0 12px; } .owl .oi { font-size: 66px; } .owl p { font-size: 20px; padding: 12px 14px; } .gcards { gap: 12px; } .gcard { min-height: 116px; padding: 10px 6px; } .gcards.odd .gcard:last-child { min-height: 92px; } .gcard .ge { font-size: 48px; } .gcard .gt { font-size: 18px; } .gfoot { margin-top: 8px; } .gcards.color .gcard { min-height: 132px; } .gcards.color .ge { font-size: 62px; } .gcards.color .gt { font-size: 20px; } .scart { font-size: 80px; min-height: 104px; } .scart.many { font-size: 48px; } .scart.one { font-size: 100px; } .sctext { font-size: 20px; margin-bottom: 12px; } #scCards .gcard, #scCards.n3 .gcard:last-child { min-height: 104px; } #scCards .ge, #scCards .solo .ge { font-size: 54px; } }
+  @media (max-height: 600px) { .gcards.color .gcard { min-height: 108px; } .gcards.color .ge { font-size: 48px; } .scart { font-size: 58px; min-height: 70px; } .scart.many { font-size: 38px; } .scart.one { font-size: 72px; } }
+  @media (orientation: landscape) and (max-height: 520px) { .gcards { grid-template-columns: repeat(3, minmax(0,1fr)); max-width: 640px; } .gcards.n4 { grid-template-columns: repeat(4, minmax(0,1fr)); max-width: 760px; } .gcards.n3 .gcard:last-child { grid-column: auto; min-height: 0; } .gcards.color .gcard { min-height: 118px; } .gcards.color .ge { font-size: 52px; } .gcards.color .gt { font-size: 17px; } .owl .oi { font-size: 50px; } .scart, .scart.one { font-size: 54px; min-height: 60px; margin: 0; } .scart.many { font-size: 38px; } .sctext { margin: 2px 0 8px; font-size: 18px; } #scCards .gcard { min-height: 96px; } }
 
   /* Jeux récompenses */
   .t10 { background: linear-gradient(160deg, #5c7cfa, #3b2fae); --d: #251c7a; }
@@ -357,10 +375,18 @@
 
 <!-- LE GUIDE -->
 <div class="screen" id="guide">
-  <div class="top"><button class="round" id="gKids" aria-label="Changer d'enfant">⬅️</button><button class="round" id="gRepeat" aria-label="Réécouter">🔊</button></div>
+  <div class="top"><button class="round" id="gBack" aria-label="Retour">⬅️</button><button class="petb" id="gPet" aria-label="Mon animal"></button><button class="round" id="gRepeat" aria-label="Réécouter">🔊</button></div>
   <div class="owl"><span class="oi">🦉</span><p id="gText"></p></div>
   <div class="gcards" id="gCards"></div>
-  <button class="plain gfoot" id="gFree">Voir tous les jeux</button>
+  <button class="plain gfoot" id="gParents">Parents</button>
+</div>
+
+<!-- SCÈNES PARLÉES : histoires, devinettes, Jacques a dit, mission -->
+<div class="screen" id="scene">
+  <div class="top"><button class="round" id="scBack" aria-label="Arrêter">⬅️</button><button class="round" id="scRepeat" aria-label="Réécouter">🔊</button></div>
+  <div class="scart" id="scArt"></div>
+  <div class="sctext" id="scText"></div>
+  <div class="gcards" id="scCards"></div>
 </div>
 
 <!-- NIVEAUX -->
@@ -374,7 +400,7 @@
 <!-- JEU -->
 <div class="screen" id="game">
   <div class="top">
-    <button class="round" id="back" aria-label="Quitter la partie">🗺️</button>
+    <button class="round" id="back" aria-label="Quitter la partie">⬅️</button>
     <div class="progress"><i id="bar"></i></div>
     <button class="round" id="repeat" aria-label="Réécouter la question">🔊</button>
   </div>
@@ -387,7 +413,7 @@
 <div class="screen end" id="end">
   <div class="big" id="endIcon">💪</div>
   <div class="msg" id="endMsg"></div>
-  <button class="btn" id="again">Réessayer</button>
+  <button class="btn" id="again">🔁 Réessayer</button>
   <button class="btn alt" id="toMap">Les niveaux</button>
 </div>
 
@@ -408,7 +434,7 @@
       <p class="note">Les voix viennent du téléphone : la liste change selon l'appareil. Touche une voix pour l'écouter.</p>
     </div>
     <div class="box"><h3>🦉 Malin le hibou guide l'enfant</h3><div class="seg" id="guideSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div>
-      <p class="note">Oui : la voix pose des questions et accompagne l'enfant du début à la fin. Non : il choisit seul dans la liste des jeux.</p></div>
+      <p class="note">Oui : la voix pose des questions et accompagne l'enfant du début à la fin. Non : il choisit seul dans la liste des jeux.</p><button class="btn small" id="allGames">Voir tous les jeux</button></div>
     <div class="box"><h3>📊 Suivi de <span id="statName"></span></h3><div id="stats"></div></div>
     <div class="box"><h3>📲 Installer le jeu</h3>
       <p class="note" style="opacity:.85;font-size:15px;margin-top:0" id="installHelp">Sur iPhone : dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil ». Le jeu aura son icône et marchera sans internet. Les progrès ne suivent pas tout seuls : sauvegarde-les avant, puis reprends la sauvegarde dans le jeu installé.</p>
@@ -579,7 +605,7 @@ const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 // Remet un profil au propre : sert au démarrage et quand on reprend une sauvegarde
 function cleanKid(o) {
   o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || AVATARS[0], list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
-  const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null, guide: o.guide !== false, tuto: !!o.tuto, tips: num(o.tips), tipsP: num(o.tipsP) };
+  const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null, guide: o.guide !== false, tuto: !!o.tuto, tips: num(o.tips), tipsP: num(o.tipsP), rid: num(o.rid), mis: num(o.mis), misDay: String(o.misDay || '').slice(0, 10), xp: 0 };
   const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) { const half = obj(obj(o.prog)[w.g]).v3 ? 1 : 2, q = Math.min(4, Math.floor(num(w.qi) / half)); k.now = { g: w.g, n: num(w.n, 5), qi: q, good: Math.min(q, Math.floor(num(w.good) / half)) }; }
   for (const g of GAME_IDS) {
     const p = obj(o.prog)[g], st = obj(o.stats)[g], w = obj(o.wsLv)[g];
@@ -592,6 +618,8 @@ function cleanKid(o) {
   }
   for (const a of ['snake', 'jungle', 'foot']) if (obj(o.arc)[a]) k.arc[a] = num(o.arc[a]);
   if (k.now && k.now.n > (k.prog[k.now.g] || { open: 1 }).open) k.now = null;
+  // l'animal : au départ, il profite des niveaux déjà réussis
+  k.xp = o.xp != null ? num(o.xp) : Math.min(6, Object.values(k.prog).reduce((n, p) => n + Object.values(p.best).filter(b => b >= 4).length, 0));
   return k;
 }
 kids = kids.map(cleanKid);
@@ -768,7 +796,7 @@ const farFrom = c => COLORS.map(x => x[0]).filter(n => n !== c && !TOO_CLOSE.som
 const COLOR_MIXES = [['jaune', 'bleu', 'vert'], ['rouge', 'jaune', 'orange'], ['rouge', 'bleu', 'violet'], ['rouge', 'blanc', 'rose'], ['noir', 'blanc', 'gris']];
 const COLOR_SHADES = { bleu: ['#a5d0ff', '#2f7bff', '#0b2f7a'], vert: ['#b2f2bb', '#2fb344', '#0f5323'], violet: ['#e5c1f2', '#9c36b5', '#4a1259'], marron: ['#dcb892', '#8d5524', '#432508'], gris: ['#dee2e6', '#868e96', '#343a40'] };
 function findColor(pool) { const g = pick(pool);
-  return { key: g[0], q: `Trouve ${theC(g[0])}`, say: g[0] === 'orange' ? 'Trouve la couleur orange !' : `Trouve le ${g[0]} !`, opts: shuffle([g, ...others(pool, g)]).map(x => ({ html: dot(x[1]), ok: x === g })), explain: `C'est ${g[0]} !`, help: `La couleur ${g[0]}, c'est la couleur comme ${COLOR_LIKE[g[0]]}.` }; }
+  return { key: g[0], q: `Trouve ${theC(g[0])}`, say: g[0] === 'orange' ? 'Trouve la couleur orange !' : `Trouve le ${g[0]} !`, opts: shuffle([g, ...others(pool, g)]).map(x => ({ html: dot(x[1]), ok: x === g })), explain: `C'est ${g[0]} !`, help: `${cap(theC(g[0]))}, c'est comme ${COLOR_LIKE[g[0]]}.` }; }
 function colorOfThing() { const [n, e, c] = pick(COLOR_THINGS), wrong = shuffle(farFrom(c)).slice(0, 2);
   return { key: 'c' + n, q: `De quelle couleur est ${n} ?`, show: e, say: `De quelle couleur est ${n} ?`, opts: shuffle([c, ...wrong]).map(x => ({ html: dot(colorBy(x)[1]), ok: x === c })), explain: `${cap(n)}, c'est ${c} !`, help: `Regarde bien l'image : c'est la même couleur que ${COLOR_LIKE[c]}. C'est ${c}.` }; }
 function thingOfColor() { const g = pick(COLOR_THINGS), far = farFrom(g[2]), wrong = shuffle(COLOR_THINGS.filter(t => far.includes(t[2]))).slice(0, 2);
@@ -893,8 +921,8 @@ function openWS(id, lv) {
 $('#wsChips').onclick = e => { const b = e.target.closest('button'); if (b) openWS(wsId, +b.dataset.i); };
 $('#wsBack').onclick = () => homeBtn();
 $('#wsRepeat').onclick = () => speak(wsSay);
-const wsSpeak = t => { wsSay = t; speak(t); setNudge(() => speak(wsSay)); };
-function wsWin(n, msg, then) { stars += n; recordWS(wsId); sndWin(); cheer(); if (then) speakThen(msg, 3000, then); else speak(`${msg} ${tipSay(tipLife())}`); saveKids(); }
+const wsSpeak = t => { wsSay = t; speak(t); setNudge(() => speak(`${CALL()} ${wsSay}`)); };
+function wsWin(n, msg, then) { stars += n; recordWS(wsId); sndWin(); cheer(); if (then) speakThen(msg, 3000, then); else speak(`${msg} ${petGrow()} ${tipSay(tipLife())}`); saveKids(); }
 document.querySelectorAll('[data-ws]').forEach(t => t.onclick = () => openWS(t.dataset.ws));
 
 /* Tracer */
@@ -1081,9 +1109,10 @@ $('#levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return
 
 /* Partie */
 let qi = 0, good = 0, cur = null, locked = true, recent = [], won = null;
+const drawDots = q => { $('#count').innerHTML = `<div class="dots" role="img" aria-label="${q} questions faites sur ${QUESTIONS_PER_LEVEL}">${Array.from({ length: QUESTIONS_PER_LEVEL }, (_, i) => `<i class="${i < q ? 'on' : i === q ? 'now' : ''}"></i>`).join('')}</div>`; };
 function startLevel(n, from, pre) {
   level = n; qi = from ? from.qi : 0; good = from ? from.good : 0; prof.now = { g: gameId, n, qi, good }; saveKids(); recent = []; cur = null; locked = true; won = null; show('game');
-  $('#bar').style.width = '0'; $('#count').textContent = `${QUESTIONS_PER_LEVEL} questions`; $('#q').textContent = LEVELS[n - 1].t; $('#show').innerHTML = ''; $('#compl').textContent = ''; $('#choices').innerHTML = '';
+  $('#bar').style.width = '0'; drawDots(qi); $('#q').textContent = LEVELS[n - 1].t; $('#show').innerHTML = ''; $('#compl').textContent = ''; $('#choices').innerHTML = '';
   const intro = [[qi ? `On continue, ${kid()} ! Question ${qi + 1}.` : `${pre ? pre + ' ' : ''}Niveau ${ORD[n]}. C'est parti ${kid()} !`, 'fr']];
   if (!prof.tuto) { prof.tuto = true; saveKids(); intro.push(['Écoute bien ma question, puis touche la bonne réponse.', 'fr'], ['Pour réécouter, touche le haut-parleur, en haut.', 'fr', () => glow($('#repeat'))]); }
   speakThen(intro, 1500, () => { glow(); next(); });
@@ -1101,7 +1130,7 @@ function next() {
   if (qi >= QUESTIONS_PER_LEVEL) return finishLevel();
   locked = false; cur = chooseQ(); recent.push(cur.key); if (recent.length > 3) recent.shift();
   $('#bar').style.width = (qi / QUESTIONS_PER_LEVEL * 100) + '%';
-  $('#count').textContent = `Question ${qi + 1} / ${QUESTIONS_PER_LEVEL} · ✅ ${good}`;
+  drawDots(qi);
   $('#q').textContent = cur.q; $('#show').innerHTML = cur.show || ''; $('#compl').textContent = ''; $('#compl').classList.remove('help'); $('#game').scrollTop = 0;
   const box = $('#choices'); box.innerHTML = ''; let first = true, errors = 0;
   cur.opts.forEach(o => {
@@ -1121,7 +1150,7 @@ function next() {
         cheer();
         const ex = typeof cur.explain === 'string' ? [[cur.explain, 'fr']] : (cur.explain || []);
         $('#bar').style.width = (qi / QUESTIONS_PER_LEVEL * 100) + '%';
-        $('#count').textContent = `Question ${Math.min(qi + 1, QUESTIONS_PER_LEVEL)} / ${QUESTIONS_PER_LEVEL} · ✅ ${good}`;
+        drawDots(qi);
         speakThen([[praise, 'fr'], ...ex, ...(qi === 2 ? [[tipPlay(), 'fr']] : qi === QUESTIONS_PER_LEVEL - 1 ? [['Attention, dernière question !', 'fr']] : [])], 2200, next);
       } else {
         first = false; errors++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
@@ -1135,7 +1164,12 @@ function next() {
     box.appendChild(b);
   });
   later(() => { if (!locked && !errors) speak(cur.say); }, 350);
-  setNudge(() => { if (locked) return; if (errors >= 2) speak('Touche la réponse qui brille !'); else speak(typeof cur.say === 'string' ? [['Je répète.', 'fr'], [cur.say, 'fr']] : [['Je répète.', 'fr'], ...cur.say]); });
+  // relance : 1) on répète, 2) on aide, 3) la bonne réponse brille
+  let calls = 0; const say = asParts(cur.say), q0 = cur;
+  setNudge(() => { if (locked || cur !== q0) return; calls++; if (errors >= 2) return speak(`${CALL()} Touche la réponse qui brille !`); if (calls === 1) return speak([[CALL(), 'fr'], ...say]);
+    const h = asParts(cur.help); $('#compl').classList.add('help'); $('#compl').textContent = h.map(p => p[0]).join(' ');
+    if (calls === 2) return speak([[`Je t'aide, ${kid()}.`, 'fr'], ...h, ...say]);
+    first = false; errors = 2; box.querySelector('[data-ok]').classList.add('hint'); speak([[CALL(), 'fr'], ['Touche la réponse qui brille !', 'fr']]); });
 }
 function cheer() {
   const br = $('#bravo'); br.textContent = pick(['Bravo !', 'Super !', 'Génial !', 'Waouh !', 'Top !']);
@@ -1168,23 +1202,23 @@ function finishLevel() {
     $('#endIcon').textContent = good >= TO_PASS - 2 ? '💪' : '🌱';
     $('#endMsg').innerHTML = `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur ${QUESTIONS_PER_LEVEL}.<br><span style="font-size:22px">Il en faut ${TO_PASS} pour passer au niveau suivant.</span>`;
     show('end'); speak(`Tu as eu ${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}, ${kid()}. Il en faut ${TO_PASS}. ${good >= TO_PASS - 2 ? 'Tu y es presque' : 'Tu apprends, c\'est bien'}, on recommence ensemble ! ${tipPlay()} Touche le bouton bleu.`);
-    $('#toMap').textContent = guided ? 'Autre chose' : 'Les niveaux'; setNudge(() => { glow($('#again')); speak('Touche le bouton bleu pour réessayer, ou le bouton orange pour faire autre chose.', () => glow()); });
+    $('#toMap').textContent = guided ? 'Autre chose' : 'Les niveaux'; setNudge(() => { glow($('#again')); speak(CALL() + ' Touche le bouton bleu pour réessayer, ou le bouton orange pour faire autre chose.', () => glow()); });
   }
 }
 /* Scène de victoire */
 function celebrate(game) {
-  const tip = tipLife(); saveKids();
+  const tip = tipLife(), grow = petGrow(); saveKids();
   const last = level >= LEVELS.length, st = $('#stage');
   $('#sAv').textContent = prof.av; $('#sAcc').textContent = (prof.wear || []).join(' '); $('#sName').textContent = prof.name ? `Bravo ${prof.name} !` : 'Bravo !';
   $('#sAv').title = prof.hero || '';
   $('#sMsg').textContent = last ? `Tu as réussi le niveau CP Champion en ${GAMES[gameId].name} ! ${G('Tu es un vrai expert', 'Tu es une vraie experte', 'Quel travail')} !` : `${good}/${QUESTIONS_PER_LEVEL} ! Tu passes au niveau ${LEVELS[level].t} !`;
   if (game) $('#sMsg').append(document.createElement('br'), `${game.em} Jeu bonus débloqué : ${game.name} !`);
-  const tp = document.createElement('span'); tp.className = 'tip'; tp.textContent = `🦉 ${tip}`; $('#sMsg').append(tp);
+  const tp = document.createElement('span'); tp.className = 'tip'; tp.innerHTML = `${petHTML()} 🦉 ${esc(tip)}`; $('#sMsg').append(tp);
   $('#sNext').textContent = guided ? 'Continuer ➜' : last ? 'Retour aux niveaux' : 'Niveau suivant ➜';
-  setNudge(() => { glow($('#sNext')); speak('Touche le bouton pour continuer !', () => glow()); });
+  setNudge(() => { glow($('#sNext')); speak(`${CALL()} Touche le bouton orange pour continuer !`, () => glow()); });
   st.querySelectorAll('.hero,.crown,.hname').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
   st.classList.add('on'); sndWin();
-  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! ${G('Tu es le roi des mini malins', 'Tu es la reine des mini malines', 'Quel exploit')} ! ${tipSay(tip)} Touche le bouton orange pour continuer.` : [[`Bravo ${kid()} !`, 'fr'], ...heroParts(prof.hero), [`a gagné !${game ? ` Tu as ouvert un jeu bonus : ${game.name} !` : ''} ${tipSay(tip)} Touche le bouton orange pour continuer.`, 'fr']]);
+  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! ${G('Tu es le roi des mini malins', 'Tu es la reine des mini malines', 'Quel exploit')} ! ${grow} ${tipSay(tip)} Touche le bouton orange pour continuer.` : [[`Bravo ${kid()} !`, 'fr'], ...heroParts(prof.hero), [`a gagné !${game ? ` Tu as ouvert un jeu bonus : ${game.name} !` : ''} ${grow} ${tipSay(tip)} Touche le bouton orange pour continuer.`, 'fr']]);
   let n = 0; const fw = setInterval(() => { if (!st.classList.contains('on') || n++ > 8) return clearInterval(fw); firework(st); }, 450);
 }
 function firework(st) {
@@ -1220,7 +1254,7 @@ $('#openArc').onclick = openArcMenu; $('#arcBack').onclick = () => homeBtn(); $(
 $('#arcHelp').onclick = () => arc && speak(arc.how);
 function stopArc() { cancelAnimationFrame(arcRaf); arcRaf = 0; arcG = null; }
 function startArc(a) {
-  arc = a; show('arcade'); setNudge(() => { if (arcG && !arcG.go) speak(a.how); }); $('#arcName').textContent = a.name; $('#arcEnd').classList.remove('on'); $('#arcPad').style.display = a.id === 'foot' ? 'none' : '';
+  arc = a; show('arcade'); setNudge(() => { if (arcG && !arcG.go) speak(`${CALL()} ${a.how}`); }); $('#arcName').textContent = a.name; $('#arcEnd').classList.remove('on'); $('#arcPad').style.display = a.id === 'foot' ? 'none' : '';
   $('#arcPad').querySelector('[data-d=down]').style.display = a.id === 'snake' ? '' : 'none';
   const c = $('#arcCv'), r = Math.min(2, devicePixelRatio || 1); c.width = CW * r; c.height = CH * r; const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0);
   const G = { snake: snakeGame, jungle: jungleGame, foot: footGame }[a.id](); arcG = G; G.go = false; G.t0 = 0; $('#arcScore').textContent = G.hud();
@@ -1236,7 +1270,7 @@ function arcOver(score) {
   const a = arc, old = prof.arc[a.id] || 0, rec = score > old; if (rec) prof.arc[a.id] = score; saveKids(); stopArc();
   $('#arcMsg').textContent = `${score} ${score > 1 ? a.unit : a.unit.slice(0, -1)} !`; $('#arcRec').textContent = rec ? 'Nouveau record !' : `Ton record : ${Math.max(old, score)}`;
   $('#arcEnd').classList.add('on'); if (rec) { sndWin(); cheer(); } const eyes = 'Repose un peu tes yeux : regarde loin, par la fenêtre.'; speak(rec ? `Bravo ${kid()} ! Nouveau record ! ${eyes}` : `Bien joué ${kid()} ! ${eyes}`);
-  $('#arcOther').textContent = guided ? 'Autre chose' : 'Les jeux'; setNudge(() => { glow($('#arcAgain')); speak('Touche le bouton bleu pour rejouer, ou le bouton orange pour faire autre chose.', () => glow()); });
+  $('#arcOther').textContent = guided ? 'Autre chose' : 'Les jeux'; setNudge(() => { glow($('#arcAgain')); speak(CALL() + ' Touche le bouton bleu pour rejouer, ou le bouton orange pour faire autre chose.', () => glow()); });
 }
 $('#arcAgain').onclick = () => startArc(arc); $('#arcOther').onclick = () => guided ? guideNext('D\'accord !') : openArcMenu();
 function arcDir(d) { if (!arcG) return; if (!arcG.go) { arcG.go = true; if (arcG.wait) return; } if (arcG.dir) arcG.dir(d); }
@@ -1307,78 +1341,194 @@ function footGame() {
 }
 
 /* ---------- LE GUIDE : Malin le hibou accompagne l'enfant du début à la fin ---------- */
-let guided = false, guidePage = 0, tapT = 0;
+let guided = false, tapT = 0, guideList = [];
 const GAME_SAY = { couleurs: 'les couleurs', lettres: 'les lettres', chiffres: 'les chiffres', monde: 'les animaux et le monde', anglais: "l'anglais", heure: "l'heure" };
 const ORDER = Object.keys(GAME_SAY), ORD = ['', 'un', 'deux', 'trois', 'quatre', 'cinq'];
-// Rappel : si l'enfant ne touche à rien pendant un moment, la voix lui redit quoi faire (3 fois au plus)
-let nud = null, nudT = 0, nudN = 0, nudBusy = 0;
-function armNudge() { clearTimeout(nudT); if (!nud || nudN >= 3) return;
+// Relance : si l'enfant ne touche à rien, la voix l'appelle et l'aide, jusqu'à ce qu'il joue ou quitte. Les relances s'espacent (10 s → 1 min)
+let nud = null, nudT = 0, nudN = 0, nudBusy = 0, nudGap = 0, hideT = 0;
+const CALL = () => pick([`${kid()}, tu es là ?`, `Coucou ${kid()} !`, `Hé, ${kid()} !`, `${kid()}, je t'attends !`, `On continue, ${kid()} ?`]);
+function armNudge() { clearTimeout(nudT); if (!nud) return;
   nudT = setTimeout(() => { if (!nud) return; if (document.hidden || $('#gate').classList.contains('on')) return armNudge();
-    if (HAS_TTS && speechSynthesis.speaking && nudBusy++ < 3) return armNudge(); nudBusy = 0; nudN++; nud(); armNudge(); }, 11000); }
-function setNudge(f) { nud = f; nudN = 0; nudBusy = 0; armNudge(); }
+    if (HAS_TTS && speechSynthesis.speaking && nudBusy++ < 3) return armNudge(); nudBusy = 0; nudN++; nud(); armNudge(); }, Math.max(nudGap, [10000, 12000, 16000, 25000, 40000][nudN] || 60000)); }
+function setNudge(f, gap = 0) { nud = f; nudN = 0; nudBusy = 0; nudGap = gap; armNudge(); }
 document.addEventListener('pointerdown', () => { nudN = 0; armNudge(); }, true);
+// L'enfant était parti ailleurs et revient : on lui redit où il en est
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hideT = Date.now(); return; } if (nud && hideT && Date.now() - hideT > 8000 && prof && !newV) { const f = nud; setTimeout(() => { if (nud === f && !document.hidden) { nudN = 1; f(); armNudge(); } }, 700); } });
 const glow = (el, on = true) => { document.querySelectorAll('.say').forEach(x => x.classList.remove('say')); if (el && on) el.classList.add('say'); };
-const G_OPT = {
-  learn: () => ({ em: '📖', t: 'Apprendre', say: 'apprendre', go: () => askGame(0, 'Super !') }),
-  play: () => ({ em: '🎈', t: 'Jouer', say: 'jouer', go: askWS }),
-  arc: () => ({ em: '🏆', t: 'Jeu bonus', say: 'un jeu bonus', go: askArc }),
-  shop: () => ({ em: '🛍️', t: 'La boutique', say: 'aller à la boutique', go: openShop }),
-  end: () => ({ em: '👍', t: "J'ai fini", say: 'arrêter, si tu as fini', go: guideBye })
-};
 // Pose une question : la voix cite chaque choix, et la carte citée s'allume
 let askNow = null;
-function ask(pre, question, opts) {
-  show('guide'); askNow = { question, opts }; $('#gText').textContent = question;
-  $('#gCards').innerHTML = opts.map((o, i) => `<button class="gcard" data-i="${i}"><span class="ge">${o.em}</span><span class="gt">${esc(o.t)}</span>${o.sub ? `<span class="gs">${esc(o.sub)}</span>` : ''}</button>`).join('');
-  $('#gCards').classList.toggle('odd', opts.length % 2 === 1);
-  sayAsk(pre); setNudge(() => sayAsk('Touche une image !'));
+function ask(pre, question, opts, back) {
+  show('guide'); askNow = { question, opts, back }; $('#gText').textContent = question; $('#gPet').innerHTML = petHTML();
+  $('#gCards').innerHTML = opts.map((o, i) => `<button class="gcard c${o.c ?? i % 4}" data-i="${i}"><span class="ge">${o.em}</span><span class="gt">${esc(o.t)}</span></button>`).join('');
+  $('#gCards').className = 'gcards color n' + opts.length;
+  sayAsk(pre); setNudge(() => sayAsk(`${CALL()} Touche une image !`));
 }
 function sayAsk(pre) { const { question, opts } = askNow, card = i => $('#gCards').children[i];
   speak([...(pre ? [[pre, 'fr', () => glow()]] : []), [question, 'fr', () => glow()], ...opts.map((o, i) => [i < opts.length - 1 ? `${cap(o.say)},` : `${i ? 'ou ' : ''}${o.say} ${question.endsWith('?') ? '?' : '!'}`, 'fr', () => glow(card(i))])], () => glow()); }
 $('#gCards').onclick = e => { const b = e.target.closest('.gcard'); if (!b || Date.now() - tapT < 350) return; tapT = Date.now(); sndGood(); askNow.opts[+b.dataset.i].go(); };
 $('#gRepeat').onclick = () => askNow && sayAsk();
-$('#gKids').onclick = () => openKids();
-$('#gFree').onclick = () => { guided = false; goHome(); speak('Touche le jeu que tu veux !'); };
+$('#gPet').onclick = openPet;
+// Retour : d'abord l'écran d'avant, puis « tu veux arrêter ? »
+$('#gBack').onclick = () => { if (askNow.back) return askNow.back(); ask('', 'Tu veux arrêter de jouer ?', [{ em: '🎈', t: 'Je continue', say: 'continuer à jouer', c: 1, go: () => guideNext('Chouette !') }, { em: '👋', t: "J'ai fini", say: 'dire au revoir', c: 3, go: guideBye }], () => guideNext()); };
+$('#gParents').onclick = () => $('#openSettings').click();
+$('#allGames').onclick = () => { guided = false; goHome(); speak('Touche le jeu que tu veux !'); };
 $('#goGuide').onclick = () => { guided = true; guideMenu(`Me revoilà, ${kid()} !`); };
 
 const arcOpen = () => ARC.filter(a => levelsDone() >= a.need);
 const canBuy = () => SHOP.find(([e, , c]) => !prof.owned.includes(e) && stars >= c);
-// Après « bonjour », puis après chaque activité : que veux-tu faire ?
+const backMenu = () => guideNext('On revient en arrière.');
+// Quatre grandes images au plus
 function guideMenu(pre, q) {
-  const o = [], w = prof.now; if (w) o.push({ em: GAME_EMO[w.g], t: 'Continuer', sub: `${GAMES[w.g].name} · niveau ${w.n}`, say: `continuer ${GAME_SAY[w.g]}`, go: () => { gameId = w.g; startLevel(w.n, w); } });
-  o.push(G_OPT.learn(), G_OPT.play()); if (q) o.push(G_OPT.end());
+  const o = [], w = prof.now; if (w && w.qi) o.push({ em: GAME_EMO[w.g], t: 'Continuer', say: `finir ${GAME_SAY[w.g]}`, c: 0, go: () => { gameId = w.g; startLevel(w.n, w); } });
+  else o.push({ em: '📖', t: 'Apprendre', say: 'apprendre', c: 0, go: () => askGame(0, 'Super !') });
+  o.push({ em: '🏰', t: 'Une histoire', say: 'vivre une histoire', c: 1, go: () => { askStory(); askNow.back = backMenu; } }, { em: '🎈', t: 'Jouer', say: 'jouer', c: 2, go: () => askPlay(0, 'Chouette !') });
+  if (w && w.qi) o.push({ em: '📖', t: 'Apprendre', say: 'apprendre autre chose', c: 3, go: () => askGame(0, 'Super !') }); else if (q) o.push({ em: '👋', t: "J'ai fini", say: 'dire au revoir', c: 3, go: guideBye });
   ask(pre, q || 'Tu veux commencer par quoi ?', o);
 }
 const guideNext = pre => guideMenu(pre, 'Tu veux faire quoi maintenant ?');
+// Trois choix à la fois, et « autre chose » pour voir la suite
+function askPage(pre, question, list, page, again) { const n = Math.ceil(list.length / 3), l = list.slice(page * 3, page * 3 + 3);
+  if (n > 1) l.push({ em: '❓', t: 'Autre chose', say: 'autre chose', c: 3, go: () => again((page + 1) % n, 'D\'accord !') });
+  ask(pre, question, l, page ? () => again(page - 1, 'On revient en arrière.') : backMenu); }
 function askGame(page, pre) {
   // d'abord les matières les moins avancées, et jouées il y a le plus longtemps
   if (!page) guideList = ORDER.slice().sort((a, b) => P(a).open - P(b).open || ((prof.stats[a] || {}).last || 0) - ((prof.stats[b] || {}).last || 0) || ORDER.indexOf(a) - ORDER.indexOf(b));
-  const l = guideList.slice(page * 3, page * 3 + 3);
-  ask(pre, 'Tu veux apprendre quoi ?', [...l.map(g => ({ em: GAME_EMO[g], t: GAMES[g].name, sub: `Niveau ${P(g).open}`, say: GAME_SAY[g], go: () => askLevel(g) })), { em: '❓', t: 'Autre chose', say: 'autre chose', go: () => askGame(page ? 0 : 1, 'D\'accord !') }]);
+  askPage(pre, 'Tu veux apprendre quoi ?', guideList.map(g => ({ em: GAME_EMO[g], t: GAMES[g].name, say: GAME_SAY[g], go: () => askLevel(g) })), page, askGame);
 }
-let guideList = ORDER.slice();
 function askLevel(g) { // droit au niveau de l'enfant, sans question de plus
   gameId = g; startLevel(P(g).open, null, `${pick(['Super', 'Bonne idée', 'Très bien'])} ! On commence avec ${GAME_SAY[g]}.`);
 }
-function askWS() {
-  const o = []; if (arcOpen().length) o.push(G_OPT.arc()); if (canBuy()) o.push(G_OPT.shop());
-  ask('D\'accord !', 'Tu veux jouer à quoi ?', [...o, { em: '✏️', t: 'Tracer', say: 'tracer avec ton doigt', go: () => askWSLevel('tracer') }, { em: '🃏', t: 'Mémoire', say: 'retrouver les cartes pareilles', go: () => askWSLevel('memoire') }, { em: '🧩', t: 'Puzzle', say: 'faire un puzzle', go: () => askWSLevel('puzzle') }]);
+function askPlay(page, pre) {
+  const o = [{ em: '🤔', t: 'Devinettes', say: 'les devinettes', go: playRiddles }, { em: '🤸', t: 'Jacques a dit', say: 'Jacques a dit', go: playJacques }];
+  if (arcOpen().length) o.push({ em: '🏆', t: 'Jeu bonus', say: 'un jeu bonus', go: askArc });
+  if (prof.misDay !== today()) o.push({ em: '🎯', t: 'Ma mission', say: 'la mission du jour', go: playMission });
+  o.push({ em: '✏️', t: 'Tracer', say: 'tracer avec ton doigt', go: () => askWSLevel('tracer') }, { em: '🃏', t: 'Les cartes', say: 'retrouver les cartes pareilles', go: () => askWSLevel('memoire') }, { em: '🧩', t: 'Puzzle', say: 'faire un puzzle', go: () => askWSLevel('puzzle') });
+  if (canBuy()) o.push({ em: '🛍️', t: 'La boutique', say: 'aller à la boutique', go: openShop });
+  askPage(pre, 'Tu veux jouer à quoi ?', o, page, askPlay);
 }
 function askWSLevel(id) {
   const tr = id === 'tracer', L = tr ? [['🔤', 'ABC', 'les grandes lettres'], ['✏️', 'abc', 'les petites lettres'], ['🔢', '123', 'les chiffres']] : [['🐥', 'Facile', 'facile'], ['🐶', 'Moyen', 'moyen'], ['🦁', 'Difficile', 'difficile']];
-  ask(`C'est parti pour ${tr ? 'tracer' : id === 'memoire' ? 'le jeu de mémoire' : 'le puzzle'} !`, tr ? 'Tu veux tracer quoi ?' : 'Tu le veux comment ?', L.map(([em, t, say], i) => ({ em, t, say, go: () => openWS(id, i) })));
+  ask(`C'est parti pour ${tr ? 'tracer' : id === 'memoire' ? 'le jeu des cartes' : 'le puzzle'} !`, tr ? 'Tu veux tracer quoi ?' : 'Tu le veux comment ?', L.map(([em, t, say], i) => ({ em, t, say, go: () => openWS(id, i) })), () => askPlay(0, 'On revient en arrière.'));
 }
-function askArc() { const l = arcOpen(); ask('Tu l\'as bien mérité !', l.length > 1 ? 'Tu choisis quel jeu ?' : 'Touche ton jeu !', l.map(a => ({ em: a.em, t: a.name, say: a.name, go: () => startArc(a) }))); }
-function guideBye() { const k = kid(), n = stars, t = tipLife(); saveKids(); openKids(true); speak(`Bravo ${k} ! Tu as bien travaillé. ${tipSay(t)} Tu as ${n} étoile${n > 1 ? 's' : ''}. À bientôt !`); }
+function askArc() { const l = arcOpen(); ask('Tu l\'as bien mérité !', l.length > 1 ? 'Tu choisis quel jeu ?' : 'Touche ton jeu !', l.map(a => ({ em: a.em, t: a.name, say: a.name, go: () => startArc(a) })), () => askPlay(0, 'On revient en arrière.')); }
+// Au revoir : là, on ne relance plus, l'enfant a le droit de partir
+function guideBye() { const k = kid(), t = tipLife(); saveKids(); openKids(true); setNudge(null); speak(`Bravo ${k} ! Tu as bien travaillé. ${tipSay(t)} Tu peux poser le téléphone. À bientôt !`); }
 // L'enfant vient de toucher son avatar
 function enter(pre) { guided = prof.guide; if (guided) guideMenu(`${pre} Moi, c'est Malin le hibou.`); else { goHome(); speak(pre); } }
 // Fin d'une activité de l'atelier : rejouer, ou autre chose
 function wsEnd(label, again) {
   $('#wsBody').insertAdjacentHTML('beforeend', `<div class="wsbtns"><button class="btn alt" id="wsAgain">${label}</button>${guided ? '<button class="btn" id="wsOther">Autre chose</button>' : ''}</div>`);
   $('#wsAgain').onclick = again; if (guided) $('#wsOther').onclick = () => guideNext('D\'accord !'); $('#wsAgain').scrollIntoView({ block: 'nearest' });
-  setNudge(() => { glow($('#wsAgain')); speak(`Touche le bouton orange pour rejouer${guided ? ', ou le bouton bleu pour faire autre chose' : ''}.`, () => glow()); });
+  setNudge(() => { glow($('#wsAgain')); speak(`${CALL()} Touche le bouton orange pour rejouer${guided ? ', ou le bouton bleu pour faire autre chose' : ''}.`, () => glow()); });
 }
-const homeBtn = () => guided ? guideNext('D\'accord !') : goHome();
+const homeBtn = () => guided ? guideNext('D\'accord, on revient.') : goHome();
+
+/* ---------- SCÈNES PARLÉES : histoires, devinettes, Jacques a dit, mission ---------- */
+// Une scène : { art, bg, text (affiché), say (dit), opts:[{ e, t, say, ok:false si mauvaise réponse, go }], clue (indice), good (félicitation), read (lire les choix) }
+let sc = null, scLocked = true, scErr = 0;
+const asParts = v => typeof v === 'string' ? [[v, 'fr']] : v;
+function scene(S) {
+  sc = S; scLocked = false; scErr = 0; show('scene');
+  $('#scene').dataset.bg = S.bg || 'ciel'; $('#scArt').innerHTML = S.art.map((a, i) => `<span style="--i:${i}">${a}</span>`).join(''); $('#scArt').className = 'scart' + (S.art.length > 4 ? ' many' : S.art.length === 1 ? ' one' : '');
+  $('#scText').textContent = S.text; $('#scCards').innerHTML = S.opts.map((o, i) => `<button class="gcard${o.t ? '' : ' solo'}" data-i="${i}"><span class="ge">${o.e}</span>${o.t ? `<span class="gt">${esc(o.t)}</span>` : ''}</button>`).join('');
+  $('#scCards').className = 'gcards n' + S.opts.length; sayScene();
+  let n = 0; setNudge(() => { if (scLocked) return; n++; if (n === 1 || !S.clue) return sayScene(CALL()); if (n === 2) return speak([[CALL(), 'fr'], ...asParts(S.clue)]); showRight(); });
+}
+function sayScene(pre) { const card = i => $('#scCards').children[i], S = sc;
+  speak([...(pre ? [[pre, 'fr']] : []), ...asParts(S.say), ...(S.read ? S.opts.map((o, i) => [`${i && i === S.opts.length - 1 ? 'ou ' + o.say : cap(o.say)}${i === S.opts.length - 1 ? ' ?' : ','}`, 'fr', () => glow(card(i))]) : S.opts.length === 1 ? [[`Touche ${S.opts[0].say} !`, 'fr', () => glow(card(0))]] : [])], () => glow()); }
+function showRight() { const i = sc.opts.findIndex(o => o.ok !== false), c = $('#scCards').children[i]; c.classList.add('right'); speak([...asParts(sc.clue || 'Je t\'aide.'), ['Touche l\'image qui brille !', 'fr']]); }
+$('#scCards').onclick = e => { const b = e.target.closest('.gcard'); if (!b || scLocked || Date.now() - tapT < 350) return; tapT = Date.now(); const o = sc.opts[+b.dataset.i];
+  if (o.ok === false) { scErr++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); if (scErr >= 2) showRight(); else speak([[pick(RETRY), 'fr'], ...asParts(o.re || sc.clue || 'Regarde encore.')]); return; }
+  scLocked = true; glow(); b.classList.add('right'); sndGood(); const g = o.good || sc.good, go = o.go || sc.go; if (g) { cheer(); speakThen(asParts(g), 1500, go); } else later(go, 250); };
+$('#scRepeat').onclick = () => { if (sc && !scLocked) sayScene(); };
+$('#scBack').onclick = () => { const S = sc; ask('', 'Tu veux arrêter ?', [{ em: '▶️', t: 'Je continue', say: 'continuer', c: 1, go: () => scene(S) }, { em: '🏠', t: "J'arrête", say: 'arrêter ici', c: 3, go: () => guideNext('D\'accord. On fait autre chose.') }], () => scene(S)); };
+const right = (e, l) => shuffle([{ e, }, ...l.map(x => ({ e: x, ok: false }))]);
+const numOpts = n => shuffle([n, ...numsAround(n, 1, 9)]).map(k => ({ e: `<b class="big">${k}</b>`, ok: k === n }));
+// Fin d'une activité : étoiles, l'animal grandit, un conseil, puis on repart sur une question
+function activityEnd(n, msg) { stars += n; const p = petGrow(), t = tipLife(); saveKids(); sndWin(); cheer();
+  scene({ bg: 'fete', art: [prof.av, '⭐', petNow().em], text: `Bravo ! +${n} ⭐`, say: `${msg} Tu gagnes ${n} étoiles ! ${p} ${tipSay(t)}`, opts: [{ e: '👍', t: 'Continuer', say: 'le pouce', go: () => guideNext('Super !') }] }); }
+
+/* ---------- L'ANIMAL : il grandit quand l'enfant apprend, et n'est jamais triste ni malade ---------- */
+const PETS = [['🐥', 'un poussin', 'ton poussin'], ['🦖', 'un dinosaure', 'ton dinosaure'], ['🦄', 'une licorne', 'ta licorne'], ['🐼', 'un panda', 'ton panda'], ['🐉', 'un dragon', 'ton dragon'], ['🐧', 'un pingouin', 'ton pingouin'], ['🦁', 'un lion', 'ton lion'], ['🐢', 'une tortue', 'ta tortue'], ['🦊', 'un renard', 'ton renard'], ['🐬', 'un dauphin', 'ton dauphin']];
+const PET_MAX = PETS.length * 4 - 1;
+const petNow = (x = Math.min(prof.xp, PET_MAX)) => { const a = PETS[Math.floor(x / 4)], st = x % 4; return { a, st, em: st < 2 ? '🥚' : a[0] }; };
+function petGrow() { if (prof.xp >= PET_MAX) return ''; prof.xp++; const { a, st } = petNow();
+  return st === 0 ? 'Et regarde, tu as un nouvel œuf !' : st === 1 ? 'Oh ! Ton œuf a bougé !' : st === 2 ? `Ton œuf s'est ouvert ! C'est ${a[1]} !` : `${cap(a[2])} a grandi, grâce à toi !`; }
+const petHTML = () => { const p = petNow(); return `<span class="pet s${p.st}">${p.em}</span>`; };
+function openPet() { const p = petNow(), f = p.a[1].startsWith('une'), il = f ? 'elle' : 'il', e = f ? 'e' : '', done = PETS.slice(0, Math.floor((Math.min(prof.xp, PET_MAX) + 1) / 4)).map(x => x[0]);
+  scene({ bg: 'pre', art: [petHTML()], text: p.st < 2 ? 'Ton œuf' : cap(p.a[2]), say: `${p.st < 2 ? `Voici ton œuf ! Quand tu apprends, il grandit. ${p.st ? 'Il bouge déjà, il va bientôt s\'ouvrir !' : ''}` : `Voici ${p.a[2]} ! ${p.st === 3 ? `Comme ${il} est grand${e} !` : 'C\'est encore un bébé.'} ${cap(il)} est content${e} de te voir !`}${done.length > 1 ? ` Tu as déjà ${done.length} animaux.` : ''}`,
+    opts: [{ e: '💖', t: 'Un câlin', say: 'le cœur, pour lui faire un câlin', good: `Oh, un gros câlin ! Merci ${kid()} !`, go: () => guideNext() }] });
+  if (done.length > 1) $('#scText').append(document.createElement('br'), done.join(' ')); }
+
+/* ---------- LES HISTOIRES : l'enfant est le héros et choisit la suite ---------- */
+const firstLetter = () => { const c = (prof.name || 'A').normalize('NFD').replace(/[^a-zA-Z]/g, '')[0]; return (c || 'A').toUpperCase(); };
+const story = (sc1, map) => { const go = id => () => { const S = map[id](go); if (S) scene(S); }; go(sc1)(); };
+const letterOpts = L => shuffle([L, ...others(Object.keys(LETTERS), L)]).map(k => ({ e: `<b class="big">${k}</b>`, ok: k === L }));
+const STORIES = [
+  { em: '🎩', t: 'La forêt', say: 'le chapeau magique', play() { const K = kid(), H = prof.av, n = 3 + rnd(3), L = firstLetter(); story('a', {
+    a: go => ({ bg: 'foret', art: [H, '🌳', '🦉'], text: 'Le chapeau magique', say: `Il était une fois, ${K}, qui arrive dans une grande forêt. Oh non ! J'ai perdu mon chapeau magique ! Tu m'aides à le retrouver ?`, opts: [{ e: '👍', t: 'Oui !', say: 'le pouce', go: go('b') }] }),
+    b: go => ({ bg: 'foret', art: Array(n).fill('🪵'), text: 'Combien de morceaux de bois ?', say: 'Le pont est cassé ! Compte les morceaux de bois pour le réparer. Combien y en a-t-il ?', opts: numOpts(n), clue: `Compte avec moi : ${countTo(1, n)}.`, good: `Oui, ${n} ! Le pont est réparé, on peut passer !`, go: go('c') }),
+    c: go => ({ bg: 'foret', art: [H, '❓'], text: 'Quel chemin ?', say: 'De l\'autre côté, il y a deux chemins. Tu passes par où ?', read: true, opts: [{ e: '🌊', t: 'La rivière', say: 'par la rivière', good: 'Splash ! On saute de pierre en pierre.', go: go('d1') }, { e: '⛰️', t: 'La grotte', say: 'par la grotte', good: 'Ouh ouh ! Il y a de l\'écho.', go: go('d2') }] }),
+    d1: go => ({ bg: 'eau', art: [H, '🌊'], text: 'Où est la grenouille ?', say: 'Coâ, coâ ! Une grenouille connaît le chemin. Où est-elle ?', opts: right('🐸', ['🐢', '🐟']), clue: 'La grenouille est verte, avec de gros yeux.', good: 'La voilà ! Elle nous montre le chemin.', go: go('e') }),
+    d2: go => ({ bg: 'nuit', art: [H, '🦇'], text: 'Il fait tout noir !', say: 'Il fait tout noir dans la grotte. De quoi as-tu besoin pour y voir ?', opts: right('🔦', ['🍌', '⚽']), clue: 'C\'est un objet qui fait de la lumière.', good: 'Clic ! La lampe éclaire tout. On avance !', go: go('e') }),
+    e: go => ({ bg: 'foret', art: ['🐰', '💧'], text: 'Le petit lapin pleure', say: 'Un petit lapin pleure. Il a perdu sa maman. Que fais-tu ?', read: true, opts: [{ e: '🤗', t: 'Je le console', say: 'tu le consoles' }, { e: '🚶', t: 'Je m\'en vais', say: 'tu t\'en vais', ok: false, re: 'Il est tout seul et il a peur. Et si on l\'aidait ?' }], clue: 'Quand quelqu\'un est triste, un câlin fait du bien.', good: `Tu as bon cœur, ${K} ! Sa maman arrive, et elle te dit merci.`, go: go('f') }),
+    f: go => ({ bg: 'foret', art: [H, '🎁'], text: 'La lettre de ton prénom', say: `Voici un coffre fermé ! Pour l'ouvrir, touche la première lettre de ton prénom : ${prof.name}.`, opts: letterOpts(L), clue: `Ton prénom commence par la lettre ${LN[L]}.`, good: `${LN[L]}, comme ${prof.name} ! Le coffre s'ouvre !`, go: () => activityEnd(5, `Le chapeau magique est là ! Merci ${K}, tu as sauvé la forêt !`) }) }); } },
+  { em: '🚀', t: "L'espace", say: 'le voyage dans l\'espace', play() { const K = kid(), H = prof.av, n = 4 + rnd(4), [c, hex] = pick(COLORS.slice(0, 4)); story('a', {
+    a: go => ({ bg: 'ciel', art: [H, '🚀'], text: 'En route pour l\'espace !', say: `Aujourd'hui, ${K} part dans l'espace ! Pour allumer la fusée, touche le bouton ${c}.`, opts: shuffle([[c, hex], ...others(COLORS.slice(0, 4), COLORS.find(x => x[0] === c))]).map(x => ({ e: dot(x[1]), ok: x[0] === c })), clue: `La couleur ${c}, c'est comme ${COLOR_LIKE[c]}.`, good: 'Vroum ! Les moteurs sont allumés !', go: go('b') }),
+    b: go => ({ bg: 'ciel', art: ['🚀'], text: '3, 2… ?', say: 'On compte à l\'envers pour décoller : trois, deux... Et après ?', opts: shuffle([1, 4, 6]).map(k => ({ e: `<b class="big">${k}</b>`, ok: k === 1 })), clue: 'Trois, deux... c\'est le plus petit : un !', good: 'Un ! Zéro ! Décollage !', go: go('c') }),
+    c: go => ({ bg: 'nuit', art: [H, '🚀', '✨'], text: 'Où va-t-on ?', say: 'Regarde, on vole au milieu des étoiles ! Tu veux aller où ?', read: true, opts: [{ e: '🌙', t: 'La Lune', say: 'sur la Lune', good: 'On se pose tout doucement sur la Lune.', go: go('d1') }, { e: '🪐', t: 'La planète', say: 'sur la planète aux anneaux', good: 'Waouh, quels jolis anneaux !', go: go('d2') }] }),
+    d1: go => ({ bg: 'nuit', art: ['👽', '🌙'], text: 'Il a faim !', say: 'Un petit extraterrestre a très faim. Qu\'est-ce qui se mange ?', opts: right('🍎', ['👟', '🚗']), clue: 'C\'est un fruit rouge.', good: 'Miam ! Il adore la pomme !', go: go('e') }),
+    d2: go => ({ bg: 'nuit', art: ['👽', '🪐'], text: 'Il dit « hello »', say: [['L\'extraterrestre parle anglais ! Il te dit :', 'fr'], ['Hello!', 'en'], ['Qu\'est-ce que ça veut dire ?', 'fr']], read: true, opts: [{ e: '👋', t: 'Bonjour', say: 'bonjour' }, { e: '😴', t: 'Dodo', say: 'dodo', ok: false }], clue: [['Hello!', 'en'], ['C\'est ce qu\'on dit quand on arrive.', 'fr']], good: [['Oui !', 'fr'], ['Hello!', 'en'], ['ça veut dire bonjour !', 'fr']], go: go('e') }),
+    e: go => ({ bg: 'nuit', art: Array(n).fill('⭐'), text: 'Combien d\'étoiles ?', say: 'Il te donne des étoiles pour rentrer. Compte-les ! Combien y en a-t-il ?', opts: numOpts(n), clue: `Compte avec moi : ${countTo(1, n)}.`, good: `${n} étoiles ! Quel beau cadeau !`, go: go('f') }),
+    f: go => ({ bg: 'nuit', art: ['👽', '🎁'], text: 'Que dis-tu ?', say: 'Quand on reçoit un cadeau, qu\'est-ce qu\'on dit ?', read: true, opts: shuffle([{ e: '💖', t: 'Merci', say: 'merci' }, { e: '😠', t: 'Encore !', say: 'encore', ok: false }]), clue: 'C\'est le petit mot magique qui fait plaisir.', good: 'Merci ! Il est tout content.', go: () => activityEnd(5, `Retour sur la Terre ! Bravo ${K}, tu es un as de l'espace !`) }) }); } },
+  { em: '🦜', t: 'Le trésor', say: 'le trésor des pirates', play() { const K = kid(), H = prof.av, a = 1 + rnd(3), b = 1 + rnd(2); story('a', {
+    a: go => ({ bg: 'eau', art: [H, '⛵', '🦜'], text: 'Le trésor des pirates', say: `Ohé, capitaine ${K} ! Coco le perroquet a une carte au trésor. Sur quoi monte-t-on pour aller sur la mer ?`, opts: right('⛵', ['🚲', '🚂']), clue: 'Ça flotte sur l\'eau.', good: 'Tout le monde à bord !', go: go('b') }),
+    b: go => ({ bg: 'eau', art: ['⛵', '🌊'], text: 'Qui vient nous voir ?', say: 'Oh, quelque chose saute dans l\'eau ! C\'est gentil et ça aime jouer. Où est le dauphin ?', opts: right('🐬', ['🦀', '🐙']), clue: 'Le dauphin est gris-bleu, avec un long nez.', good: 'Coucou le dauphin ! Il nage avec nous.', go: go('c') }),
+    c: go => ({ bg: 'plage', art: [H, '🌴'], text: 'On cherche où ?', say: 'Terre ! Voilà l\'île au trésor. Tu cherches où ?', read: true, opts: [{ e: '🌴', t: 'Le palmier', say: 'sous le palmier', good: 'On regarde sous les feuilles.', go: go('d1') }, { e: '🏰', t: 'Le château', say: 'dans le vieux château', good: 'La grande porte fait criiic.', go: go('d2') }] }),
+    d1: go => ({ bg: 'plage', art: ['🐵', '🌴'], text: 'Que veut le singe ?', say: 'Un petit singe garde la clé. Il la donne si tu trouves son repas préféré !', opts: right('🍌', ['🥕', '🍞']), clue: 'C\'est un fruit jaune et long.', good: 'Une banane ! Il te donne la clé.', go: go('e') }),
+    d2: go => ({ bg: 'nuit', art: ['🏰', '🔑'], text: 'Quelle forme ?', say: 'La serrure est en forme d\'étoile. Quelle clé faut-il ?', opts: shuffle([['étoile', '#ffd43b'], ['rond', '#74c0fc'], ['carré', '#ff8787']]).map(([s, k]) => ({ e: shapeSVG(s, k), ok: s === 'étoile' })), clue: 'L\'étoile a cinq pointes.', good: 'Clac ! La porte est ouverte.', go: go('e') }),
+    e: go => ({ bg: 'plage', art: [...Array(a).fill('💎'), '➕', ...Array(b).fill('💎')], text: `${a} + ${b} = ?`, say: `Le trésor ! Il y a ${a} diamant${a > 1 ? 's' : ''} ici, et ${b} là. Combien en tout ?`, opts: numOpts(a + b), clue: `Compte-les tous : ${countTo(1, a + b)}.`, good: `${a + b} diamants ! Nous sommes riches !`, go: go('f') }),
+    f: go => ({ bg: 'plage', art: [H, '🦜', '🐵'], text: 'Et les amis ?', say: 'Coco et le petit singe t\'ont bien aidé. Que fais-tu du trésor ?', read: true, opts: shuffle([{ e: '🤝', t: 'Je partage', say: 'tu partages' }, { e: '🙈', t: 'Je cache tout', say: 'tu caches tout', ok: false, re: 'Tes amis t\'ont aidé. Ils aimeraient bien en avoir un peu.' }]), clue: 'Quand on partage, tout le monde est content.', good: 'Bravo ! C\'est plus drôle quand on partage.', go: () => activityEnd(5, `Capitaine ${K}, tu es ${G('le meilleur des pirates', 'la meilleure des pirates', 'un vrai pirate')} !`) }) }); } },
+  { em: '⚽', t: 'Le match', say: 'le grand match de foot', play() { const K = kid(), H = prof.av, n = 2 + rnd(4); story('a', {
+    a: go => ({ bg: 'pre', art: [H, '⚽'], text: 'Le grand match', say: `C'est le grand match des animaux, et ${K} joue ! Que faut-il pour jouer au foot ?`, opts: right('⚽', ['🎩', '🥕']), clue: 'C\'est rond, et ça roule.', good: 'Le ballon est là, on peut commencer !', go: go('b') }),
+    b: go => ({ bg: 'pre', art: [H, '❓'], text: 'Ton équipe ?', say: 'Tu veux jouer avec quelle équipe ?', read: true, opts: [{ e: '🦁', t: 'Les lions', say: 'avec les lions', good: 'Grrr ! Les lions sont très forts !', go: go('c') }, { e: '🐰', t: 'Les lapins', say: 'avec les lapins', good: 'Hop hop ! Les lapins courent très vite !', go: go('c') }] }),
+    c: go => ({ bg: 'pre', art: [H, '⚽', '🐻'], text: 'Le plus gros ballon ?', say: 'Tu cours, tu cours ! Le gardien est un ours. Quel ballon est le plus gros ?', opts: shuffle([.5, .8, 1.25]).map(z => ({ e: `<span style="font-size:${z}em">⚽</span>`, ok: z === 1.25 })), clue: 'Le plus gros prend le plus de place.', good: 'Tu tires... But !', go: go('d') }),
+    d: go => ({ bg: 'pre', art: ['🐼', '💧'], text: 'Panda est tombé', say: 'Aïe ! Le panda de l\'autre équipe est tombé. Que fais-tu ?', read: true, opts: shuffle([{ e: '🤝', t: 'Je l\'aide', say: 'tu l\'aides à se relever' }, { e: '😆', t: 'Je me moque', say: 'tu te moques', ok: false, re: 'S\'il se moquait de toi, tu serais triste. Trouve mieux !' }]), clue: 'Un vrai champion tend la main.', good: 'Bravo ! Tout le public t\'applaudit.', go: go('e') }),
+    e: go => ({ bg: 'pre', art: Array(n).fill('⚽'), text: 'Combien de buts ?', say: 'Le match est fini ! Compte les ballons : combien de buts as-tu marqués ?', opts: numOpts(n), clue: `Compte avec moi : ${countTo(1, n)}.`, good: `${n} buts ! Incroyable !`, go: () => activityEnd(5, `Tu as gagné la coupe, ${K} ! Et tu as été très gentil avec les autres.`.replace('gentil', G('gentil', 'gentille', 'sympa'))) }) }); } }
+];
+const askStory = () => ask('J\'adore les histoires ! C\'est toi le héros.', 'Tu veux quelle histoire ?', STORIES.map(s => ({ em: s.em, t: s.t, say: s.say, go: () => s.play() })));
+
+/* ---------- LES DEVINETTES ---------- */
+const RIDDLES = [
+  ['Je suis jaune, je suis long, et les singes m\'adorent.', '🍌', 'la banane', ['🍓', '🥕'], 'C\'est un fruit, et on enlève sa peau.'], ['Je dis miaou, et j\'aime le lait.', '🐱', 'le chat', ['🐶', '🐮'], 'J\'ai des moustaches.'], ['Je brille dans le ciel la journée, et je te réchauffe.', '☀️', 'le soleil', ['🌙', '⭐'], 'Je suis tout jaune et très chaud.'],
+  ['Je suis rouge, et des petits points me couvrent. On me mange avec du sucre.', '🍓', 'la fraise', ['🍌', '🍇'], 'Je suis un petit fruit tout rouge.'], ['J\'ai une longue trompe et de grandes oreilles.', '🐘', 'l\'éléphant', ['🐭', '🦁'], 'Je suis très gros et tout gris.'], ['J\'ai deux roues et des pédales.', '🚲', 'le vélo', ['🚗', '⛵'], 'Il faut mettre un casque pour monter dessus.'],
+  ['Je porte ma maison sur mon dos, et je marche tout doucement.', '🐢', 'la tortue', ['🐰', '🐴'], 'J\'ai une carapace.'], ['Je suis rond, on me tape avec le pied.', '⚽', 'le ballon', ['🍎', '🎩'], 'On joue avec moi au foot.'], ['Je suis orange, et les lapins me croquent.', '🥕', 'la carotte', ['🍌', '🥦'], 'Je suis un légume long et pointu.'],
+  ['Je vole de fleur en fleur, et je fabrique du miel.', '🐝', 'l\'abeille', ['🐟', '🐷'], 'Je suis jaune et noire, et je fais bzzz.'], ['Je fais cot cot, cocorico, et je réveille la ferme.', '🐓', 'le coq', ['🐮', '🐷'], 'J\'ai une crête rouge.'], ['J\'ai sept couleurs, et j\'arrive après la pluie.', '🌈', 'l\'arc-en-ciel', ['☁️', '🌳'], 'Je fais un grand pont dans le ciel.'],
+  ['Je suis le roi des animaux, et j\'ai une crinière.', '🦁', 'le lion', ['🐭', '🐰'], 'Je fais grrr !'], ['Je roule sur des rails, et je fais tchou tchou.', '🚂', 'le train', ['🚗', '🚲'], 'On me prend à la gare.'], ['J\'ai huit bras, et j\'habite dans la mer.', '🐙', 'la pieuvre', ['🐟', '🦀'], 'Je suis toute molle.'],
+  ['J\'ai un très long cou, pour manger les feuilles tout en haut.', '🦒', 'la girafe', ['🐷', '🦁'], 'J\'ai des taches partout.'], ['On me souffle dessus le jour de ton anniversaire.', '🎂', 'le gâteau', ['🍞', '🥕'], 'J\'ai des bougies.'], ['Je sors la nuit, et je fais hou hou.', '🦉', 'le hibou', ['🐥', '🐮'], 'Regarde bien, c\'est moi, Malin !'],
+  ['Je donne du lait, et je fais meuh.', '🐮', 'la vache', ['🐱', '🐴'], 'Je mange de l\'herbe toute la journée.'], ['Je vole très haut, avec des gens dedans.', '✈️', 'l\'avion', ['🚌', '⛵'], 'J\'ai deux grandes ailes.'], ['Je suis blanc et noir, et je mange du bambou.', '🐼', 'le panda', ['🐯', '🐸'], 'Je ressemble à un gros nounours.'],
+  ['Je grandis dans la terre, et les oiseaux dorment dans mes branches.', '🌳', 'l\'arbre', ['🌈', '🚀'], 'J\'ai des feuilles vertes.'], ['Je fais tic tac, et je dis l\'heure.', '⏰', 'le réveil', ['🎈', '📖'], 'Je sonne le matin.'], ['Je suis plein d\'images et de mots, et on me lit le soir.', '📖', 'le livre', ['⚽', '🍎'], 'J\'ai beaucoup de pages.']
+];
+function playRiddles() { let i = 0; const next1 = () => {
+    if (i >= 3) return activityEnd(3, `Bravo ${kid()} ! Tu as trouvé mes trois devinettes !`);
+    const [q, e, name, bad, clue] = RIDDLES[prof.rid++ % RIDDLES.length]; saveKids(); i++;
+    scene({ bg: 'ciel', art: ['🦉', '❓'], text: `Devinette ${i} sur 3`, say: `${i === 1 ? 'Écoute bien ma devinette.' : i === 3 ? 'Voici la dernière.' : 'En voilà une autre.'} ${q} Qui suis-je ?`, opts: right(e, bad), clue, good: `Oui, c'est ${name} !`, go: next1 }); }; next1(); }
+
+/* ---------- JACQUES A DIT ---------- */
+const MOVES = [['🤸', 'saute trois fois'], ['👃', 'touche ton nez'], ['🙌', 'lève les bras très haut'], ['👏', 'tape cinq fois dans tes mains'], ['🦩', 'tiens-toi sur un pied'], ['🐸', 'saute comme une grenouille'], ['🐘', 'fais l\'éléphant avec ton bras'], ['🙈', 'cache tes yeux'], ['🏃', 'cours sur place'], ['🐱', 'fais miaou très fort'], ['👂', 'touche tes oreilles'], ['🦁', 'rugis comme un lion'], ['🐧', 'marche comme un pingouin'], ['😆', 'fais une grimace rigolote'], ['💪', 'montre tes muscles']];
+function playJacques() { const l = shuffle(MOVES).slice(0, 5), trap = 1 + rnd(4); let i = 0; const next1 = () => {
+    if (i >= l.length) return activityEnd(3, `Bravo ${kid()} ! Tu as bien bougé, et bien écouté !`);
+    const [e, m] = l[i], t = i === trap; i++;
+    scene({ bg: 'pre', art: [e], text: t ? `${cap(m)} !` : `Jacques a dit : ${m} !`, say: t ? `${cap(m)} !` : `Jacques a dit : ${m} !`, opts: [{ e: '👍', t: 'Je l\'ai fait', ok: !t, re: 'Attention ! Je n\'ai pas dit : Jacques a dit. Alors, on ne bouge pas !' }, { e: '✋', t: 'Je ne bouge pas', ok: t, re: 'Jacques l\'a dit ! Allez, on le fait ensemble.' }].map(o => o.ok ? { e: o.e, t: o.t } : o),
+      clue: t ? 'Je n\'ai pas dit : Jacques a dit. Touche la main !' : `Jacques l'a dit : ${m}. Quand c'est fait, touche le pouce !`, good: t ? 'Bien joué ! Je n\'avais pas dit : Jacques a dit !' : pick(['Super !', 'Très bien !', 'Quelle énergie !', 'Ha ha, bravo !']), go: next1 }); };
+  scene({ bg: 'pre', art: [prof.av, '🤸'], text: 'Jacques a dit', say: 'Lève-toi, et fais de la place autour de toi. Si je dis : Jacques a dit, tu fais le geste, puis tu touches le pouce. Si je ne le dis pas, tu ne bouges pas, et tu touches la main !', opts: [{ e: '👍', t: 'Je suis prêt'.replace('prêt', G('prêt', 'prête', 'là')), say: 'le pouce', go: next1 }] }); }
+
+/* ---------- LA MISSION DU JOUR : loin de l'écran, une seule par jour ---------- */
+const MISSIONS = [['🔴', 'Trouve trois objets rouges dans la maison.'], ['🧸', 'Range cinq jouets à leur place.'], ['🤗', 'Va faire un gros câlin à quelqu\'un de ta famille.'], ['🎨', 'Fais un joli dessin, et offre-le à quelqu\'un.'], ['🪑', 'Compte toutes les chaises de la maison.'], ['🔵', 'Trouve trois objets bleus dans la maison.'], ['🧦', 'Retrouve deux chaussettes pareilles.'], ['🏗️', 'Construis une tour, la plus haute possible, avec tes jouets.'], ['💖', 'Dis à quelqu\'un pourquoi tu l\'aimes.'], ['⚪', 'Trouve trois choses toutes rondes.'], ['📖', 'Choisis un livre, et demande à quelqu\'un de te le lire.'], ['🎵', 'Chante ta chanson préférée à quelqu\'un.'], ['🛏️', 'Range ton oreiller et ton doudou sur ton lit.'], ['🟡', 'Trouve trois objets jaunes dans la maison.']];
+const today = () => new Date().toLocaleDateString('fr-CA');
+function playMission() { const [e, m] = MISSIONS[prof.mis % MISSIONS.length], K = kid();
+  scene({ bg: 'ciel', art: ['🦉', e], text: m, say: `${K}, voici ta mission du jour. Pose le téléphone, et écoute bien. ${m} Quand tu as fini, reviens me voir et touche le pouce !`, opts: [{ e: '👍', t: 'C\'est fait !', say: 'le pouce quand c\'est fait', go: () => { prof.mis++; prof.misDay = today(); activityEnd(5, `Mission réussie, ${K} ! Montre à un adulte ce que tu as fait.`); } }] });
+  setNudge(() => speak(`${K}, n'oublie pas ta mission : ${m} Quand c'est fait, touche le pouce.`), 45000); }
 
 /* Boutons */
 document.querySelectorAll('.tile[data-game]').forEach(t => t.onclick = () => openMap(t.dataset.game));
@@ -1387,7 +1537,7 @@ $('#mapBack').onclick = () => homeBtn();
 $('#back').onclick = () => { hush(); if (guided) guideNext('D\'accord, on arrête là.'); else openMap(gameId); };
 $('#repeat').onclick = () => { if (cur && !locked) speak(cur.say); };
 $('#again').onclick = () => startLevel(level);
-$('#toMap').onclick = () => { hush(); if (guided) guideNext('D\'accord !'); else openMap(gameId); };
+$('#toMap').onclick = () => { hush(); if (guided) guideNext('D\'accord, on change !'); else openMap(gameId); };
 $('#openSettings').onclick = () => parentGate(() => { show('settings'); renderSettings(); renderStats(); drawGuide(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
 $('#closeSettings').onclick = () => homeBtn();
 const drawGuide = () => document.querySelectorAll('#guideSeg button').forEach(b => { b.classList.toggle('sel', (b.dataset.v === '1') === prof.guide); b.setAttribute('aria-pressed', (b.dataset.v === '1') === prof.guide); });
@@ -1465,7 +1615,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v8'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v9'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
