@@ -232,6 +232,21 @@
   .goon { display: none; width: 100%; max-width: 480px; margin: 14px 0 0; border: 0; border-radius: 28px; padding: 13px 16px; font: inherit; font-size: 22px; font-weight: 700; color: #fff; line-height: 1.15; background: linear-gradient(160deg, #7ee08a, #2fb344); box-shadow: 0 7px 0 #1e7b2d; text-shadow: 0 2px 0 rgba(0,0,0,.2); flex: none; }
   .goon.on { display: block; } .goon small { display: block; font-size: 16px; font-weight: 600; } .goon:active { transform: translateY(5px); box-shadow: 0 2px 0 #1e7b2d; }
 
+  /* Le guide */
+  #guide { overflow-y: auto; -webkit-overflow-scrolling: touch; } #guide > * { flex-shrink: 0; }
+  .owl { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 460px; margin: 10px 0 18px; }
+  .owl .oi { font-size: 92px; line-height: 1; animation: bob 2.4s ease-in-out infinite; flex: none; }
+  .owl p { position: relative; flex: 1; margin: 0; background: #fff; border-radius: 26px; padding: 16px 18px; font-size: 24px; font-weight: 700; line-height: 1.2; box-shadow: 0 7px 0 #9bd4f5; }
+  .owl p::before { content: ""; position: absolute; left: -12px; top: 50%; margin-top: -11px; border: 11px solid transparent; border-right-color: #fff; border-left: 0; }
+  .gcards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; width: 100%; max-width: 460px; }
+  .gcard { border: 0; background: #fff; border-radius: 32px; padding: 14px 8px 12px; min-height: 148px; font: inherit; color: #2b2150; box-shadow: 0 8px 0 #9bd4f5, 0 14px 22px rgba(20,40,90,.14); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .gcard:active { transform: translateY(6px); box-shadow: 0 2px 0 #9bd4f5; } .gcards.odd .gcard:last-child { grid-column: 1 / -1; min-height: 116px; }
+  .gcard .ge { font-size: 64px; line-height: 1.1; } .gcard .gt { font-size: 21px; font-weight: 700; line-height: 1.1; text-align: center; } .gcard .gs { font-size: 15px; font-weight: 600; color: #1c5d99; text-align: center; }
+  .say { animation: glow 1s ease-in-out infinite !important; background: #fff9db !important; box-shadow: 0 8px 0 #fab005, 0 0 0 6px #ffe066, 0 0 34px #ffd43b !important; color: #2b2150 !important; }
+  .gfoot { margin: 14px 0 6px; }
+  @media (max-height: 740px) { .owl { margin: 6px 0 12px; } .owl .oi { font-size: 66px; } .owl p { font-size: 20px; padding: 12px 14px; } .gcards { gap: 12px; } .gcard { min-height: 116px; padding: 10px 6px; } .gcards.odd .gcard:last-child { min-height: 92px; } .gcard .ge { font-size: 48px; } .gcard .gt { font-size: 18px; } .gfoot { margin-top: 8px; } }
+  @media (orientation: landscape) and (max-height: 520px) { .gcards { grid-template-columns: repeat(3, minmax(0,1fr)); max-width: 640px; } .gcards.odd .gcard:last-child { grid-column: auto; min-height: 116px; } }
+
   /* Jeux récompenses */
   .t10 { background: linear-gradient(160deg, #5c7cfa, #3b2fae); --d: #251c7a; }
   #arcMenu .ae { font-size: 46px; flex: none; width: 58px; text-align: center; line-height: 1; }
@@ -323,6 +338,7 @@
     <button class="round" id="openSettings" aria-label="Réglages">⚙️</button>
   </div>
   <button class="goon" id="goOn"></button>
+  <button class="plain" id="goGuide">Jouer avec Malin le hibou 🦉</button>
   <div class="grid">
     <button class="tile t1" data-game="lettres"><span class="em">🔤</span>Lettres<span class="score" style="color:#fff" data-lv="lettres"></span></button>
     <button class="tile t2" data-game="chiffres"><span class="em">🔢</span>Chiffres<span class="score" style="color:#fff" data-lv="chiffres"></span></button>
@@ -336,6 +352,14 @@
     <button class="tile t10" id="openArc"><span class="em">🏆</span>Jeux bonus<span class="score" style="color:#fff" id="arcCount"></span></button>
   </div>
   <div class="parent">Pour les parents : pas de pub, pas de compte, rien n'est envoyé. Les progrès restent sur ce téléphone, et le jeu marche sans internet. Monte le son 🔊</div>
+</div>
+
+<!-- LE GUIDE -->
+<div class="screen" id="guide">
+  <div class="top"><button class="round" id="gKids" aria-label="Changer d'enfant">⬅️</button><button class="round" id="gRepeat" aria-label="Réécouter">🔊</button></div>
+  <div class="owl"><span class="oi">🦉</span><p id="gText"></p></div>
+  <div class="gcards" id="gCards"></div>
+  <button class="plain gfoot" id="gFree">Voir tous les jeux</button>
 </div>
 
 <!-- NIVEAUX -->
@@ -382,6 +406,8 @@
       <button class="btn small" id="testVoice">🔊 Écouter</button>
       <p class="note">Les voix viennent du téléphone : la liste change selon l'appareil. Touche une voix pour l'écouter.</p>
     </div>
+    <div class="box"><h3>🦉 Malin le hibou guide l'enfant</h3><div class="seg" id="guideSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div>
+      <p class="note">Oui : la voix pose des questions et accompagne l'enfant du début à la fin. Non : il choisit seul dans la liste des jeux.</p></div>
     <div class="box"><h3>📊 Suivi de <span id="statName"></span></h3><div id="stats"></div></div>
     <div class="box"><h3>📲 Installer le jeu</h3>
       <p class="note" style="opacity:.85;font-size:15px;margin-top:0" id="installHelp">Sur iPhone : dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil ». Le jeu aura son icône et marchera sans internet. Les progrès ne suivent pas tout seuls : sauvegarde-les avant, puis reprends la sauvegarde dans le jeu installé.</p>
@@ -494,13 +520,13 @@ function utter(text, lang) {
   return u;
 }
 let sayTok = 0, saying = [];
-const hush = () => { sayTok++; if (HAS_TTS) speechSynthesis.cancel(); };
+const hush = () => { sayTok++; glow(); if (HAS_TTS) speechSynthesis.cancel(); };
 // Dit les phrases ; onEnd est appelé quand la voix a fini (pas si on l'a coupée)
 function speak(parts, onEnd) {
   hush(); const my = sayTok; if (typeof parts === 'string') parts = [[parts, 'fr']]; parts = (parts || []).filter(p => p[0]);
   const fin = () => { if (my === sayTok && onEnd) { const f = onEnd; onEnd = null; f(); } };
   if (!HAS_TTS || !parts.length) return;
-  saying = parts.map(([t, l]) => utter(t, l)); const lastU = saying[saying.length - 1]; lastU.onend = lastU.onerror = fin;
+  saying = parts.map(([t, l, at]) => { const u = utter(t, l); if (at) u.onstart = () => { if (my === sayTok) at(); }; return u; }); const lastU = saying[saying.length - 1]; lastU.onend = lastU.onerror = fin;
   for (const u of saying) speechSynthesis.speak(u);
 }
 // Minuteries de la partie en cours : toutes annulées dès qu'on change d'écran
@@ -552,7 +578,7 @@ const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 // Remet un profil au propre : sert au démarrage et quand on reprend une sauvegarde
 function cleanKid(o) {
   o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || AVATARS[0], list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
-  const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null };
+  const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null, guide: o.guide !== false, tuto: !!o.tuto };
   const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) k.now = { g: w.g, n: num(w.n, 5), qi: num(w.qi, 9), good: num(w.good, num(w.qi, 9)) };
   for (const g of GAME_IDS) {
     const p = obj(o.prog)[g], st = obj(o.stats)[g], w = obj(o.wsLv)[g];
@@ -741,7 +767,7 @@ const farFrom = c => COLORS.map(x => x[0]).filter(n => n !== c && !TOO_CLOSE.som
 const COLOR_MIXES = [['jaune', 'bleu', 'vert'], ['rouge', 'jaune', 'orange'], ['rouge', 'bleu', 'violet'], ['rouge', 'blanc', 'rose'], ['noir', 'blanc', 'gris']];
 const COLOR_SHADES = { bleu: ['#a5d0ff', '#2f7bff', '#0b2f7a'], vert: ['#b2f2bb', '#2fb344', '#0f5323'], violet: ['#e5c1f2', '#9c36b5', '#4a1259'], marron: ['#dcb892', '#8d5524', '#432508'], gris: ['#dee2e6', '#868e96', '#343a40'] };
 function findColor(pool) { const g = pick(pool);
-  return { key: g[0], q: `Trouve ${theC(g[0])}`, say: `Trouve la couleur ${g[0]} !`, opts: shuffle([g, ...others(pool, g)]).map(x => ({ html: dot(x[1]), ok: x === g })), explain: `C'est ${g[0]} !`, help: `La couleur ${g[0]}, c'est la couleur comme ${COLOR_LIKE[g[0]]}.` }; }
+  return { key: g[0], q: `Trouve ${theC(g[0])}`, say: g[0] === 'orange' ? 'Trouve la couleur orange !' : `Trouve le ${g[0]} !`, opts: shuffle([g, ...others(pool, g)]).map(x => ({ html: dot(x[1]), ok: x === g })), explain: `C'est ${g[0]} !`, help: `La couleur ${g[0]}, c'est la couleur comme ${COLOR_LIKE[g[0]]}.` }; }
 function colorOfThing() { const [n, e, c] = pick(COLOR_THINGS), wrong = shuffle(farFrom(c)).slice(0, 2);
   return { key: 'c' + n, q: `De quelle couleur est ${n} ?`, show: e, say: `De quelle couleur est ${n} ?`, opts: shuffle([c, ...wrong]).map(x => ({ html: dot(colorBy(x)[1]), ok: x === c })), explain: `${cap(n)}, c'est ${c} !`, help: `Regarde bien l'image : c'est la même couleur que ${COLOR_LIKE[c]}. C'est ${c}.` }; }
 function thingOfColor() { const g = pick(COLOR_THINGS), far = farFrom(g[2]), wrong = shuffle(COLOR_THINGS.filter(t => far.includes(t[2]))).slice(0, 2);
@@ -818,7 +844,9 @@ const SHOP = [['👑', 'la couronne', 10], ['🧢', 'la casquette', 10], ['🎀'
 const MAX_WEAR = 3;
 const shopName = n => { const s = n.replace(/^(la |le |les |l')/, ''); return s[0].toUpperCase() + s.slice(1); };
 function accHTML(k) { return k && k.wear && k.wear.length ? `<span class="acc">${k.wear.map(esc).join('')}</span>` : ''; }
-function openShop() { hush(); renderShop(); show('shopScr'); speak(`Bienvenue à la boutique ! Tu as ${stars} étoile${stars > 1 ? 's' : ''}.`); }
+function openShop() { hush(); renderShop(); show('shopScr'); sayShop(true); setNudge(() => sayShop()); }
+function sayShop(hello) { const b = canBuy(), next = SHOP.filter(x => !prof.owned.includes(x[0])).sort((a, c) => a[2] - c[2])[0];
+  speak([[`${hello ? 'Bienvenue à la boutique ! ' : ''}Tu as ${stars} étoile${stars > 1 ? 's' : ''}.`, 'fr'], [b ? `Tu peux avoir ${b[1]} ! Touche l'image pour l'acheter.` : next ? `Encore ${next[2] - stars} pour avoir ${next[1]}. Touche la maison, on va en gagner !` : 'Tu as tout gagné ! Touche un objet pour le porter.', 'fr', () => glow(b ? $('#shop').children[SHOP.indexOf(b)] : next ? $('#shopBack') : null)]], () => glow()); }
 function renderShop() {
   prof.owned = prof.owned || []; prof.wear = prof.wear || [];
   $('#shopStars').textContent = stars; $('#shopHero').innerHTML = esc(prof.av) + accHTML(prof);
@@ -833,7 +861,7 @@ $('#shop').onclick = e => { const b = e.target.closest('.item'); if (!b) return;
   else { sndBad(); speak(`Il te faut ${c} étoiles pour ${n}. Encore ${c - stars} à gagner en jouant !`); b.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 300); }
   saveKids(); renderShop(); };
 $('#openShop').onclick = openShop;
-$('#shopBack').onclick = goHome;
+$('#shopBack').onclick = () => homeBtn();
 
 /* ---------- VERROU PARENTS ---------- */
 let gateOK = 0, gateCb = null, gateAns = 0;
@@ -856,21 +884,21 @@ const WS = {
   puzzle: { name: 'Puzzle', chips: ['Facile', 'Moyen', 'Difficile'], start: () => startPuz() }
 };
 function openWS(id, lv) {
-  hush(); wsId = id; prof.wsLv = prof.wsLv || {}; wsLv = lv ?? prof.wsLv[id] ?? 0; prof.wsLv[id] = wsLv; saveKids();
+  hush(); trCount = 0; wsId = id; prof.wsLv = prof.wsLv || {}; wsLv = lv ?? prof.wsLv[id] ?? 0; prof.wsLv[id] = wsLv; saveKids();
   $('#wsTitle').textContent = WS[id].name;
   $('#wsChips').innerHTML = WS[id].chips.map((c, i) => `<button data-i="${i}" class="${i === wsLv ? 'sel' : ''}">${c}</button>`).join('');
   show('ws'); requestAnimationFrame(() => { if (wsId === id && $('#ws').classList.contains('on')) WS[id].start(); });
 }
 $('#wsChips').onclick = e => { const b = e.target.closest('button'); if (b) openWS(wsId, +b.dataset.i); };
-$('#wsBack').onclick = goHome;
+$('#wsBack').onclick = () => homeBtn();
 $('#wsRepeat').onclick = () => speak(wsSay);
-const wsSpeak = t => { wsSay = t; speak(t); };
+const wsSpeak = t => { wsSay = t; speak(t); setNudge(() => speak(wsSay)); };
 function wsWin(n, msg, then) { stars += n; recordWS(wsId); saveKids(); sndWin(); cheer(); if (then) speakThen(msg, 3000, then); else speak(msg); }
 document.querySelectorAll('[data-ws]').forEach(t => t.onclick = () => openWS(t.dataset.ws));
 
 /* Tracer */
 const TR_SETS = [Object.keys(LETTERS), Object.keys(LETTERS).map(x => x.toLowerCase()), '0123456789'.split('')];
-let trCh = '', trCv = null, trCtx = null, trMask = null, trWide = null, trThick = null, trThin = null, trDown = false, trLast = null, trDpr = 1;
+let trCount = 0, trCh = '', trCv = null, trCtx = null, trMask = null, trWide = null, trThick = null, trThin = null, trDown = false, trLast = null, trDpr = 1;
 function startTrace() {
   const set = TR_SETS[wsLv]; let c; do { c = pick(set); } while (c === trCh); trCh = c;
   const U = c.toUpperCase(), word = wsLv < 2 ? LETTERS[U] : null;
@@ -907,7 +935,7 @@ function startTrace() {
     else if (coverage >= .7 && outside <= .35) {
       won = true; $('#trDone').disabled = true; $('#trDone').style.opacity = .5;
       $('#wsQ').textContent = `${pick(['Bravo', 'Super', 'Génial', 'Parfait'])} ! +1 ⭐`;
-      wsWin(1, `${pick(PRAISE)(kid())} Tu as bien tracé ${word ? (wsLv === 1 ? 'le petit ' : 'la lettre ') + LN[U] : 'le chiffre ' + NUM_FR[+c]} !`, startTrace);
+      wsWin(1, `${pick(PRAISE)(kid())} Tu as bien tracé ${word ? (wsLv === 1 ? 'le petit ' : 'la lettre ') + LN[U] : 'le chiffre ' + NUM_FR[+c]} !`, () => { trCount++; if (guided && trCount % 3 === 0) { $('#wsBody').innerHTML = ''; $('#wsQ').textContent = 'Encore ?'; wsEnd('Encore une', startTrace); speak('Tu en as fait trois ! On continue, ou tu veux faire autre chose ?'); } else startTrace(); });
       trCv.onpointerdown = null;
     } else if (outside > .35) { sndBad(); speak('Attention, reste bien sur le modèle. Efface et recommence !'); }
     else { sndBad(); speak('Presque ! Il manque un bout. Continue de tracer sur le modèle.'); }
@@ -932,7 +960,7 @@ function startMem() {
       [a, b].forEach(c => { c.classList.remove('up'); c.classList.add('found'); }); memFound++; sndGood();
       if (memFound === MEM_SIZES[wsLv][0]) { const n = [3, 5, 8][wsLv];
         { $('#wsQ').textContent = `Bravo ! +${n} ⭐`; wsWin(n, `Bravo ${kid()} ! Tu as trouvé toutes les paires ! Tu gagnes ${n} étoiles !`);
-          $('#wsBody').insertAdjacentHTML('beforeend', '<button class="btn alt" id="wsAgain">Rejouer</button>'); $('#wsAgain').onclick = startMem; } }
+          wsEnd('Rejouer', startMem); } }
       else speak(`Bravo ! ${x[0]} !`);
     } else { memLock = true; later(() => { a.classList.remove('up'); b.classList.remove('up'); memLock = false; }, 1000); }
   };
@@ -973,7 +1001,7 @@ function startPuz() {
         if (puzOrder.every((v, i) => v === i)) { won = true; const n = [2, 3, 5][wsLv];
           $('#wsBody .puz').style.gap = '0'; $('#wsQ').textContent = `Bravo ! +${n} ⭐`;
           wsWin(n, `Bravo ${kid()} ! Tu as reconstruit ${pic[0]} ! Tu gagnes ${n} étoiles !`);
-          $('#wsBody').insertAdjacentHTML('beforeend', '<button class="btn alt" id="wsAgain">Nouveau puzzle</button>'); $('#wsAgain').onclick = startPuz; } };
+          wsEnd('Nouveau puzzle', startPuz); } };
     };
     render();
   });
@@ -985,7 +1013,7 @@ const PRAISE = [n => `Bravo ${n} !`, () => G('Super, tu es trop fort !', 'Super,
 const RETRY = ['Oups ! Essaie encore.', 'Presque ! Regarde bien.', 'Pas grave, tu vas trouver !', 'Encore un petit effort !'];
 
 /* ---------- ÉCRANS ---------- */
-const show = id => { stopTimers(); stopArc(); document.querySelectorAll('.screen').forEach(s => { s.classList.toggle('on', s.id === id); if (s.id === id) s.scrollTop = 0; }); if (newV) later(applyUpdate, 300); };
+const show = id => { stopTimers(); stopArc(); setNudge(null); document.querySelectorAll('.screen').forEach(s => { s.classList.toggle('on', s.id === id); if (s.id === id) s.scrollTop = 0; }); if (newV) later(applyUpdate, 300); };
 function refreshHome() {
   $('#hAv').innerHTML = esc(prof.av) + accHTML(prof); $('#hName').textContent = prof.name || 'Mon profil'; $('#starCount').textContent = stars;
   document.querySelectorAll('[data-lv]').forEach(e => { const g = e.dataset.lv, p = P(g); e.textContent = `Niveau ${Math.min(p.open, LEVELS.length)}/${LEVELS.length}`; });
@@ -993,7 +1021,7 @@ function refreshHome() {
   if (w) $('#goOn').innerHTML = `Continuer<small>${GAMES[w.g].name} · niveau ${w.n}${w.qi ? ` · question ${w.qi + 1}` : ''}</small>`;
   const d = levelsDone(); $('#arcCount').textContent = `${ARC.filter(a => d >= a.need).length}/${ARC.length} ouverts`;
 }
-function goHome() { hush(); refreshHome(); show('home'); }
+function goHome() { hush(); refreshHome(); show('home'); setNudge(() => speak('Touche le jeu que tu veux !')); }
 
 /* Profil */
 let tmpG = '', tmpAv = AVATARS[0][0], tmpHero = AVATARS[0][1], editIdx = -1, delArmed = false;
@@ -1005,7 +1033,7 @@ function openProfile(i = -1) {
   $('#pBack').style.visibility = kids.length ? 'visible' : 'hidden';
   $('#pDel').style.display = i >= 0 && kids.length > 1 ? '' : 'none'; $('#pDel').textContent = 'Supprimer ce profil';
   $('#avs').innerHTML = AVATARS.map(([a, n]) => `<button data-a="${a}" data-h="${n}" class="${a === tmpAv ? 'sel' : ''}">${a}<span class="hn">${n}</span></button>`).join('');
-  show('profile');
+  show('profile'); if (i < 0) setNudge(() => speak($('#pname').value.trim() ? 'Choisis ton héros, puis touche le bouton orange !' : 'Demande à un grand d\'écrire ton prénom, tout en haut.'));
 }
 $('#avs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tmpAv = b.dataset.a; tmpHero = b.dataset.h; speak(heroParts(tmpHero)); document.querySelectorAll('#avs button').forEach(x => x.classList.toggle('sel', x === b)); };
 const drawG = () => document.querySelectorAll('#pg button').forEach(b => { b.classList.toggle('sel', b.dataset.g === tmpG); b.setAttribute('aria-pressed', b.dataset.g === tmpG); });
@@ -1016,13 +1044,13 @@ $('#psave').onclick = () => {
   const data = { name: n, say: $('#psay').value.trim().slice(0, 24), av: tmpAv, hero: tmpHero, g: tmpG };
   if (editIdx >= 0) { Object.assign(kids[editIdx], data); useKid(editIdx); }
   else { kids.push(cleanKid(data)); useKid(kids.length - 1); }
-  saveKids(); keepData(); if (editIdx >= 0) { openKids(); return; } goHome(); speak(`Bienvenue ${kid()} ! On va bien s'amuser !`);
+  saveKids(); keepData(); if (editIdx >= 0) { openKids(); return; } enter(`Bienvenue ${kid()} !`);
 };
 
 /* Qui joue ? : on touche son avatar et on retrouve ses niveaux */
 let editing = false;
-function openKids() {
-  hush(); editing = false; drawKids(); show('kids'); speak(kids.length > 1 ? 'Qui joue ? Touche ton héros !' : 'Touche ton héros pour jouer !');
+function openKids(quiet) {
+  hush(); editing = false; drawKids(); show('kids'); const t = () => speak(kids.length > 1 ? 'Qui joue ? Touche ton héros !' : 'Touche ton héros pour jouer !'); if (quiet !== true) t(); setNudge(t);
 }
 function drawKids() {
   $('#kidList').classList.toggle('edit', editing); $('#kidEdit').textContent = editing ? 'Terminé' : 'Modifier un profil (parents)';
@@ -1032,7 +1060,7 @@ function drawKids() {
 $('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) return;
   if (b.id === 'addKid') return openProfile(-1);
   if (editing) return openProfile(+b.dataset.i);
-  useKid(+b.dataset.i); goHome(); speak(`Coucou ${kid()} !${prof.now ? ' On continue ?' : ''}`); };
+  useKid(+b.dataset.i); enter(`Bonjour ${kid()} !`); };
 $('#kidEdit').onclick = () => { if (editing) { editing = false; drawKids(); } else parentGate(() => { editing = true; drawKids(); }); };
 $('#pBack').onclick = () => { if (kids.length) openKids(); };
 $('#pDel').onclick = () => { if (!delArmed) { parentGate(() => { delArmed = true; $('#pDel').textContent = 'Touche encore pour confirmer'; }); return; }
@@ -1044,7 +1072,7 @@ function openMap(g) {
   gameId = g; const p = P(g); $('#mapTitle').textContent = GAMES[g].name;
   $('#levels').innerHTML = LEVELS.map((L, i) => { const n = i + 1, best = p.best[n], locked = n > p.open, done = best >= TO_PASS;
     return `<button class="lvl ${locked ? 'locked' : ''} ${done ? 'done' : ''}" data-n="${n}"><span class="n">${locked ? '🔒' : done ? '✓' : n}</span><span><span class="t">${L.t}</span><br><span class="d">${L.d}</span></span><span class="st">${done ? '⭐'.repeat(best >= QUESTIONS_PER_LEVEL ? 3 : best >= QUESTIONS_PER_LEVEL - 1 ? 2 : 1) : ''}</span></button>`; }).join('');
-  show('map');
+  show('map'); const n = p.open, t = () => speak([[`${GAMES[g].name}. Touche le niveau ${ORD[n]} !`, 'fr', () => glow($('#levels').children[n - 1])]], () => glow()); t(); setNudge(t);
 }
 $('#levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return;
   if (b.classList.contains('locked')) { speak(`Ce niveau est fermé. Réussis d'abord le niveau ${+b.dataset.n - 1} !`); b.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 300); return; }
@@ -1052,10 +1080,12 @@ $('#levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return
 
 /* Partie */
 let qi = 0, good = 0, cur = null, locked = true, recent = [], won = null;
-function startLevel(n, from) {
+function startLevel(n, from, pre) {
   level = n; qi = from ? from.qi : 0; good = from ? from.good : 0; prof.now = { g: gameId, n, qi, good }; saveKids(); recent = []; cur = null; locked = true; won = null; show('game');
   $('#bar').style.width = '0'; $('#count').textContent = `${QUESTIONS_PER_LEVEL} questions`; $('#q').textContent = LEVELS[n - 1].t; $('#show').innerHTML = ''; $('#compl').textContent = ''; $('#choices').innerHTML = '';
-  speakThen(qi ? `On continue, ${kid()} ! Question ${qi + 1}.` : `${LEVELS[n - 1].t} ! ${QUESTIONS_PER_LEVEL} questions. C'est parti ${kid()} !`, 1500, next);
+  const intro = [[qi ? `On continue, ${kid()} ! Question ${qi + 1}.` : `${pre ? pre + ' ' : ''}Niveau ${ORD[n]}. C'est parti ${kid()} !`, 'fr']];
+  if (!prof.tuto) { prof.tuto = true; saveKids(); intro.push(['Écoute bien ma question, puis touche la bonne réponse.', 'fr'], ['Pour réécouter, touche le haut-parleur, en haut.', 'fr', () => glow($('#repeat'))]); }
+  speakThen(intro, 1500, () => { glow(); next(); });
 }
 $('#goOn').onclick = () => { const w = prof.now; if (w) { gameId = w.g; startLevel(w.n, w); } };
 // Les questions ratées sont gardées et reposées plus souvent, jusqu'à ce qu'elles soient réussies du premier coup
@@ -1091,7 +1121,7 @@ function next() {
         const ex = typeof cur.explain === 'string' ? [[cur.explain, 'fr']] : (cur.explain || []);
         $('#bar').style.width = (qi / QUESTIONS_PER_LEVEL * 100) + '%';
         $('#count').textContent = `Question ${Math.min(qi + 1, QUESTIONS_PER_LEVEL)} / ${QUESTIONS_PER_LEVEL} · ✅ ${good}`;
-        speakThen([[praise, 'fr'], ...ex], 2200, next);
+        speakThen([[praise, 'fr'], ...ex, ...(qi === 5 ? [['Tu as déjà fait la moitié !', 'fr']] : qi === QUESTIONS_PER_LEVEL - 1 ? [['Attention, dernière question !', 'fr']] : [])], 2200, next);
       } else {
         first = false; errors++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
         if (errors >= 2) { // deux erreurs : on explique, puis la bonne réponse brille
@@ -1104,6 +1134,7 @@ function next() {
     box.appendChild(b);
   });
   later(() => { if (!locked && !errors) speak(cur.say); }, 350);
+  setNudge(() => { if (locked) return; if (errors >= 2) speak('Touche la réponse qui brille !'); else speak(typeof cur.say === 'string' ? [['Je répète.', 'fr'], [cur.say, 'fr']] : [['Je répète.', 'fr'], ...cur.say]); });
 }
 function cheer() {
   const br = $('#bravo'); br.textContent = pick(['Bravo !', 'Super !', 'Génial !', 'Waouh !', 'Top !']);
@@ -1126,7 +1157,8 @@ function finishLevel() {
   } else {
     $('#endIcon').textContent = good >= TO_PASS - 2 ? '💪' : '🌱';
     $('#endMsg').innerHTML = `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur ${QUESTIONS_PER_LEVEL}.<br><span style="font-size:22px">Il en faut ${TO_PASS} pour passer au niveau suivant.</span>`;
-    show('end'); speak(`Tu as eu ${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}, ${kid()}. Il en faut ${TO_PASS}. ${good >= TO_PASS - 2 ? 'Tu y es presque' : 'Tu apprends, c\'est bien'}, on recommence ensemble !`);
+    show('end'); speak(`Tu as eu ${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}, ${kid()}. Il en faut ${TO_PASS}. ${good >= TO_PASS - 2 ? 'Tu y es presque' : 'Tu apprends, c\'est bien'}, on recommence ensemble ! Touche le bouton bleu.`);
+    $('#toMap').textContent = guided ? 'Autre chose' : 'Les niveaux'; setNudge(() => { glow($('#again')); speak('Touche le bouton bleu pour réessayer, ou le bouton orange pour faire autre chose.', () => glow()); });
   }
 }
 /* Scène de victoire */
@@ -1136,10 +1168,11 @@ function celebrate(game) {
   $('#sAv').title = prof.hero || '';
   $('#sMsg').textContent = last ? `Tu as réussi le niveau CP Champion en ${GAMES[gameId].name} ! ${G('Tu es un vrai expert', 'Tu es une vraie experte', 'Quel travail')} !` : `${good}/${QUESTIONS_PER_LEVEL} ! Tu passes au niveau ${LEVELS[level].t} !`;
   if (game) $('#sMsg').append(document.createElement('br'), `${game.em} Jeu bonus débloqué : ${game.name} !`);
-  $('#sNext').textContent = last ? 'Retour aux niveaux' : 'Niveau suivant ➜';
+  $('#sNext').textContent = guided ? 'Continuer ➜' : last ? 'Retour aux niveaux' : 'Niveau suivant ➜';
+  setNudge(() => { glow($('#sNext')); speak('Touche le bouton pour continuer !', () => glow()); });
   st.querySelectorAll('.hero,.crown,.hname').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
   st.classList.add('on'); sndWin();
-  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! ${G('Tu es le roi des mini malins', 'Tu es la reine des mini malines', 'Quel exploit')} !` : [[`Bravo ${kid()} !`, 'fr'], ...heroParts(prof.hero), [`a gagné ! Tu passes en ${LEVELS[level].t} ! ${G('Tout le monde applaudit le champion', 'Tout le monde applaudit la championne', 'Tout le monde t\'applaudit')} !${game ? ` Et tu as ouvert un jeu bonus : ${game.name} !` : ''}`, 'fr']]);
+  speak(last ? `Incroyable ${kid()} ! Tu as terminé tous les niveaux ! ${G('Tu es le roi des mini malins', 'Tu es la reine des mini malines', 'Quel exploit')} ! Touche le bouton orange pour continuer.` : [[`Bravo ${kid()} !`, 'fr'], ...heroParts(prof.hero), [`a gagné ! Tu passes en ${LEVELS[level].t} ! ${G('Tout le monde applaudit le champion', 'Tout le monde applaudit la championne', 'Tout le monde t\'applaudit')} !${game ? ` Et tu as ouvert un jeu bonus : ${game.name} !` : ''} Touche le bouton orange pour continuer.`, 'fr']]);
   let n = 0; const fw = setInterval(() => { if (!st.classList.contains('on') || n++ > 8) return clearInterval(fw); firework(st); }, 450);
 }
 function firework(st) {
@@ -1147,7 +1180,7 @@ function firework(st) {
   for (let i = 0; i < 22; i++) { const d = document.createElement('div'); d.className = 'firework'; const a = i / 22 * Math.PI * 2, r = 70 + rnd(60);
     d.style.cssText = `left:${cx}%;top:${cy}%;background:${col};--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px`; st.appendChild(d); setTimeout(() => d.remove(), 1300); }
 }
-$('#sNext').onclick = () => { $('#stage').classList.remove('on'); hush(); if (level < LEVELS.length) startLevel(level + 1); else openMap(gameId); };
+$('#sNext').onclick = () => { $('#stage').classList.remove('on'); hush(); if (guided) guideNext(`Bravo ${kid()} !`); else if (level < LEVELS.length) startLevel(level + 1); else openMap(gameId); };
 
 /* ---------- JEUX RÉCOMPENSES : serpent, jungle, foot ---------- */
 const ARC = [
@@ -1171,11 +1204,11 @@ function openArcMenu() {
 $('#arcList').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return; const a = ARC[+b.dataset.i];
   if (b.classList.contains('locked')) { const left = a.need - levelsDone(); speak(`Ce jeu est encore fermé. Réussis ${left === 1 ? 'un niveau' : left + ' niveaux'} pour l'ouvrir !`); b.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 300); return; }
   startArc(a); };
-$('#openArc').onclick = openArcMenu; $('#arcBack').onclick = goHome; $('#arcQuit').onclick = openArcMenu;
+$('#openArc').onclick = openArcMenu; $('#arcBack').onclick = () => homeBtn(); $('#arcQuit').onclick = () => guided ? guideNext('D\'accord !') : openArcMenu();
 $('#arcHelp').onclick = () => arc && speak(arc.how);
 function stopArc() { cancelAnimationFrame(arcRaf); arcRaf = 0; arcG = null; }
 function startArc(a) {
-  arc = a; show('arcade'); $('#arcName').textContent = a.name; $('#arcEnd').classList.remove('on'); $('#arcPad').style.display = a.id === 'foot' ? 'none' : '';
+  arc = a; show('arcade'); setNudge(() => { if (arcG && !arcG.go) speak(a.how); }); $('#arcName').textContent = a.name; $('#arcEnd').classList.remove('on'); $('#arcPad').style.display = a.id === 'foot' ? 'none' : '';
   $('#arcPad').querySelector('[data-d=down]').style.display = a.id === 'snake' ? '' : 'none';
   const c = $('#arcCv'), r = Math.min(2, devicePixelRatio || 1); c.width = CW * r; c.height = CH * r; const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0);
   const G = { snake: snakeGame, jungle: jungleGame, foot: footGame }[a.id](); arcG = G; G.go = false; G.t0 = 0; $('#arcScore').textContent = G.hud();
@@ -1191,8 +1224,9 @@ function arcOver(score) {
   const a = arc, old = prof.arc[a.id] || 0, rec = score > old; if (rec) prof.arc[a.id] = score; saveKids(); stopArc();
   $('#arcMsg').textContent = `${score} ${score > 1 ? a.unit : a.unit.slice(0, -1)} !`; $('#arcRec').textContent = rec ? 'Nouveau record !' : `Ton record : ${Math.max(old, score)}`;
   $('#arcEnd').classList.add('on'); if (rec) { sndWin(); cheer(); } speak(rec ? `Bravo ${kid()} ! Nouveau record !` : `Bien joué ${kid()} ! On recommence ?`);
+  $('#arcOther').textContent = guided ? 'Autre chose' : 'Les jeux'; setNudge(() => { glow($('#arcAgain')); speak('Touche le bouton bleu pour rejouer, ou le bouton orange pour faire autre chose.', () => glow()); });
 }
-$('#arcAgain').onclick = () => startArc(arc); $('#arcOther').onclick = openArcMenu;
+$('#arcAgain').onclick = () => startArc(arc); $('#arcOther').onclick = () => guided ? guideNext('D\'accord !') : openArcMenu();
 function arcDir(d) { if (!arcG) return; if (!arcG.go) { arcG.go = true; if (arcG.wait) return; } if (arcG.dir) arcG.dir(d); }
 { const c = $('#arcCv'); let s = null;
   const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width, (e.clientY - r.top) * CH / r.height]; };
@@ -1260,16 +1294,96 @@ function footGame() {
       if (txt) { x.font = '700 52px Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 10; x.lineJoin = 'round'; x.strokeStyle = '#2b2150'; x.strokeText(txt, CW / 2, 215); x.fillStyle = txt === 'But !' ? '#ffd43b' : '#fff'; x.fillText(txt, CW / 2, 215); } } };
 }
 
+/* ---------- LE GUIDE : Malin le hibou accompagne l'enfant du début à la fin ---------- */
+let guided = false, guidePage = 0, tapT = 0;
+const GAME_SAY = { couleurs: 'les couleurs', lettres: 'les lettres', chiffres: 'les chiffres', monde: 'les animaux et le monde', anglais: "l'anglais", heure: "l'heure" };
+const ORDER = Object.keys(GAME_SAY), ORD = ['', 'un', 'deux', 'trois', 'quatre', 'cinq'];
+// Rappel : si l'enfant ne touche à rien pendant un moment, la voix lui redit quoi faire (3 fois au plus)
+let nud = null, nudT = 0, nudN = 0, nudBusy = 0;
+function armNudge() { clearTimeout(nudT); if (!nud || nudN >= 3) return;
+  nudT = setTimeout(() => { if (!nud) return; if (document.hidden || $('#gate').classList.contains('on')) return armNudge();
+    if (HAS_TTS && speechSynthesis.speaking && nudBusy++ < 3) return armNudge(); nudBusy = 0; nudN++; nud(); armNudge(); }, 11000); }
+function setNudge(f) { nud = f; nudN = 0; nudBusy = 0; armNudge(); }
+document.addEventListener('pointerdown', () => { nudN = 0; armNudge(); }, true);
+const glow = (el, on = true) => { document.querySelectorAll('.say').forEach(x => x.classList.remove('say')); if (el && on) el.classList.add('say'); };
+const G_OPT = {
+  learn: () => ({ em: '📖', t: 'Apprendre', say: 'apprendre', go: () => askGame(0, 'Super !') }),
+  play: () => ({ em: '🎈', t: 'Jouer', say: 'jouer', go: askWS }),
+  arc: () => ({ em: '🏆', t: 'Jeu bonus', say: 'un jeu bonus', go: askArc }),
+  shop: () => ({ em: '🛍️', t: 'La boutique', say: 'aller à la boutique', go: openShop }),
+  end: () => ({ em: '👍', t: "J'ai fini", say: 'arrêter, si tu as fini', go: guideBye })
+};
+// Pose une question : la voix cite chaque choix, et la carte citée s'allume
+let askNow = null;
+function ask(pre, question, opts) {
+  show('guide'); askNow = { question, opts }; $('#gText').textContent = question;
+  $('#gCards').innerHTML = opts.map((o, i) => `<button class="gcard" data-i="${i}"><span class="ge">${o.em}</span><span class="gt">${esc(o.t)}</span>${o.sub ? `<span class="gs">${esc(o.sub)}</span>` : ''}</button>`).join('');
+  $('#gCards').classList.toggle('odd', opts.length % 2 === 1);
+  sayAsk(pre); setNudge(() => sayAsk('Touche une image !'));
+}
+function sayAsk(pre) { const { question, opts } = askNow, card = i => $('#gCards').children[i];
+  speak([...(pre ? [[pre, 'fr', () => glow()]] : []), [question, 'fr', () => glow()], ...opts.map((o, i) => [i < opts.length - 1 ? `${cap(o.say)},` : `${i ? 'ou ' : ''}${o.say} ${question.endsWith('?') ? '?' : '!'}`, 'fr', () => glow(card(i))])], () => glow()); }
+$('#gCards').onclick = e => { const b = e.target.closest('.gcard'); if (!b || Date.now() - tapT < 350) return; tapT = Date.now(); sndGood(); askNow.opts[+b.dataset.i].go(); };
+$('#gRepeat').onclick = () => askNow && sayAsk();
+$('#gKids').onclick = () => openKids();
+$('#gFree').onclick = () => { guided = false; goHome(); speak('Touche le jeu que tu veux !'); };
+$('#goGuide').onclick = () => { guided = true; guideMenu(`Me revoilà, ${kid()} !`); };
+
+const arcOpen = () => ARC.filter(a => levelsDone() >= a.need);
+const canBuy = () => SHOP.find(([e, , c]) => !prof.owned.includes(e) && stars >= c);
+// Après « bonjour », puis après chaque activité : que veux-tu faire ?
+function guideMenu(pre, q) {
+  const o = [], w = prof.now; if (w) o.push({ em: GAME_EMO[w.g], t: 'Continuer', sub: `${GAMES[w.g].name} · niveau ${w.n}`, say: `continuer ${GAME_SAY[w.g]}`, go: () => { gameId = w.g; startLevel(w.n, w); } });
+  o.push(G_OPT.learn(), G_OPT.play()); if (q) o.push(G_OPT.end());
+  ask(pre, q || 'Tu veux commencer par quoi ?', o);
+}
+const guideNext = pre => guideMenu(pre, 'Tu veux faire quoi maintenant ?');
+function askGame(page, pre) {
+  // d'abord les matières les moins avancées, et jouées il y a le plus longtemps
+  if (!page) guideList = ORDER.slice().sort((a, b) => P(a).open - P(b).open || ((prof.stats[a] || {}).last || 0) - ((prof.stats[b] || {}).last || 0) || ORDER.indexOf(a) - ORDER.indexOf(b));
+  const l = guideList.slice(page * 3, page * 3 + 3);
+  ask(pre, 'Tu veux apprendre quoi ?', [...l.map(g => ({ em: GAME_EMO[g], t: GAMES[g].name, sub: `Niveau ${P(g).open}`, say: GAME_SAY[g], go: () => askLevel(g) })), { em: '❓', t: 'Autre chose', say: 'autre chose', go: () => askGame(page ? 0 : 1, 'D\'accord !') }]);
+}
+let guideList = ORDER.slice();
+function askLevel(g) {
+  gameId = g; const n = P(g).open, pre = `${pick(['Super', 'Bonne idée', 'Très bien'])} ! On commence avec ${GAME_SAY[g]}.`;
+  if (n === 1) return startLevel(1, null, pre);
+  const done = P(g).best[n] >= TO_PASS;
+  ask(pre, 'Choisis ton niveau !', [{ em: '⭐', t: `Niveau ${n}`, sub: LEVELS[n - 1].t, say: done ? `le niveau ${ORD[n]}, le plus fort` : `le niveau ${ORD[n]}, le nouveau`, go: () => startLevel(n) },
+    { em: '💪', t: `Niveau ${n - 1}`, sub: LEVELS[n - 2].t, say: `le niveau ${ORD[n - 1]}, plus facile`, go: () => startLevel(n - 1) }]);
+}
+function askWS() {
+  const o = []; if (arcOpen().length) o.push(G_OPT.arc()); if (canBuy()) o.push(G_OPT.shop());
+  ask('D\'accord !', 'Tu veux jouer à quoi ?', [...o, { em: '✏️', t: 'Tracer', say: 'tracer avec ton doigt', go: () => askWSLevel('tracer') }, { em: '🃏', t: 'Mémoire', say: 'retrouver les cartes pareilles', go: () => askWSLevel('memoire') }, { em: '🧩', t: 'Puzzle', say: 'faire un puzzle', go: () => askWSLevel('puzzle') }]);
+}
+function askWSLevel(id) {
+  const tr = id === 'tracer', L = tr ? [['🔤', 'ABC', 'les grandes lettres'], ['✏️', 'abc', 'les petites lettres'], ['🔢', '123', 'les chiffres']] : [['🐥', 'Facile', 'facile'], ['🐶', 'Moyen', 'moyen'], ['🦁', 'Difficile', 'difficile']];
+  ask(`C'est parti pour ${tr ? 'tracer' : id === 'memoire' ? 'le jeu de mémoire' : 'le puzzle'} !`, tr ? 'Tu veux tracer quoi ?' : 'Tu le veux comment ?', L.map(([em, t, say], i) => ({ em, t, say, go: () => openWS(id, i) })));
+}
+function askArc() { const l = arcOpen(); ask('Tu l\'as bien mérité !', l.length > 1 ? 'Tu choisis quel jeu ?' : 'Touche ton jeu !', l.map(a => ({ em: a.em, t: a.name, say: a.name, go: () => startArc(a) }))); }
+function guideBye() { const k = kid(), n = stars; openKids(true); speak(`Bravo ${k} ! Tu as bien travaillé. Tu as ${n} étoile${n > 1 ? 's' : ''}. À bientôt !`); }
+// L'enfant vient de toucher son avatar
+function enter(pre) { guided = prof.guide; if (guided) guideMenu(`${pre} Moi, c'est Malin le hibou.`); else { goHome(); speak(pre); } }
+// Fin d'une activité de l'atelier : rejouer, ou autre chose
+function wsEnd(label, again) {
+  $('#wsBody').insertAdjacentHTML('beforeend', `<div class="wsbtns"><button class="btn alt" id="wsAgain">${label}</button>${guided ? '<button class="btn" id="wsOther">Autre chose</button>' : ''}</div>`);
+  $('#wsAgain').onclick = again; if (guided) $('#wsOther').onclick = () => guideNext('D\'accord !'); $('#wsAgain').scrollIntoView({ block: 'nearest' });
+  setNudge(() => { glow($('#wsAgain')); speak(`Touche le bouton orange pour rejouer${guided ? ', ou le bouton bleu pour faire autre chose' : ''}.`, () => glow()); });
+}
+const homeBtn = () => guided ? guideNext('D\'accord !') : goHome();
+
 /* Boutons */
 document.querySelectorAll('.tile[data-game]').forEach(t => t.onclick = () => openMap(t.dataset.game));
-$('#editProfile').onclick = openKids;
-$('#mapBack').onclick = goHome;
-$('#back').onclick = () => { hush(); openMap(gameId); };
+$('#editProfile').onclick = () => openKids();
+$('#mapBack').onclick = () => homeBtn();
+$('#back').onclick = () => { hush(); if (guided) guideNext('D\'accord, on arrête là.'); else openMap(gameId); };
 $('#repeat').onclick = () => { if (cur && !locked) speak(cur.say); };
 $('#again').onclick = () => startLevel(level);
-$('#toMap').onclick = () => { hush(); openMap(gameId); };
-$('#openSettings').onclick = () => parentGate(() => { show('settings'); renderSettings(); renderStats(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
-$('#closeSettings').onclick = goHome;
+$('#toMap').onclick = () => { hush(); if (guided) guideNext('D\'accord !'); else openMap(gameId); };
+$('#openSettings').onclick = () => parentGate(() => { show('settings'); renderSettings(); renderStats(); drawGuide(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
+$('#closeSettings').onclick = () => homeBtn();
+const drawGuide = () => document.querySelectorAll('#guideSeg button').forEach(b => { b.classList.toggle('sel', (b.dataset.v === '1') === prof.guide); b.setAttribute('aria-pressed', (b.dataset.v === '1') === prof.guide); });
+$('#guideSeg').onclick = e => { const b = e.target.closest('button'); if (b) { prof.guide = guided = b.dataset.v === '1'; saveKids(); drawGuide(); } };
 document.querySelectorAll('#speedSeg button').forEach(b => b.onclick = () => { cfg.rate = +b.dataset.v; saveCfg(); renderSettings(); speak('Voilà ma vitesse !'); });
 $('#rate').oninput = e => { cfg.rate = +e.target.value; saveCfg(); document.querySelectorAll('#speedSeg button').forEach(b => b.classList.toggle('sel', Math.abs(+b.dataset.v - cfg.rate) < .01)); };
 $('#rate').onchange = () => speak('Voilà ma vitesse !');
@@ -1343,7 +1457,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v6'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v7'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
@@ -1352,7 +1466,7 @@ async function checkUpdate() {
 }
 // Recharge le jeu, mais jamais au milieu d'une partie : on attend le retour à un écran calme
 function applyUpdate() {
-  const on = document.querySelector('.screen.on'); if (!newV || !on || !['kids', 'home', 'map', 'arcMenu', 'shopScr'].includes(on.id) || $('#gate').classList.contains('on') || $('#stage').classList.contains('on')) return;
+  const on = document.querySelector('.screen.on'); if (!newV || !on || !['kids', 'guide', 'home', 'map', 'arcMenu', 'shopScr'].includes(on.id) || $('#gate').classList.contains('on') || $('#stage').classList.contains('on')) return;
   try { const [v, t] = (sessionStorage.getItem('mm_maj') || '|0').split('|'); if (v === newV && Date.now() - t < 60000) return; // pas de rechargement en boucle
     sessionStorage.setItem('mm_maj', newV + '|' + Date.now()); if (on.id !== 'kids') sessionStorage.setItem('mm_retour', '1'); } catch { return; }
   saveKids(); location.reload();
@@ -1375,7 +1489,7 @@ if (kids.length) keepData();
 
 /* Démarrage */
 let back = false; try { back = !!sessionStorage.getItem('mm_retour'); sessionStorage.removeItem('mm_retour'); } catch {} // après une mise à jour, le même enfant continue
-if (!kids.length) openProfile(-1); else if (back) goHome(); else openKids();
+if (!kids.length) openProfile(-1); else if (back) { guided = prof.guide; if (guided) guideMenu(`Bonjour ${kid()} !`); else goHome(); } else openKids();
 }
 </script>
 </body>
