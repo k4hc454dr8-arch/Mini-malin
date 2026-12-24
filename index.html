@@ -232,6 +232,8 @@
   .goon { display: none; width: 100%; max-width: 480px; margin: 14px 0 0; border: 0; border-radius: 28px; padding: 13px 16px; font: inherit; font-size: 22px; font-weight: 700; color: #fff; line-height: 1.15; background: linear-gradient(160deg, #7ee08a, #2fb344); box-shadow: 0 7px 0 #1e7b2d; text-shadow: 0 2px 0 rgba(0,0,0,.2); flex: none; }
   .goon.on { display: block; } .goon small { display: block; font-size: 16px; font-weight: 600; } .goon:active { transform: translateY(5px); box-shadow: 0 2px 0 #1e7b2d; }
 
+  .code { font: 700 30px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .04em; text-align: center; background: #e7f2ff; border-radius: 18px; padding: 14px 8px; margin: 8px 0; user-select: all; -webkit-user-select: all; }
+  #famIn { display: block; width: 100%; border: 3px solid #d0e8ff; border-radius: 22px; padding: 14px 6px; font: 700 24px/1.2 ui-monospace, Menlo, monospace; color: #2b2150; background: #fff; margin-top: 12px; text-align: center; text-transform: uppercase; letter-spacing: .04em; }
   /* Le guide */
   .tip { display: block; margin: 12px auto 0; max-width: 400px; background: #fff; color: #2b2150; border-radius: 22px; padding: 10px 16px; font-size: 18px; font-weight: 600; line-height: 1.25; text-shadow: none; }
   #guide { overflow-y: auto; -webkit-overflow-scrolling: touch; } #guide > * { flex-shrink: 0; }
@@ -324,6 +326,7 @@
   <div class="logo" style="margin-top:0">Mini Malins</div>
   <div class="sub">Comment tu t'appelles ?</div>
   <div class="form">
+    <div id="pFamW" style="text-align:center"><button class="btn small" id="pFam">J'ai déjà un code famille</button></div>
     <input class="text" id="pname" maxlength="14" placeholder="Ton prénom" autocomplete="off">
     <div class="box"><h3>Choisis ton super-héros</h3><div class="avs" id="avs"></div></div>
     <div style="text-align:center;margin-top:14px"><button class="btn alt" id="psave">C'est parti !</button></div>
@@ -371,6 +374,18 @@
     <button class="tile t10" id="openArc"><span class="em">🏆</span>Jeux bonus<span class="score" style="color:#fff" id="arcCount"></span></button>
   </div>
   <div class="parent">Pour les parents : pas de pub, pas de compte, rien n'est envoyé. Les progrès restent sur ce téléphone, et le jeu marche sans internet. Monte le son 🔊</div>
+</div>
+
+<!-- CODE FAMILLE -->
+<div class="screen" id="famille">
+  <div class="top"><button class="round" id="famBack" aria-label="Retour">⬅️</button><span></span></div>
+  <div class="ltitle">Code famille</div>
+  <div class="form">
+    <div class="box"><p class="note" style="font-size:17px;opacity:.9">Sur le téléphone où tes enfants sont déjà inscrits, ouvre « Parents » puis « Code famille ». Tape ici le code affiché.</p>
+      <input type="text" id="famIn" placeholder="ABCD-EFGH-JKMN" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Code famille">
+      <p class="note" id="famErr" role="status" style="font-size:17px;min-height:24px"></p></div>
+    <div style="text-align:center;margin-top:14px"><button class="btn alt" id="famGo">Retrouver mes enfants</button></div>
+  </div>
 </div>
 
 <!-- LE GUIDE -->
@@ -421,6 +436,14 @@
 <div class="screen" id="settings">
   <div class="top"><button class="round" id="closeSettings" aria-label="Accueil">🏠</button><span></span></div>
   <div class="panel">
+    <h2>Parents</h2>
+    <div class="box" id="famBox"><h3>🏠 Code famille</h3>
+      <div id="famOff"><p class="note">Pour retrouver tes enfants, leurs étoiles et leurs niveaux sur tous tes téléphones. Leurs prénoms et leurs progrès seront alors gardés sur internet, protégés par un code secret. Tu peux tout effacer quand tu veux.</p>
+        <button class="btn small alt" id="famNew">D'accord, créer mon code</button><button class="btn small" id="famHave">J'ai déjà un code</button></div>
+      <div id="famOn" style="display:none"><p class="note">Tape ce code sur ton autre téléphone, une seule fois. Note-le, et ne le donne qu'à ta famille : il ouvre les profils de tes enfants.</p>
+        <div class="code" id="famCode"></div><p class="note" id="famState" role="status"></p>
+        <button class="btn small" id="famCopy">Copier le code</button><button class="btn small" id="famLeave">Retirer ce téléphone</button><button class="btn small" id="famDel">Tout effacer d'internet</button></div>
+      <p class="note" id="famNote" role="status"></p></div>
     <h2>Réglages de la voix</h2>
     <div class="box"><h3>🇫🇷 Voix en français</h3><div class="vlist" id="vlistFr"></div></div>
     <div class="box"><h3>🇬🇧 Voix en anglais</h3><div class="vlist" id="vlistEn"></div></div>
@@ -441,11 +464,11 @@
       <button class="btn small alt install" id="installBtn">📲 Installer Mini Malins</button>
     </div>
     <div class="box"><h3>👨‍👩‍👧 Espace parents</h3>
-      <p class="note" style="opacity:.85;font-size:15px;margin-top:0">Les progrès sont gardés seulement sur ce téléphone. Fais une sauvegarde de temps en temps, et avant d'installer le jeu ou de changer de téléphone.</p>
+      <p class="note" style="opacity:.85;font-size:15px;margin-top:0">Sans code famille, les progrès sont gardés seulement sur ce téléphone. Tu peux aussi les garder dans un fichier.</p>
       <button class="btn small" id="saveFile">Sauvegarder les progrès</button><button class="btn small" id="loadFile">Reprendre une sauvegarde</button>
       <input type="file" id="filePick" accept=".json,application/json" hidden>
       <p class="note" id="saveNote" role="status"></p>
-      <button class="btn small arm" id="loadOk" style="display:none">Remplacer les profils</button>
+      <button class="btn small arm" id="loadOk" style="display:none">Oui, reprendre cette sauvegarde</button>
       <hr style="border:0;border-top:1px solid #e7f2ff;margin:14px 0 6px">
       <button class="btn small alt" id="resetProg">Remettre les niveaux à zéro</button>
       <p class="note" id="resetNote" role="status"></p>
@@ -602,6 +625,9 @@ if (!Array.isArray(kids)) { // reprise de l'ancien profil unique
 const GAME_IDS = ['lettres', 'chiffres', 'couleurs', 'monde', 'anglais', 'heure', 'tracer', 'memoire', 'puzzle'];
 const num = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(+v) || 0));
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
+let DEV = load('mm_dev', ''); if (!/^[a-z0-9]{8,32}$/.test(DEV)) { DEV = newId(); store('mm_dev', DEV); }
+const devSum = d => Math.max(0, Object.values(d).reduce((n, v) => n + v[0], 0));
 // Remet un profil au propre : sert au démarrage et quand on reprend une sauvegarde
 function cleanKid(o) {
   o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || AVATARS[0], list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
@@ -619,13 +645,26 @@ function cleanKid(o) {
   for (const a of ['snake', 'jungle', 'foot']) if (obj(o.arc)[a]) k.arc[a] = num(o.arc[a]);
   if (k.now && k.now.n > (k.prog[k.now.g] || { open: 1 }).open) k.now = null;
   // l'animal : au départ, il profite des niveaux déjà réussis
+  // pour réunir plusieurs téléphones : identité, dernière activité, dernière modification du profil, étoiles gagnées par téléphone
+  k.id = typeof o.id === 'string' && /^[a-z0-9]{8,32}$/.test(o.id) ? o.id : newId(); k.act = num(o.act, 9e15); k.upd = num(o.upd, 9e15); k.ep = num(o.ep); k.dev = {};
+  for (const [d, v] of Object.entries(obj(o.dev)).slice(0, 40)) if (/^[a-z0-9]{8,32}$/.test(d) && Array.isArray(v)) k.dev[d] = [Math.max(-1e6, Math.min(1e6, Math.floor(+v[0]) || 0)), num(v[1], 9e15)];
+  if (!Object.keys(k.dev).length) k.dev = { [DEV]: [k.stars, 1] }; else if (o.stars == null) k.stars = devSum(k.dev);
   k.xp = o.xp != null ? num(o.xp) : Math.min(6, Object.values(k.prog).reduce((n, p) => n + Object.values(p.best).filter(b => b >= 4).length, 0));
   return k;
 }
 kids = kids.map(cleanKid);
 let prof = null, stars = 0, prog = {}; // prog = { lettres: { open: 1, best: { 1: 18 } } }
 function useKid(i) { prof = kids[i]; stars = prof.stars; prog = prof.prog; store('mm_cur', i); }
-function saveKids() { if (prof) prof.stars = stars; store('mm_kids', kids); }
+// Note ce qui a changé : ce téléphone tient son propre compte d'étoiles, pour additionner celles de tous les téléphones
+let kidSeen = {}; const kidKey = k => JSON.stringify({ ...k, act: 0, dev: 0 });
+kids.forEach(k => kidSeen[k.id] = kidKey(k));
+function saveKids() {
+  if (prof) prof.stars = stars; let ch = false;
+  for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - devSum(k.dev); if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
+  store('mm_kids', kids); if (ch) famChanged();
+}
+const famChanged = () => { if (fam) { fam.dirty = true; saveFam(); plan(4000); } };
+store('mm_kids', kids);
 if (kids.length) useKid(Math.min(load('mm_cur', 0), kids.length - 1));
 const P = g => (prog[g] = prog[g] || { open: 1, best: {}, v3: 1 });
 const G = (m, f, n) => prof.g === 'f' ? f : prof.g === 'm' ? m : n; // garçon, fille, ou neutre si on n'a pas choisi
@@ -1062,7 +1101,7 @@ function openProfile(i = -1) {
   $('#pBack').style.visibility = kids.length ? 'visible' : 'hidden';
   $('#pDel').style.display = i >= 0 && kids.length > 1 ? '' : 'none'; $('#pDel').textContent = 'Supprimer ce profil';
   $('#avs').innerHTML = AVATARS.map(([a, n]) => `<button data-a="${a}" data-h="${n}" class="${a === tmpAv ? 'sel' : ''}">${a}<span class="hn">${n}</span></button>`).join('');
-  show('profile'); if (i < 0) setNudge(() => speak($('#pname').value.trim() ? 'Choisis ton héros, puis touche le bouton orange !' : 'Demande à un grand d\'écrire ton prénom, tout en haut.'));
+  $('#pFamW').style.display = i >= 0 || fam ? 'none' : ''; show('profile'); if (i < 0) setNudge(() => speak($('#pname').value.trim() ? 'Choisis ton héros, puis touche le bouton orange !' : 'Demande à un grand d\'écrire ton prénom, tout en haut.'));
 }
 $('#avs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tmpAv = b.dataset.a; tmpHero = b.dataset.h; speak(heroParts(tmpHero)); document.querySelectorAll('#avs button').forEach(x => x.classList.toggle('sel', x === b)); };
 const drawG = () => document.querySelectorAll('#pg button').forEach(b => { b.classList.toggle('sel', b.dataset.g === tmpG); b.setAttribute('aria-pressed', b.dataset.g === tmpG); });
@@ -1071,8 +1110,8 @@ $('#pListen').onclick = () => { const t = $('#psay').value.trim() || $('#pname')
 $('#psave').onclick = () => {
   const n = $('#pname').value.trim().slice(0, 14); if (!n) { $('#pname').focus(); speak('Écris ton prénom !'); return; }
   const data = { name: n, say: $('#psay').value.trim().slice(0, 24), av: tmpAv, hero: tmpHero, g: tmpG };
-  if (editIdx >= 0) { Object.assign(kids[editIdx], data); useKid(editIdx); }
-  else { kids.push(cleanKid(data)); useKid(kids.length - 1); }
+  if (editIdx >= 0) { Object.assign(kids[editIdx], data, { upd: Date.now() }); useKid(editIdx); }
+  else { kids.push(cleanKid({ ...data, upd: Date.now() })); useKid(kids.length - 1); }
   saveKids(); keepData(); if (editIdx >= 0) { openKids(); return; } enter(`Bienvenue ${kid()} !`);
 };
 
@@ -1093,7 +1132,7 @@ $('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) re
 $('#kidEdit').onclick = () => { if (editing) { editing = false; drawKids(); } else parentGate(() => { editing = true; drawKids(); }); };
 $('#pBack').onclick = () => { if (kids.length) openKids(); };
 $('#pDel').onclick = () => { if (!delArmed) { parentGate(() => { delArmed = true; $('#pDel').textContent = 'Touche encore pour confirmer'; }); return; }
-  kids.splice(editIdx, 1); useKid(0); saveKids(); openKids(); };
+  gone.push(kids[editIdx].id); saveFam(); kids.splice(editIdx, 1); useKid(0); saveKids(); famChanged(); openKids(); };
 
 /* Carte des niveaux */
 let gameId = null, level = 1;
@@ -1530,6 +1569,93 @@ function playMission() { const [e, m] = MISSIONS[prof.mis % MISSIONS.length], K 
   scene({ bg: 'ciel', art: ['🦉', e], text: m, say: `${K}, voici ta mission du jour. Pose le téléphone, et écoute bien. ${m} Quand tu as fini, reviens me voir et touche le pouce !`, opts: [{ e: '👍', t: 'C\'est fait !', say: 'le pouce quand c\'est fait', go: () => { prof.mis++; prof.misDay = today(); activityEnd(5, `Mission réussie, ${K} ! Montre à un adulte ce que tu as fait.`); } }] });
   setNudge(() => speak(`${K}, n'oublie pas ta mission : ${m} Quand c'est fait, touche le pouce.`), 45000); }
 
+/* ---------- CODE FAMILLE : les mêmes enfants sur tous les téléphones ---------- */
+const SRV = 'https://ojvtvkfuhqxzgktinoli.supabase.co/rest/v1/rpc/minimalin_', SRV_KEY = 'sb_publishable_QK7Xh8EgtnUyjiJqwzS9jw_XnE5MDIl'; // clé publique : elle ne donne accès qu'aux fonctions ouvertes
+let fam = load('mm_fam', null), gone = load('mm_gone', []), famBusy = false, famAgain = false, famT = 0, famState = '', famRetry = 0;
+if (!fam || typeof fam.code !== 'string') fam = null; if (!Array.isArray(gone)) gone = [];
+const saveFam = () => { store('mm_fam', fam); store('mm_gone', gone); };
+async function srv(f, body, keep) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { const r = await fetch(SRV + f, { method: 'POST', headers: { apikey: SRV_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal, keepalive: !!keep, cache: 'no-store' });
+    if (!r.ok) throw new Error('serveur'); return await r.json(); } finally { clearTimeout(t); }
+}
+const famData = () => ({ v: 1, kids, gone });
+// Réunit deux versions du même enfant : le meilleur niveau, toutes les étoiles gagnées, rien n'est perdu
+function mergeKid(a, b) {
+  const [n, o] = a.act >= b.act ? [a, b] : [b, a], id = a.upd >= b.upd ? a : b, k = cleanKid(n);
+  for (const f of ['name', 'say', 'av', 'hero', 'g', 'guide', 'upd']) k[f] = id[f];
+  k.dev = { ...o.dev }; for (const d in n.dev) if (!k.dev[d] || n.dev[d][1] >= k.dev[d][1]) k.dev[d] = n.dev[d].slice(); k.stars = devSum(k.dev);
+  k.owned = [...new Set([...a.owned, ...b.owned])];
+  for (const f of ['tips', 'tipsP', 'rid', 'mis', 'xp']) k[f] = Math.max(a[f], b[f]); k.tuto = a.tuto || b.tuto; k.misDay = a.misDay > b.misDay ? a.misDay : b.misDay;
+  for (const g of ['snake', 'jungle', 'foot']) { const m = Math.max(a.arc[g] || 0, b.arc[g] || 0); if (m) k.arc[g] = m; }
+  for (const g of GAME_IDS) { const x = a.stats[g], y = b.stats[g]; if (x || y) k.stats[g] = JSON.parse(JSON.stringify(!y || (x && x.n >= y.n) ? x : y)); }
+  if (a.ep !== b.ep) { const e = a.ep > b.ep ? a : b; k.ep = e.ep; k.prog = JSON.parse(JSON.stringify(e.prog)); k.now = e.now && { ...e.now }; k.redo = JSON.parse(JSON.stringify(e.redo)); } // niveaux remis à zéro : la remise à zéro gagne
+  else for (const g of GAME_IDS) { const x = a.prog[g], y = b.prog[g]; if (!x && !y) continue; const best = {}; for (let i = 1; i <= 5; i++) { const m = Math.max(x && x.best[i] || 0, y && y.best[i] || 0); if (m) best[i] = m; } k.prog[g] = { open: Math.max(x ? x.open : 1, y ? y.open : 1), best, v3: 1 }; }
+  return k;
+}
+const sameName = (a, b) => a.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() === b.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+// join : première liaison, on réunit aussi les enfants inscrits deux fois avec le même prénom
+function mergeAll(local, remote, join) {
+  const R = (Array.isArray(remote.kids) ? remote.kids : []).map(cleanKid).filter(k => k.name); gone = [...new Set([...gone, ...(Array.isArray(remote.gone) ? remote.gone : [])])].filter(x => typeof x === 'string').slice(-100);
+  const out = R.filter(k => !gone.includes(k.id));
+  for (const l of local) { if (gone.includes(l.id)) continue; let i = out.findIndex(r => r.id === l.id); if (i < 0 && join) i = out.findIndex(r => sameName(r, l));
+    if (i >= 0) { const id = out[i].id; out[i] = mergeKid(out[i], l); out[i].id = id; } else if (out.length < 12) out.push(l); }
+  return out;
+}
+// Remplace les profils sans gêner l'enfant qui joue : l'enfant en cours garde sa place
+function adopt(list, curId) {
+  const on = document.querySelector('.screen.on'), scr = on ? on.id : ''; const id = curId || (prof && prof.id); kids = list; let i = kids.findIndex(k => k.id === id);
+  if (i < 0) { i = 0; if (!kids.length) { prof = null; store('mm_kids', kids); kidSeen = {}; openProfile(-1); return; } }
+  const lost = prof && kids[i].id !== prof.id; useKid(i); kidSeen = {}; kids.forEach(k => kidSeen[k.id] = kidKey(k)); store('mm_kids', kids);
+  if (scr === 'kids') drawKids(); else if (scr === 'home') refreshHome(); else if (scr === 'guide' && !lost) $('#gPet').innerHTML = petHTML(); else if (lost && !curId && scr !== 'settings' && scr !== 'profile' && scr) { $('#stage').classList.remove('on'); openKids(); }
+  if (scr === 'profile' && editIdx < 0 && kids.length && !$('#pname').value.trim() && !curId) openKids();
+}
+async function famSync(keep) {
+  if (!fam) return; if (fam.dead) { famState = 'Ce code famille n\'existe plus. Les progrès restent sur ce téléphone.'; drawFam(); return; } if (famBusy) { famAgain = true; return; } famBusy = true; clearTimeout(famT);
+  try {
+    let push = fam.dirty !== false;
+    for (let n = 0; n < 5; n++) {
+      const sent = push ? JSON.stringify(famData()) : '', r = push ? await srv('ecrire', { p_code: fam.code, p_rev: fam.rev || 0, p_data: JSON.parse(sent) }, keep && sent.length < 60000) : await srv('lire', { p_code: fam.code, p_rev: fam.rev || 0 });
+      if (!fam) return;
+      if (r.erreur) { famState = r.erreur === 'inconnu' ? 'Ce code famille n\'existe plus. Les progrès restent sur ce téléphone.' : 'Pas encore envoyé. Je réessaierai tout seul.'; if (r.erreur === 'inconnu') { fam.dead = true; saveFam(); } else plan(60000); return; }
+      if (r.data) { const mine = editIdx < 0 || !$('#profile').classList.contains('on'); if (prof) prof.stars = stars; const l = mergeAll(kids, r.data); fam.rev = r.rev; if (mine) adopt(l); else { fam.rev = 0; saveFam(); plan(8000); return; } push = push || r.conflit; if (push) { fam.dirty = true; saveFam(); continue; } }
+      else fam.rev = r.rev;
+      fam.dirty = push && sent !== JSON.stringify(famData()); saveFam(); famRetry = 0; famState = 'Tout est à jour.'; if (fam.dirty) plan(3000); break;
+    }
+  } catch { famState = 'Pas d\'internet pour l\'instant. Les progrès sont gardés ici et partiront tout seuls.'; plan(Math.min(300000, 15000 * 2 ** famRetry++)); }
+  finally { famBusy = false; drawFam(); if (famAgain) { famAgain = false; plan(1500); } }
+}
+const plan = ms => { clearTimeout(famT); if (fam) famT = setTimeout(famSync, ms); };
+const prettyCode = c => c.replace(/(.{4})(?=.)/g, '$1-');
+async function famCreate() {
+  $('#famNote').textContent = 'Je crée ton code…'; $('#famNew').disabled = true;
+  try { if (prof) prof.stars = stars; const r = await srv('creer', { p_data: famData() }); if (!r.code) { $('#famNote').textContent = r.erreur === 'trop' ? 'Trop de codes créés aujourd\'hui. Réessaie demain.' : 'Ça n\'a pas marché. Réessaie.'; return; }
+    fam = { code: r.code, rev: r.rev, dirty: true }; saveFam(); $('#famNote').textContent = ''; famState = 'Tout est à jour.'; drawFam(); plan(500);
+  } catch { $('#famNote').textContent = 'Il faut internet pour créer le code. Vérifie ta connexion et réessaie.'; } finally { $('#famNew').disabled = false; }
+}
+async function famJoin() {
+  const code = $('#famIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), say = t => { $('#famErr').textContent = t; };
+  if (code.length !== 12) return say(`Le code a 12 lettres et chiffres. Tu en as tapé ${code.length}.`);
+  say('Je cherche ta famille…'); $('#famGo').disabled = true;
+  try { const r = await srv('lire', { p_code: code, p_rev: 0 });
+    if (!r.data) return say(r.erreur === 'trop' ? 'Trop d\'essais. Attends une heure avant de réessayer.' : 'Je ne trouve pas ce code. Vérifie chaque lettre.');
+    if (prof) prof.stars = stars; const l = mergeAll(kids, r.data, true); fam = { code, rev: r.rev, dirty: true }; saveFam(); adopt(l, l[0] && l[0].id); famState = 'Tout est à jour.'; plan(300); if (kids.length) { openKids(true); speak('Voilà toute la famille ! Touche ton héros !'); }
+  } catch { say('Il faut internet pour utiliser le code. Vérifie ta connexion et réessaie.'); } finally { $('#famGo').disabled = false; }
+}
+function drawFam() { const b = $('#famBox'); if (!b) return; $('#famOff').style.display = fam ? 'none' : ''; $('#famOn').style.display = fam ? '' : 'none'; if (fam) { $('#famCode').textContent = prettyCode(fam.code); $('#famState').textContent = famState; } }
+$('#famNew').onclick = famCreate; $('#famGo').onclick = famJoin; $('#famIn').onkeydown = e => { if (e.key === 'Enter') famJoin(); };
+$('#famIn').oninput = e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); e.target.value = prettyCode(v); $('#famErr').textContent = ''; };
+let famFrom = 'profile';
+const openFam = from => { famFrom = from; $('#famIn').value = ''; $('#famErr').textContent = ''; show('famille'); };
+$('#famHave').onclick = () => openFam('settings'); $('#pFam').onclick = () => openFam('profile');
+$('#famBack').onclick = () => { if (famFrom === 'settings') $('#openSettings').click(); else openProfile(-1); };
+$('#famCopy').onclick = async () => { try { await navigator.clipboard.writeText(prettyCode(fam.code)); $('#famState').textContent = 'Code copié.'; } catch { $('#famState').textContent = 'Recopie le code à la main.'; } };
+const armed = (b, label, sure, fn) => { let t = 0; const off = () => { clearTimeout(t); t = 0; b.textContent = label; b.classList.remove('arm'); }; b.onclick = () => { if (!t) { b.textContent = sure; b.classList.add('arm'); t = setTimeout(off, 8000); return; } off(); fn(); }; };
+armed($('#famLeave'), 'Retirer ce téléphone', 'Oui, retirer ce téléphone', () => { fam = null; clearTimeout(famT); saveFam(); drawFam(); $('#famNote').textContent = 'Téléphone retiré. Les enfants restent ici, mais ne sont plus reliés aux autres téléphones.'; });
+armed($('#famDel'), 'Tout effacer d\'internet', 'Oui, effacer d\'internet', async () => { try { const r = await srv('supprimer', { p_code: fam.code }); if (r.ok || r.erreur === 'inconnu') { fam = null; clearTimeout(famT); saveFam(); drawFam(); $('#famNote').textContent = 'C\'est effacé d\'internet. Les progrès restent sur chaque téléphone.'; } else $('#famState').textContent = 'Pas effacé. Réessaie plus tard.'; } catch { $('#famState').textContent = 'Il faut internet pour effacer. Rien n\'a été effacé.'; } });
+document.addEventListener('visibilitychange', () => { if (!fam) return; if (document.hidden) { if (fam.dirty) famSync(true); } else famSync(); });
+window.addEventListener('online', () => famSync());
+
 /* Boutons */
 document.querySelectorAll('.tile[data-game]').forEach(t => t.onclick = () => openMap(t.dataset.game));
 $('#editProfile').onclick = () => openKids();
@@ -1538,7 +1664,7 @@ $('#back').onclick = () => { hush(); if (guided) guideNext('D\'accord, on arrêt
 $('#repeat').onclick = () => { if (cur && !locked) speak(cur.say); };
 $('#again').onclick = () => startLevel(level);
 $('#toMap').onclick = () => { hush(); if (guided) guideNext('D\'accord, on change !'); else openMap(gameId); };
-$('#openSettings').onclick = () => parentGate(() => { show('settings'); renderSettings(); renderStats(); drawGuide(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
+$('#openSettings').onclick = () => parentGate(() => { show('settings'); renderSettings(); renderStats(); drawGuide(); drawFam(); $('#famNote').textContent = ''; famSync(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
 $('#closeSettings').onclick = () => homeBtn();
 const drawGuide = () => document.querySelectorAll('#guideSeg button').forEach(b => { b.classList.toggle('sel', (b.dataset.v === '1') === prof.guide); b.setAttribute('aria-pressed', (b.dataset.v === '1') === prof.guide); });
 $('#guideSeg').onclick = e => { const b = e.target.closest('button'); if (b) { prof.guide = guided = b.dataset.v === '1'; saveKids(); drawGuide(); } };
@@ -1553,7 +1679,7 @@ const disarm = () => { clearTimeout(resetT); resetT = 0; $('#resetProg').textCon
 $('#resetProg').onclick = () => {
   if (!resetT) { $('#resetProg').textContent = 'Oui, remettre à zéro'; $('#resetProg').classList.add('arm'); $('#resetNote').textContent = `Tous les niveaux de ${prof.name} seront refermés. Les étoiles et les objets de la boutique sont gardés.`;
     resetT = setTimeout(() => { disarm(); $('#resetNote').textContent = ''; }, 8000); return; }
-  disarm(); for (const k in prog) delete prog[k]; prof.redo = {}; prof.now = null; saveKids(); renderStats(); $('#resetNote').textContent = `Niveaux de ${prof.name} remis à zéro. Ses étoiles sont toujours là.`; };
+  disarm(); for (const k in prog) delete prog[k]; prof.redo = {}; prof.now = null; prof.ep++; saveKids(); renderStats(); $('#resetNote').textContent = `Niveaux de ${prof.name} remis à zéro. Ses étoiles sont toujours là.`; };
 
 /* Sauvegarde des progrès dans un fichier */
 const keepData = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch {} }; // demande au téléphone de ne pas effacer les progrès
@@ -1569,9 +1695,9 @@ const dropLoad = () => { toLoad = null; $('#loadOk').style.display = 'none'; };
 $('#loadFile').onclick = () => { dropLoad(); $('#filePick').value = ''; $('#filePick').click(); };
 $('#filePick').onchange = async e => { const f = e.target.files[0]; if (!f) return;
   try { if (f.size > 2e6) throw 0; const d = JSON.parse(await f.text()); if (d.app !== 'mini-malins' || !Array.isArray(d.kids)) throw 0; const l = d.kids.slice(0, 20).map(cleanKid).filter(k => k.name); if (!l.length) throw 0;
-    toLoad = l; $('#saveNote').textContent = `Sauvegarde trouvée : ${l.map(k => `${k.name} (${k.stars} étoiles)`).join(', ')}. Elle va remplacer tous les profils de ce téléphone.`; $('#loadOk').style.display = '';
+    toLoad = l; $('#saveNote').textContent = `Sauvegarde trouvée : ${l.map(k => `${k.name} (${k.stars} étoiles)`).join(', ')}. ${fam ? 'Elle va être réunie avec les profils de ta famille.' : 'Elle va remplacer tous les profils de ce téléphone.'}`; $('#loadOk').style.display = '';
   } catch { $('#saveNote').textContent = 'Ce fichier n\'est pas une sauvegarde de Mini Malins. Rien n\'a changé.'; } };
-$('#loadOk').onclick = () => { if (!toLoad) return; kids = toLoad; dropLoad(); useKid(0); saveKids(); openKids(); };
+$('#loadOk').onclick = () => { if (!toLoad) return; if (fam) { const l = mergeAll(toLoad, famData(), true); dropLoad(); adopt(l, l[0].id); famChanged(); } else { kids = toLoad; dropLoad(); useKid(0); saveKids(); } openKids(); };
 
 /* ---------- IMAGES 3D (Fluent Emoji, licence MIT) ---------- */
 const EMO = /(?:\p{RI}\p{RI}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier}|‍\p{Extended_Pictographic}️?|‍[♀♂]️?)*)/gu;
@@ -1615,7 +1741,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v9'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v10'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
@@ -1646,6 +1772,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 if (kids.length) keepData();
 
 /* Démarrage */
+famSync();
 let back = false; try { back = !!sessionStorage.getItem('mm_retour'); sessionStorage.removeItem('mm_retour'); } catch {} // après une mise à jour, le même enfant continue
 if (!kids.length) openProfile(-1); else if (back) { guided = prof.guide; if (guided) guideMenu(`Bonjour ${kid()} !`); else goHome(); } else openKids();
 }
