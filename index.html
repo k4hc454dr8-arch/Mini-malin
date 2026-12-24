@@ -219,6 +219,19 @@
   .pc.ok { box-shadow: inset 0 0 0 3px rgba(47,179,68,.6); }
   .model { width: 74px; height: 74px; border-radius: 16px; background-size: cover; box-shadow: 0 4px 0 #9bd4f5; }
 
+  /* Qui joue ? : un gros avatar par enfant */
+  .faces { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; width: 100%; max-width: 440px; margin: 14px 0 20px; }
+  .face-b { border: 0; background: #fff; border-radius: 34px; padding: 16px 8px 14px; font: inherit; color: #2b2150; box-shadow: 0 9px 0 #9bd4f5, 0 16px 24px rgba(20,40,90,.15); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 184px; }
+  .face-b:active { transform: translateY(7px); box-shadow: 0 2px 0 #9bd4f5; }
+  .face-b .fa { font-size: 88px; line-height: 1.1; position: relative; } .face-b .acc { position: absolute; right: -14px; bottom: 0; font-size: 34px; margin: 0; }
+  .face-b .fn { font-size: 25px; font-weight: 700; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; } .face-b .fs { font-size: 16px; font-weight: 600; color: #1c5d99; }
+  .face-b.new { background: rgba(255,255,255,.65); } .face-b.new .fa { font-size: 64px; }
+  .faces.edit .face-b:not(.new) { outline: 4px dashed #ff9f1c; outline-offset: 3px; } .faces.edit .new { display: none; }
+  .plain { border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; color: #1c5d99; text-decoration: underline; min-height: 44px; padding: 0 14px; }
+  .more { margin-top: 16px; } .more summary { font-size: 17px; font-weight: 700; color: #1c5d99; text-align: center; min-height: 44px; line-height: 44px; cursor: pointer; }
+  .goon { display: none; width: 100%; max-width: 480px; margin: 14px 0 0; border: 0; border-radius: 28px; padding: 13px 16px; font: inherit; font-size: 22px; font-weight: 700; color: #fff; line-height: 1.15; background: linear-gradient(160deg, #7ee08a, #2fb344); box-shadow: 0 7px 0 #1e7b2d; text-shadow: 0 2px 0 rgba(0,0,0,.2); flex: none; }
+  .goon.on { display: block; } .goon small { display: block; font-size: 16px; font-weight: 600; } .goon:active { transform: translateY(5px); box-shadow: 0 2px 0 #1e7b2d; }
+
   /* Jeux récompenses */
   .t10 { background: linear-gradient(160deg, #5c7cfa, #3b2fae); --d: #251c7a; }
   #arcMenu .ae { font-size: 46px; flex: none; width: 58px; text-align: center; line-height: 1; }
@@ -278,14 +291,17 @@
   <div class="sub">Comment tu t'appelles ?</div>
   <div class="form">
     <input class="text" id="pname" maxlength="14" placeholder="Ton prénom" autocomplete="off">
+    <div class="box"><h3>Choisis ton super-héros</h3><div class="avs" id="avs"></div></div>
+    <div style="text-align:center;margin-top:14px"><button class="btn alt" id="psave">C'est parti !</button></div>
+    <details class="more" id="pMore"><summary>Plus de réglages (parents)</summary>
     <div class="box"><h3>🔊 La voix dit bien ton prénom ?</h3>
       <button class="btn small" id="pListen">Écouter</button>
       <p class="note" style="margin-bottom:6px">Si elle se trompe, écris-le comme il se prononce (ex. « Iliès »), puis réécoute.</p>
       <input class="text" id="psay" maxlength="24" placeholder="Prononciation (facultatif)" autocomplete="off" style="font-size:20px;padding:10px">
     </div>
     <div class="box"><h3>Quand tu gagnes, on dit…</h3><div class="seg" id="pg"><button data-g="m">Champion !</button><button data-g="f">Championne !</button></div></div>
-    <div class="box"><h3>Choisis ton super-héros</h3><div class="avs" id="avs"></div></div>
-    <div style="text-align:center;margin-top:14px"><button class="btn alt" id="psave">C'est parti !</button><br><button class="btn small" id="pDel" style="background:#fa5252;box-shadow:0 6px 0 #c92a2a">Supprimer ce profil</button></div>
+    <div style="text-align:center;margin-top:14px"><button class="btn small" id="pDel" style="background:#fa5252;box-shadow:0 6px 0 #c92a2a">Supprimer ce profil</button></div>
+    </details>
   </div>
 </div>
 
@@ -293,8 +309,8 @@
 <div class="screen" id="kids">
   <div class="logo">Mini Malins</div>
   <div class="sub">Qui joue ?</div>
-  <div class="kidlist" id="kidList"></div>
-  <button class="btn" id="addKid">➕ Ajouter un enfant</button>
+  <div class="faces" id="kidList"></div>
+  <button class="plain" id="kidEdit">Modifier un profil (parents)</button>
 </div>
 
 <!-- ACCUEIL -->
@@ -306,6 +322,7 @@
     <button class="stars" id="openShop" aria-label="Boutique">⭐ <b id="starCount">0</b> 🛍️</button>
     <button class="round" id="openSettings" aria-label="Réglages">⚙️</button>
   </div>
+  <button class="goon" id="goOn"></button>
   <div class="grid">
     <button class="tile t1" data-game="lettres"><span class="em">🔤</span>Lettres<span class="score" style="color:#fff" data-lv="lettres"></span></button>
     <button class="tile t2" data-game="chiffres"><span class="em">🔢</span>Chiffres<span class="score" style="color:#fff" data-lv="chiffres"></span></button>
@@ -535,7 +552,8 @@ const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 // Remet un profil au propre : sert au démarrage et quand on reprend une sauvegarde
 function cleanKid(o) {
   o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || AVATARS[0], list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
-  const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {} };
+  const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null };
+  const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) k.now = { g: w.g, n: num(w.n, 5), qi: num(w.qi, 9), good: num(w.good, num(w.qi, 9)) };
   for (const g of GAME_IDS) {
     const p = obj(o.prog)[g], st = obj(o.stats)[g], w = obj(o.wsLv)[g];
     if (p && typeof p === 'object') { const best = {}; for (let n = 1; n <= 5; n++) { const b = obj(p.best)[n]; if (b != null) best[n] = Math.min(10, p.v2 ? num(b) : Math.round(num(b) / 2)); } // anciens scores sur 20 → sur 10
@@ -546,6 +564,7 @@ function cleanKid(o) {
     for (let n = 1; n <= 5; n++) { const l = list(obj(o.redo)[g + n]).slice(0, 12); if (l.length) k.redo[g + n] = l; }
   }
   for (const a of ['snake', 'jungle', 'foot']) if (obj(o.arc)[a]) k.arc[a] = num(o.arc[a]);
+  if (k.now && k.now.n > (k.prog[k.now.g] || { open: 1 }).open) k.now = null;
   return k;
 }
 kids = kids.map(cleanKid);
@@ -970,6 +989,8 @@ const show = id => { stopTimers(); stopArc(); document.querySelectorAll('.screen
 function refreshHome() {
   $('#hAv').innerHTML = esc(prof.av) + accHTML(prof); $('#hName').textContent = prof.name || 'Mon profil'; $('#starCount').textContent = stars;
   document.querySelectorAll('[data-lv]').forEach(e => { const g = e.dataset.lv, p = P(g); e.textContent = `Niveau ${Math.min(p.open, LEVELS.length)}/${LEVELS.length}`; });
+  const w = prof.now; $('#goOn').classList.toggle('on', !!w);
+  if (w) $('#goOn').innerHTML = `Continuer<small>${GAMES[w.g].name} · niveau ${w.n}${w.qi ? ` · question ${w.qi + 1}` : ''}</small>`;
   const d = levelsDone(); $('#arcCount').textContent = `${ARC.filter(a => d >= a.need).length}/${ARC.length} ouverts`;
 }
 function goHome() { hush(); refreshHome(); show('home'); }
@@ -979,7 +1000,8 @@ let tmpG = '', tmpAv = AVATARS[0][0], tmpHero = AVATARS[0][1], editIdx = -1, del
 function openProfile(i = -1) {
   editIdx = i; delArmed = false; const d = AVATARS[kids.length % AVATARS.length];
   const k = kids[i] || { name: '', say: '', av: d[0], hero: d[1] };
-  $('#pname').value = k.name; $('#psay').value = k.say || ''; tmpAv = k.av; tmpHero = k.hero; tmpG = k.g || ''; drawG();
+  $('#pname').value = k.name; $('#psay').value = k.say || ''; tmpAv = k.av; tmpHero = k.hero; tmpG = k.g || ''; drawG(); $('#pMore').open = false;
+  $('#psave').textContent = i >= 0 ? 'Enregistrer' : "C'est parti !";
   $('#pBack').style.visibility = kids.length ? 'visible' : 'hidden';
   $('#pDel').style.display = i >= 0 && kids.length > 1 ? '' : 'none'; $('#pDel').textContent = 'Supprimer ce profil';
   $('#avs').innerHTML = AVATARS.map(([a, n]) => `<button data-a="${a}" data-h="${n}" class="${a === tmpAv ? 'sel' : ''}">${a}<span class="hn">${n}</span></button>`).join('');
@@ -994,20 +1016,24 @@ $('#psave').onclick = () => {
   const data = { name: n, say: $('#psay').value.trim().slice(0, 24), av: tmpAv, hero: tmpHero, g: tmpG };
   if (editIdx >= 0) { Object.assign(kids[editIdx], data); useKid(editIdx); }
   else { kids.push(cleanKid(data)); useKid(kids.length - 1); }
-  saveKids(); keepData(); goHome(); speak(`Bienvenue ${kid()} ! On va bien s'amuser !`);
+  saveKids(); keepData(); if (editIdx >= 0) { openKids(); return; } goHome(); speak(`Bienvenue ${kid()} ! On va bien s'amuser !`);
 };
 
-/* Qui joue ? */
+/* Qui joue ? : on touche son avatar et on retrouve ses niveaux */
+let editing = false;
 function openKids() {
-  hush();
-  $('#kidList').innerHTML = kids.map((k, i) => `<div class="kid"><button class="kgo" data-i="${i}"><span class="kav">${esc(k.av)}${accHTML(k)}</span><span class="kn"></span><span class="ks">⭐ ${k.stars}</span></button><button class="round kedit" data-e="${i}" aria-label="Modifier">✏️</button></div>`).join('');
-  $('#kidList').querySelectorAll('.kn').forEach((e, i) => e.textContent = kids[i].name);
-  show('kids'); speak('Qui joue ?');
+  hush(); editing = false; drawKids(); show('kids'); speak(kids.length > 1 ? 'Qui joue ? Touche ton héros !' : 'Touche ton héros pour jouer !');
 }
-$('#kidList').onclick = e => { const g = e.target.closest('.kgo'), ed = e.target.closest('.kedit');
-  if (ed) return openProfile(+ed.dataset.e);
-  if (g) { useKid(+g.dataset.i); goHome(); speak(`Coucou ${kid()} !`); } };
-$('#addKid').onclick = () => openProfile(-1);
+function drawKids() {
+  $('#kidList').classList.toggle('edit', editing); $('#kidEdit').textContent = editing ? 'Terminé' : 'Modifier un profil (parents)';
+  $('#kidList').innerHTML = kids.map((k, i) => `<button class="face-b" data-i="${i}"><span class="fa">${esc(k.av)}${accHTML(k)}</span><span class="fn">${esc(k.name)}</span><span class="fs">${editing ? 'Modifier' : `⭐ ${num(k.stars)}`}</span></button>`).join('')
+    + '<button class="face-b new" id="addKid"><span class="fa">➕</span><span class="fn">Nouveau</span></button>';
+}
+$('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) return;
+  if (b.id === 'addKid') return openProfile(-1);
+  if (editing) return openProfile(+b.dataset.i);
+  useKid(+b.dataset.i); goHome(); speak(`Coucou ${kid()} !${prof.now ? ' On continue ?' : ''}`); };
+$('#kidEdit').onclick = () => { if (editing) { editing = false; drawKids(); } else parentGate(() => { editing = true; drawKids(); }); };
 $('#pBack').onclick = () => { if (kids.length) openKids(); };
 $('#pDel').onclick = () => { if (!delArmed) { parentGate(() => { delArmed = true; $('#pDel').textContent = 'Touche encore pour confirmer'; }); return; }
   kids.splice(editIdx, 1); useKid(0); saveKids(); openKids(); };
@@ -1026,11 +1052,12 @@ $('#levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return
 
 /* Partie */
 let qi = 0, good = 0, cur = null, locked = true, recent = [], won = null;
-function startLevel(n) {
-  level = n; qi = 0; good = 0; recent = []; cur = null; locked = true; won = null; show('game');
+function startLevel(n, from) {
+  level = n; qi = from ? from.qi : 0; good = from ? from.good : 0; prof.now = { g: gameId, n, qi, good }; saveKids(); recent = []; cur = null; locked = true; won = null; show('game');
   $('#bar').style.width = '0'; $('#count').textContent = `${QUESTIONS_PER_LEVEL} questions`; $('#q').textContent = LEVELS[n - 1].t; $('#show').innerHTML = ''; $('#compl').textContent = ''; $('#choices').innerHTML = '';
-  speakThen(`${LEVELS[n - 1].t} ! ${QUESTIONS_PER_LEVEL} questions. C'est parti ${kid()} !`, 1500, next);
+  speakThen(qi ? `On continue, ${kid()} ! Question ${qi + 1}.` : `${LEVELS[n - 1].t} ! ${QUESTIONS_PER_LEVEL} questions. C'est parti ${kid()} !`, 1500, next);
 }
+$('#goOn').onclick = () => { const w = prof.now; if (w) { gameId = w.g; startLevel(w.n, w); } };
 // Les questions ratées sont gardées et reposées plus souvent, jusqu'à ce qu'elles soient réussies du premier coup
 const redoList = () => { prof.redo = prof.redo || {}; return prof.redo[gameId + level] = prof.redo[gameId + level] || []; };
 function noteRedo(key, ok) { const l = redoList(), i = l.indexOf(key); if (ok) { if (i >= 0) l.splice(i, 1); } else if (i < 0) { l.push(key); if (l.length > 12) l.shift(); } }
@@ -1053,7 +1080,9 @@ function next() {
       if (o.ok) {
         locked = true; b.classList.remove('hint'); b.classList.add('good'); sndGood();
         if (first) { good++; stars++; } record(gameId, cur.label || cur.q, first); noteRedo(cur.key, first);
-        qi++; if (qi >= QUESTIONS_PER_LEVEL) won = settleLevel(); // le résultat est gardé tout de suite, pour le bon enfant
+        qi++; if (qi >= QUESTIONS_PER_LEVEL) won = settleLevel();
+        // où reprendre la prochaine fois : question suivante, ou niveau suivant
+        prof.now = qi < QUESTIONS_PER_LEVEL ? { g: gameId, n: level, qi, good } : won.pass && level < LEVELS.length ? { g: gameId, n: level + 1, qi: 0, good: 0 } : won.pass ? null : { g: gameId, n: level, qi: 0, good: 0 }; // le résultat est gardé tout de suite, pour le bon enfant
         saveKids();
         const praise = first ? pick(PRAISE)(kid()) : 'Bien trouvé !';
         $('#compl').classList.remove('help'); $('#compl').textContent = praise;
@@ -1252,7 +1281,7 @@ const disarm = () => { clearTimeout(resetT); resetT = 0; $('#resetProg').textCon
 $('#resetProg').onclick = () => {
   if (!resetT) { $('#resetProg').textContent = 'Oui, remettre à zéro'; $('#resetProg').classList.add('arm'); $('#resetNote').textContent = `Tous les niveaux de ${prof.name} seront refermés. Les étoiles et les objets de la boutique sont gardés.`;
     resetT = setTimeout(() => { disarm(); $('#resetNote').textContent = ''; }, 8000); return; }
-  disarm(); for (const k in prog) delete prog[k]; prof.redo = {}; saveKids(); renderStats(); $('#resetNote').textContent = `Niveaux de ${prof.name} remis à zéro. Ses étoiles sont toujours là.`; };
+  disarm(); for (const k in prog) delete prog[k]; prof.redo = {}; prof.now = null; saveKids(); renderStats(); $('#resetNote').textContent = `Niveaux de ${prof.name} remis à zéro. Ses étoiles sont toujours là.`; };
 
 /* Sauvegarde des progrès dans un fichier */
 const keepData = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch {} }; // demande au téléphone de ne pas effacer les progrès
@@ -1324,7 +1353,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 if (kids.length) keepData();
 
 /* Démarrage */
-if (!kids.length) openProfile(-1); else if (kids.length > 1) openKids(); else goHome();
+if (!kids.length) openProfile(-1); else openKids();
 }
 </script>
 </body>
