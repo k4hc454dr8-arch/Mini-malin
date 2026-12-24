@@ -985,7 +985,7 @@ const PRAISE = [n => `Bravo ${n} !`, () => G('Super, tu es trop fort !', 'Super,
 const RETRY = ['Oups ! Essaie encore.', 'Presque ! Regarde bien.', 'Pas grave, tu vas trouver !', 'Encore un petit effort !'];
 
 /* ---------- ÉCRANS ---------- */
-const show = id => { stopTimers(); stopArc(); document.querySelectorAll('.screen').forEach(s => { s.classList.toggle('on', s.id === id); if (s.id === id) s.scrollTop = 0; }); };
+const show = id => { stopTimers(); stopArc(); document.querySelectorAll('.screen').forEach(s => { s.classList.toggle('on', s.id === id); if (s.id === id) s.scrollTop = 0; }); if (newV) later(applyUpdate, 300); };
 function refreshHome() {
   $('#hAv').innerHTML = esc(prof.av) + accHTML(prof); $('#hName').textContent = prof.name || 'Mon profil'; $('#starCount').textContent = stars;
   document.querySelectorAll('[data-lv]').forEach(e => { const g = e.dataset.lv, p = P(g); e.textContent = `Niveau ${Math.min(p.open, LEVELS.length)}/${LEVELS.length}`; });
@@ -1342,6 +1342,22 @@ const sndGood = () => tone([660, 880, 1320], .09, 'triangle');
 const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
+/* ---------- MISE À JOUR AUTOMATIQUE ---------- */
+const VERSION = 'mini-malins-v6'; // le même numéro que dans sw.js
+let newV = '', lastCheck = 0;
+async function checkUpdate() {
+  if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
+  try { const r = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const m = (await r.text()).match(/VERSION = '(mini-malins-v\d+)'/);
+    if (m && m[1] !== VERSION) { newV = m[1]; applyUpdate(); } } catch {} // pas d'internet : on garde la version du téléphone
+}
+// Recharge le jeu, mais jamais au milieu d'une partie : on attend le retour à un écran calme
+function applyUpdate() {
+  const on = document.querySelector('.screen.on'); if (!newV || !on || !['kids', 'home', 'map', 'arcMenu', 'shopScr'].includes(on.id) || $('#gate').classList.contains('on') || $('#stage').classList.contains('on')) return;
+  try { const [v, t] = (sessionStorage.getItem('mm_maj') || '|0').split('|'); if (v === newV && Date.now() - t < 60000) return; // pas de rechargement en boucle
+    sessionStorage.setItem('mm_maj', newV + '|' + Date.now()); if (on.id !== 'kids') sessionStorage.setItem('mm_retour', '1'); } catch { return; }
+  saveKids(); location.reload();
+}
+
 /* ---------- INSTALLATION & HORS LIGNE ---------- */
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').style.display = 'inline-block';
@@ -1349,11 +1365,17 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 $('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; $('#installBtn').style.display = 'none'; };
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('#installHelp').textContent = 'Le jeu est installé sur ce téléphone. Il marche même sans internet. 👍';
 else if (/android/i.test(navigator.userAgent)) $('#installHelp').textContent = 'Sur Android : dans Chrome, touche le menu ⋮ puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».';
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  checkUpdate(); // à l'ouverture, puis chaque fois qu'on revient dans le jeu
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) checkUpdate(); }); window.addEventListener('online', () => checkUpdate());
+}
 if (kids.length) keepData();
 
 /* Démarrage */
-if (!kids.length) openProfile(-1); else openKids();
+let back = false; try { back = !!sessionStorage.getItem('mm_retour'); sessionStorage.removeItem('mm_retour'); } catch {} // après une mise à jour, le même enfant continue
+if (!kids.length) openProfile(-1); else if (back) goHome(); else openKids();
 }
 </script>
 </body>
