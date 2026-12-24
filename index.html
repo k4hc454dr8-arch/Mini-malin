@@ -234,6 +234,22 @@
 
   .code { font: 700 30px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .04em; text-align: center; background: #e7f2ff; border-radius: 18px; padding: 14px 8px; margin: 8px 0; user-select: all; -webkit-user-select: all; }
   #famIn { display: block; width: 100%; border: 3px solid #d0e8ff; border-radius: 22px; padding: 14px 6px; font: 700 24px/1.2 ui-monospace, Menlo, monospace; color: #2b2150; background: #fff; margin-top: 12px; text-align: center; text-transform: uppercase; letter-spacing: .04em; }
+  /* Espace parents */
+  #suivi { overflow-y: auto; -webkit-overflow-scrolling: touch; } #suivi > * { flex-shrink: 0; } #suivi .wrapw { width: 100%; max-width: 480px; padding-bottom: 40px; }
+  #sKids { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 8px; } #sKids button { flex: none; display: flex; align-items: center; gap: 8px; border: 3px solid transparent; background: #fff; border-radius: 20px; padding: 6px 16px 6px 10px; font: inherit; font-size: 18px; font-weight: 700; color: #2b2150; min-height: 52px; } #sKids button span { font-size: 32px; line-height: 1; } #sKids button.sel { border-color: #ff9f1c; background: #fff4e0; }
+  #suivi .box { padding: 18px 16px; } #suivi .note { font-size: 14px; opacity: .8; } .st { font-size: 15px; line-height: 1.4; margin: 8px 0 0; } .sumup p { margin: 0; font-size: 19px; line-height: 1.4; } .sumup .note { margin-top: 8px; }
+  .kpis { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 14px; } .kpi { background: rgba(255,255,255,.94); border-radius: 22px; padding: 14px; } .kpi b { display: block; font-size: 28px; line-height: 1.1; } .kpi span { font-size: 15px; font-weight: 600; } .kpi small { display: block; font-size: 14px; opacity: .75; }
+  .bars { position: relative; display: flex; gap: 6px; align-items: stretch; height: 150px; margin-top: 26px; border-bottom: 2px solid #c9d6e6; border-top: 1px solid #e3ebf5; } .bars.dense { gap: 2px; } .bars button { flex: 1; min-width: 0; border: 0; background: none; padding: 0; display: flex; align-items: flex-end; justify-content: center; } .bars button span { width: 100%; max-width: 26px; background: #2a78d6; border-radius: 4px 4px 0 0; } .bars button.sel span { background: #174a8c; }
+  .bars .top { position: absolute; top: -21px; left: 0; font-style: normal; font-size: 13px; opacity: .75; } .bars .lim { position: absolute; left: 0; right: 0; border-top: 2px dashed #6b6484; pointer-events: none; }
+  .days { display: flex; justify-content: space-between; font-size: 13px; opacity: .8; margin-top: 5px; } .days span { flex: 1; text-align: center; } .days span:first-child:nth-last-child(2) { text-align: left; } .days span:nth-child(2):last-child { text-align: right; }
+  .eff { margin-top: 14px; } .eff > div:first-child { display: flex; justify-content: space-between; font-size: 17px; } .eff > div:first-child span { font-weight: 700; } .eff .meter { width: 100%; height: 10px; border-radius: 5px; background: #dbe7f5; overflow: hidden; margin: 6px 0 4px; } .eff .meter i { display: block; height: 100%; background: #2a78d6; border-radius: 5px; } .eff small { font-size: 14px; opacity: .8; line-height: 1.3; display: block; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .acts span { background: #eef5fd; border-radius: 14px; padding: 6px 11px; font-size: 15px; font-weight: 600; }
+  .sub2 { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #e3ebf5; } .sub2:first-of-type { border: 0; } .sub2 .se, .blk .se { font-size: 34px; line-height: 1; } .sub2 b { font-size: 17px; } .sub2 small { font-size: 14px; opacity: .8; } .sub2 .r { text-align: right; } .sub2 .r b { font-size: 20px; } .sub2 .r small { display: block; }
+  .lv5 { display: flex; gap: 4px; margin: 4px 0; } .lv5 i { width: 22px; height: 8px; border-radius: 4px; background: #dbe7f5; } .lv5 i.on { background: #2a78d6; }
+  .blk { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 10px; padding: 10px 0; border-top: 1px solid #e3ebf5; } .blk:first-of-type { border: 0; } .blk b { font-size: 17px; } .blk small { font-size: 14px; opacity: .8; } .blk p { margin: 3px 0 0; font-size: 15px; line-height: 1.35; }
+  .exp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 7px 0; } .exp span { font-size: 26px; } .exp b { font-size: 16px; } .exp small { font-size: 14px; opacity: .8; margin-left: auto; }
+  .seg.wrap { flex-wrap: wrap; } .seg.wrap button { flex: 1 1 22%; }
+  #scMore { color: #fff; }
   /* Le guide */
   .tip { display: block; margin: 12px auto 0; max-width: 400px; background: #fff; color: #2b2150; border-radius: 22px; padding: 10px 16px; font-size: 18px; font-weight: 600; line-height: 1.25; text-shadow: none; }
   #guide { overflow-y: auto; -webkit-overflow-scrolling: touch; } #guide > * { flex-shrink: 0; }
@@ -347,6 +363,7 @@
   <div class="logo">Mini Malins</div>
   <div class="sub">Qui joue ?</div>
   <div class="faces" id="kidList"></div>
+  <button class="btn small" id="kidSuivi">Espace parents</button>
   <button class="plain" id="kidEdit">Modifier un profil (parents)</button>
 </div>
 
@@ -376,6 +393,17 @@
   <div class="parent">Pour les parents : pas de pub, pas de compte, rien n'est envoyé. Les progrès restent sur ce téléphone, et le jeu marche sans internet. Monte le son 🔊</div>
 </div>
 
+<!-- ESPACE PARENTS -->
+<div class="screen" id="suivi">
+  <div class="top"><button class="round" id="sClose" aria-label="Fermer">🏠</button><button class="round" id="sSet" aria-label="Réglages et code famille">⚙️</button></div>
+  <div class="ltitle">Espace parents</div>
+  <div class="wrapw">
+    <div id="sKids"></div>
+    <div class="seg" id="sPer"><button data-v="7">7 jours</button><button data-v="30">30 jours</button></div>
+    <div id="sBody"></div>
+  </div>
+</div>
+
 <!-- CODE FAMILLE -->
 <div class="screen" id="famille">
   <div class="top"><button class="round" id="famBack" aria-label="Retour">⬅️</button><span></span></div>
@@ -402,6 +430,7 @@
   <div class="scart" id="scArt"></div>
   <div class="sctext" id="scText"></div>
   <div class="gcards" id="scCards"></div>
+  <button class="plain" id="scMore" style="display:none">Parents : encore 10 minutes</button>
 </div>
 
 <!-- NIVEAUX -->
@@ -438,7 +467,7 @@
   <div class="panel">
     <h2>Parents</h2>
     <div class="box" id="famBox"><h3>🏠 Code famille</h3>
-      <div id="famOff"><p class="note">Pour retrouver tes enfants, leurs étoiles et leurs niveaux sur tous tes téléphones. Leurs prénoms et leurs progrès seront alors gardés sur internet, protégés par un code secret. Tu peux tout effacer quand tu veux.</p>
+      <div id="famOff"><p class="note">Pour retrouver tes enfants, leurs étoiles et leurs niveaux sur tous tes téléphones. Leurs prénoms, leurs progrès et leur temps de jeu seront alors gardés sur internet, protégés par un code secret. Tu peux tout effacer quand tu veux.</p>
         <button class="btn small alt" id="famNew">D'accord, créer mon code</button><button class="btn small" id="famHave">J'ai déjà un code</button></div>
       <div id="famOn" style="display:none"><p class="note">Tape ce code sur ton autre téléphone, une seule fois. Note-le, et ne le donne qu'à ta famille : il ouvre les profils de tes enfants.</p>
         <div class="code" id="famCode"></div><p class="note" id="famState" role="status"></p>
@@ -458,7 +487,6 @@
     </div>
     <div class="box"><h3>🦉 Malin le hibou guide l'enfant</h3><div class="seg" id="guideSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div>
       <p class="note">Oui : la voix pose des questions et accompagne l'enfant du début à la fin. Non : il choisit seul dans la liste des jeux.</p><button class="btn small" id="allGames">Voir tous les jeux</button></div>
-    <div class="box"><h3>📊 Suivi de <span id="statName"></span></h3><div id="stats"></div></div>
     <div class="box"><h3>📲 Installer le jeu</h3>
       <p class="note" style="opacity:.85;font-size:15px;margin-top:0" id="installHelp">Sur iPhone : dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil ». Le jeu aura son icône et marchera sans internet. Les progrès ne suivent pas tout seuls : sauvegarde-les avant, puis reprends la sauvegarde dans le jeu installé.</p>
       <button class="btn small alt install" id="installBtn">📲 Installer Mini Malins</button>
@@ -645,6 +673,14 @@ function cleanKid(o) {
   for (const a of ['snake', 'jungle', 'foot']) if (obj(o.arc)[a]) k.arc[a] = num(o.arc[a]);
   if (k.now && k.now.n > (k.prog[k.now.g] || { open: 1 }).open) k.now = null;
   // l'animal : au départ, il profite des niveaux déjà réussis
+  // suivi des parents
+  k.lim = [0, 10, 15, 20, 30, 45, 60].includes(o.lim) ? o.lim : 0; k.ext = Array.isArray(o.ext) && /^\d{4}-\d\d-\d\d$/.test(o.ext[0]) ? [o.ext[0], num(o.ext[1], 600)] : ['', 0];
+  k.days = {}; for (const d of Object.keys(obj(o.days)).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).sort().slice(-62)) { const R = {}; for (const [v, D0] of Object.entries(obj(o.days[d])).slice(0, 12)) { if (!/^[a-z0-9]{8,32}$/.test(v)) continue; const D = obj(D0), x = { t: num(D.t, 86400), q: num(D.q), ok: num(D.ok), er: num(D.er), fx: num(D.fx), g: {}, a: {} };
+      for (const g of GAME_IDS) if (Array.isArray(obj(D.g)[g])) x.g[g] = [num(D.g[g][0]), num(D.g[g][1])]; for (const a of ['h', 'd', 'j', 'm', 'w', 'a']) if (obj(D.a)[a]) x.a[a] = num(D.a[a]); R[v] = x; } if (Object.keys(R).length) k.days[d] = R; }
+  k.hard = {}; const oh = o.hard ? Object.entries(obj(o.hard)) : Object.entries(k.stats).flatMap(([g, st]) => Object.entries(st.miss).map(([l, n]) => [g + '|' + l, [n, 0, st.last]])); // anciennes erreurs reprises
+  for (const [id, v] of oh.slice(-60)) if (id.length < 120 && Array.isArray(v)) k.hard[id] = [num(v[0]), num(v[1]), num(v[2], 9e15)];
+  k.conf = {}; for (const [id, v] of Object.entries(obj(o.conf)).slice(-40)) if (id.length < 80 && id.split('|').length === 3 && Array.isArray(v)) k.conf[id] = [num(v[0]), num(v[1], 9e15)];
+  k.log = (Array.isArray(o.log) ? o.log : []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && GAME_IDS.indexOf(x[1]) >= 0 && GAME_IDS.indexOf(x[1]) < 6 && num(x[2]) >= 1).slice(-60).map(x => [x[0], x[1], num(x[2], 5)]);
   // pour réunir plusieurs téléphones : identité, dernière activité, dernière modification du profil, étoiles gagnées par téléphone
   k.id = typeof o.id === 'string' && /^[a-z0-9]{8,32}$/.test(o.id) ? o.id : newId(); k.act = num(o.act, 9e15); k.upd = num(o.upd, 9e15); k.ep = num(o.ep); k.dev = {};
   for (const [d, v] of Object.entries(obj(o.dev)).slice(0, 40)) if (/^[a-z0-9]{8,32}$/.test(d) && Array.isArray(v)) k.dev[d] = [Math.max(-1e6, Math.min(1e6, Math.floor(+v[0]) || 0)), num(v[1], 9e15)];
@@ -658,10 +694,10 @@ function useKid(i) { prof = kids[i]; stars = prof.stars; prog = prof.prog; store
 // Note ce qui a changé : ce téléphone tient son propre compte d'étoiles, pour additionner celles de tous les téléphones
 let kidSeen = {}; const kidKey = k => JSON.stringify({ ...k, act: 0, dev: 0 });
 kids.forEach(k => kidSeen[k.id] = kidKey(k));
-function saveKids() {
+function saveKids(quiet) {
   if (prof) prof.stars = stars; let ch = false;
   for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - devSum(k.dev); if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
-  store('mm_kids', kids); if (ch) famChanged();
+  store('mm_kids', kids); if (ch) { if (quiet === true) { if (fam) { fam.dirty = true; saveFam(); } } else famChanged(); }
 }
 const famChanged = () => { if (fam) { fam.dirty = true; saveFam(); plan(4000); } };
 store('mm_kids', kids);
@@ -885,26 +921,7 @@ function record(g, label, ok) {
   st.last = Date.now();
   const ks = Object.keys(st.miss || {}); if (ks.length > 40) ks.sort((a, b) => st.miss[a] - st.miss[b]).slice(0, ks.length - 40).forEach(k => delete st.miss[k]);
 }
-function recordWS(g) { prof.stats = prof.stats || {}; const st = prof.stats[g] = prof.stats[g] || {}; st.done = (st.done || 0) + 1; st.last = Date.now(); }
-function renderStats() {
-  $('#statName').textContent = prof.name || 'ton enfant'; const S = prof.stats || {}; let h = '', weak = [];
-  for (const g of ['lettres', 'chiffres', 'couleurs', 'monde', 'anglais', 'heure']) {
-    const st = S[g] || {}, p = P(g), pct = st.n ? Math.round(st.ok / st.n * 100) : 0, lv = Math.min(p.open, LEVELS.length);
-    h += `<div class="stat"><span class="se">${GAME_EMO[g]}</span><span class="sn">${esc(GAMES[g].name)}<br><small style="font-weight:500">Niveau ${lv} · ${esc(LEVELS[lv - 1].t)}</small></span>`
-      + `<span class="sv">${st.n ? `${pct} % du premier coup<br><small>${st.n} questions</small><div class="meter"><i style="width:${pct}%"></i></div>` : 'Pas encore joué'}</span></div>`;
-    for (const k in (st.miss || {})) weak.push([k, st.miss[k], g]);
-  }
-  for (const g of ['tracer', 'memoire', 'puzzle']) { const d = (S[g] || {}).done || 0;
-    h += `<div class="stat"><span class="se">${GAME_EMO[g]}</span><span class="sn">${esc(WS[g].name)}</span><span class="sv">${d ? `${d} réussi${d > 1 ? 's' : ''}` : 'Pas encore joué'}</span></div>`; }
-  weak.sort((a, b) => b[1] - a[1]); weak = weak.slice(0, 6);
-  h += `<h3 style="margin:14px 0 0;font-size:18px">🎯 À retravailler</h3>` + (weak.length
-    ? `<ul class="weak">${weak.map(([k, n, g]) => `<li>${GAME_EMO[g]} ${esc(k)} <small>(${n} erreur${n > 1 ? 's' : ''})</small></li>`).join('')}</ul>`
-    : `<p class="note">Rien pour l'instant. Les questions ratées au premier essai s'afficheront ici.</p>`);
-  const last = Math.max(0, ...Object.values(S).map(s => s.last || 0));
-  if (last) h += `<p class="note">Dernière partie : ${new Date(last).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>`;
-  $('#stats').innerHTML = h;
-}
-
+function recordWS(g) { prof.stats = prof.stats || {}; const st = prof.stats[g] = prof.stats[g] || {}; st.done = (st.done || 0) + 1; st.last = Date.now(); logAct('w'); }
 /* ---------- BOUTIQUE ---------- */
 const SHOP = [['👑', 'la couronne', 10], ['🧢', 'la casquette', 10], ['🎀', 'le joli nœud', 10], ['🕶️', 'les lunettes de star', 15], ['🎩', 'le chapeau magique', 15],
   ['⚡', 'le super éclair', 20], ['🛡️', 'le bouclier', 25], ['🪄', 'la baguette magique', 25], ['🌈', "l'arc-en-ciel", 30], ['🐶', 'le chiot', 40],
@@ -1089,7 +1106,7 @@ function refreshHome() {
   if (w) $('#goOn').innerHTML = `Continuer<small>${GAMES[w.g].name} · niveau ${w.n}${w.qi ? ` · question ${w.qi + 1}` : ''}</small>`;
   const d = levelsDone(); $('#arcCount').textContent = `${ARC.filter(a => d >= a.need).length}/${ARC.length} ouverts`;
 }
-function goHome() { hush(); refreshHome(); show('home'); setNudge(() => speak('Touche le jeu que tu veux !')); }
+function goHome() { if (prof && isOver(prof)) return timeUp(); hush(); refreshHome(); show('home'); setNudge(() => speak('Touche le jeu que tu veux !')); }
 
 /* Profil */
 let tmpG = '', tmpAv = AVATARS[0][0], tmpHero = AVATARS[0][1], editIdx = -1, delArmed = false;
@@ -1150,6 +1167,7 @@ $('#levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return
 let qi = 0, good = 0, cur = null, locked = true, recent = [], won = null;
 const drawDots = q => { $('#count').innerHTML = `<div class="dots" role="img" aria-label="${q} questions faites sur ${QUESTIONS_PER_LEVEL}">${Array.from({ length: QUESTIONS_PER_LEVEL }, (_, i) => `<i class="${i < q ? 'on' : i === q ? 'now' : ''}"></i>`).join('')}</div>`; };
 function startLevel(n, from, pre) {
+  if (isOver(prof)) return timeUp();
   level = n; qi = from ? from.qi : 0; good = from ? from.good : 0; prof.now = { g: gameId, n, qi, good }; saveKids(); recent = []; cur = null; locked = true; won = null; show('game');
   $('#bar').style.width = '0'; drawDots(qi); $('#q').textContent = LEVELS[n - 1].t; $('#show').innerHTML = ''; $('#compl').textContent = ''; $('#choices').innerHTML = '';
   const intro = [[qi ? `On continue, ${kid()} ! Question ${qi + 1}.` : `${pre ? pre + ' ' : ''}Niveau ${ORD[n]}. C'est parti ${kid()} !`, 'fr']];
@@ -1171,14 +1189,14 @@ function next() {
   $('#bar').style.width = (qi / QUESTIONS_PER_LEVEL * 100) + '%';
   drawDots(qi);
   $('#q').textContent = cur.q; $('#show').innerHTML = cur.show || ''; $('#compl').textContent = ''; $('#compl').classList.remove('help'); $('#game').scrollTop = 0;
-  const box = $('#choices'); box.innerHTML = ''; let first = true, errors = 0;
+  const box = $('#choices'); box.innerHTML = ''; let first = true, errors = 0, erred = false;
   cur.opts.forEach(o => {
     const b = document.createElement('button'); b.className = 'choice' + (o.wide ? ' wide' : ''); b.innerHTML = o.html; if (o.ok) b.dataset.ok = 1;
     b.onclick = () => {
       if (locked) return;
       if (o.ok) {
         locked = true; b.classList.remove('hint'); b.classList.add('good'); sndGood();
-        if (first) { good++; stars += 2; } record(gameId, cur.label || cur.q, first); noteRedo(cur.key, first);
+        if (first) { good++; stars += 2; } record(gameId, cur.label || cur.q, first); logAnswer(gameId, cur.label || cur.q, first, erred); noteRedo(cur.key, first);
         qi++; if (qi >= QUESTIONS_PER_LEVEL) won = settleLevel();
         // où reprendre la prochaine fois : question suivante, ou niveau suivant
         prof.now = qi < QUESTIONS_PER_LEVEL ? { g: gameId, n: level, qi, good } : won.pass && level < LEVELS.length ? { g: gameId, n: level + 1, qi: 0, good: 0 } : won.pass ? null : { g: gameId, n: level, qi: 0, good: 0 }; // le résultat est gardé tout de suite, pour le bon enfant
@@ -1192,7 +1210,7 @@ function next() {
         drawDots(qi);
         speakThen([[praise, 'fr'], ...ex, ...(qi === 2 ? [[tipPlay(), 'fr']] : qi === QUESTIONS_PER_LEVEL - 1 ? [['Attention, dernière question !', 'fr']] : [])], 2200, next);
       } else {
-        first = false; errors++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        logWrong(gameId, cur.opts, o, !erred); erred = true; first = false; errors++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
         if (errors >= 2) { // deux erreurs : on explique, puis la bonne réponse brille
           const h = typeof cur.help === 'string' ? [[cur.help, 'fr']] : cur.help; box.querySelector('[data-ok]').classList.add('hint');
           $('#compl').classList.add('help'); $('#compl').textContent = h.map(p => p[0]).join(' ');
@@ -1221,6 +1239,7 @@ function cheer() {
 }
 // Enregistre le résultat du niveau et dit ce qu'il a débloqué
 function settleLevel() {
+  if (good >= TO_PASS && (P(gameId).best[level] || 0) < TO_PASS) logLevel(gameId, level);
   const p = P(gameId), before = levelsDone(); p.best[level] = Math.max(p.best[level] || 0, good);
   if (good >= TO_PASS && level === p.open && level < LEVELS.length) p.open = level + 1;
   const after = levelsDone(); return { pass: good >= TO_PASS, game: ARC.find(a => a.need > before && a.need <= after) };
@@ -1306,7 +1325,7 @@ function startArc(a) {
 }
 function arcPoint() { sndGood(); $('#arcScore').textContent = arcG.hud(); }
 function arcOver(score) {
-  const a = arc, old = prof.arc[a.id] || 0, rec = score > old; if (rec) prof.arc[a.id] = score; saveKids(); stopArc();
+  logAct('a'); const a = arc, old = prof.arc[a.id] || 0, rec = score > old; if (rec) prof.arc[a.id] = score; saveKids(); stopArc();
   $('#arcMsg').textContent = `${score} ${score > 1 ? a.unit : a.unit.slice(0, -1)} !`; $('#arcRec').textContent = rec ? 'Nouveau record !' : `Ton record : ${Math.max(old, score)}`;
   $('#arcEnd').classList.add('on'); if (rec) { sndWin(); cheer(); } const eyes = 'Repose un peu tes yeux : regarde loin, par la fenêtre.'; speak(rec ? `Bravo ${kid()} ! Nouveau record ! ${eyes}` : `Bien joué ${kid()} ! ${eyes}`);
   $('#arcOther').textContent = guided ? 'Autre chose' : 'Les jeux'; setNudge(() => { glow($('#arcAgain')); speak(CALL() + ' Touche le bouton bleu pour rejouer, ou le bouton orange pour faire autre chose.', () => glow()); });
@@ -1409,7 +1428,7 @@ $('#gRepeat').onclick = () => askNow && sayAsk();
 $('#gPet').onclick = openPet;
 // Retour : d'abord l'écran d'avant, puis « tu veux arrêter ? »
 $('#gBack').onclick = () => { if (askNow.back) return askNow.back(); ask('', 'Tu veux arrêter de jouer ?', [{ em: '🎈', t: 'Je continue', say: 'continuer à jouer', c: 1, go: () => guideNext('Chouette !') }, { em: '👋', t: "J'ai fini", say: 'dire au revoir', c: 3, go: guideBye }], () => guideNext()); };
-$('#gParents').onclick = () => $('#openSettings').click();
+$('#gParents').onclick = () => openSuivi(kids.indexOf(prof), 'guide');
 $('#allGames').onclick = () => { guided = false; goHome(); speak('Touche le jeu que tu veux !'); };
 $('#goGuide').onclick = () => { guided = true; guideMenu(`Me revoilà, ${kid()} !`); };
 
@@ -1418,6 +1437,7 @@ const canBuy = () => SHOP.find(([e, , c]) => !prof.owned.includes(e) && stars >=
 const backMenu = () => guideNext('On revient en arrière.');
 // Quatre grandes images au plus
 function guideMenu(pre, q) {
+  if (isOver(prof)) return timeUp(); const L = limSecs(prof), left = L - daySecs(prof); if (L && left <= 240 && q) pre = `${pre || ''} C'est bientôt fini pour aujourd'hui. Choisis une dernière chose !`;
   const o = [], w = prof.now; if (w && w.qi) o.push({ em: GAME_EMO[w.g], t: 'Continuer', say: `finir ${GAME_SAY[w.g]}`, c: 0, go: () => { gameId = w.g; startLevel(w.n, w); } });
   else o.push({ em: '📖', t: 'Apprendre', say: 'apprendre', c: 0, go: () => askGame(0, 'Super !') });
   o.push({ em: '🏰', t: 'Une histoire', say: 'vivre une histoire', c: 1, go: () => { askStory(); askNow.back = backMenu; } }, { em: '🎈', t: 'Jouer', say: 'jouer', c: 2, go: () => askPlay(0, 'Chouette !') });
@@ -1453,7 +1473,7 @@ function askArc() { const l = arcOpen(); ask('Tu l\'as bien mérité !', l.lengt
 // Au revoir : là, on ne relance plus, l'enfant a le droit de partir
 function guideBye() { const k = kid(), t = tipLife(); saveKids(); openKids(true); setNudge(null); speak(`Bravo ${k} ! Tu as bien travaillé. ${tipSay(t)} Tu peux poser le téléphone. À bientôt !`); }
 // L'enfant vient de toucher son avatar
-function enter(pre) { guided = prof.guide; if (guided) guideMenu(`${pre} Moi, c'est Malin le hibou.`); else { goHome(); speak(pre); } }
+function enter(pre) { guided = prof.guide; if (guided) guideMenu(`${pre} Moi, c'est Malin le hibou.`); else { goHome(); if (!isOver(prof)) speak(pre); } }
 // Fin d'une activité de l'atelier : rejouer, ou autre chose
 function wsEnd(label, again) {
   $('#wsBody').insertAdjacentHTML('beforeend', `<div class="wsbtns"><button class="btn alt" id="wsAgain">${label}</button>${guided ? '<button class="btn" id="wsOther">Autre chose</button>' : ''}</div>`);
@@ -1467,7 +1487,7 @@ const homeBtn = () => guided ? guideNext('D\'accord, on revient.') : goHome();
 let sc = null, scLocked = true, scErr = 0;
 const asParts = v => typeof v === 'string' ? [[v, 'fr']] : v;
 function scene(S) {
-  sc = S; scLocked = false; scErr = 0; show('scene');
+  sc = S; scLocked = false; scErr = 0; show('scene'); $('#scBack').style.display = ''; $('#scMore').style.display = 'none';
   $('#scene').dataset.bg = S.bg || 'ciel'; $('#scArt').innerHTML = S.art.map((a, i) => `<span style="--i:${i}">${a}</span>`).join(''); $('#scArt').className = 'scart' + (S.art.length > 4 ? ' many' : S.art.length === 1 ? ' one' : '');
   $('#scText').textContent = S.text; $('#scCards').innerHTML = S.opts.map((o, i) => `<button class="gcard${o.t ? '' : ' solo'}" data-i="${i}"><span class="ge">${o.e}</span>${o.t ? `<span class="gt">${esc(o.t)}</span>` : ''}</button>`).join('');
   $('#scCards').className = 'gcards n' + S.opts.length; sayScene();
@@ -1484,7 +1504,7 @@ $('#scBack').onclick = () => { const S = sc; ask('', 'Tu veux arrêter ?', [{ em
 const right = (e, l) => shuffle([{ e, }, ...l.map(x => ({ e: x, ok: false }))]);
 const numOpts = n => shuffle([n, ...numsAround(n, 1, 9)]).map(k => ({ e: `<b class="big">${k}</b>`, ok: k === n }));
 // Fin d'une activité : étoiles, l'animal grandit, un conseil, puis on repart sur une question
-function activityEnd(n, msg) { stars += n; const p = petGrow(), t = tipLife(); saveKids(); sndWin(); cheer();
+function activityEnd(n, msg, type = 'h') { stars += n; logAct(type); const p = petGrow(), t = tipLife(); saveKids(); sndWin(); cheer();
   scene({ bg: 'fete', art: [prof.av, '⭐', petNow().em], text: `Bravo ! +${n} ⭐`, say: `${msg} Tu gagnes ${n} étoiles ! ${p} ${tipSay(t)}`, opts: [{ e: '👍', t: 'Continuer', say: 'le pouce', go: () => guideNext('Super !') }] }); }
 
 /* ---------- L'ANIMAL : il grandit quand l'enfant apprend, et n'est jamais triste ni malade ---------- */
@@ -1549,14 +1569,14 @@ const RIDDLES = [
   ['Je grandis dans la terre, et les oiseaux dorment dans mes branches.', '🌳', 'l\'arbre', ['🌈', '🚀'], 'J\'ai des feuilles vertes.'], ['Je fais tic tac, et je dis l\'heure.', '⏰', 'le réveil', ['🎈', '📖'], 'Je sonne le matin.'], ['Je suis plein d\'images et de mots, et on me lit le soir.', '📖', 'le livre', ['⚽', '🍎'], 'J\'ai beaucoup de pages.']
 ];
 function playRiddles() { let i = 0; const next1 = () => {
-    if (i >= 3) return activityEnd(3, `Bravo ${kid()} ! Tu as trouvé mes trois devinettes !`);
+    if (i >= 3) return activityEnd(3, `Bravo ${kid()} ! Tu as trouvé mes trois devinettes !`, 'd');
     const [q, e, name, bad, clue] = RIDDLES[prof.rid++ % RIDDLES.length]; saveKids(); i++;
     scene({ bg: 'ciel', art: ['🦉', '❓'], text: `Devinette ${i} sur 3`, say: `${i === 1 ? 'Écoute bien ma devinette.' : i === 3 ? 'Voici la dernière.' : 'En voilà une autre.'} ${q} Qui suis-je ?`, opts: right(e, bad), clue, good: `Oui, c'est ${name} !`, go: next1 }); }; next1(); }
 
 /* ---------- JACQUES A DIT ---------- */
 const MOVES = [['🤸', 'saute trois fois'], ['👃', 'touche ton nez'], ['🙌', 'lève les bras très haut'], ['👏', 'tape cinq fois dans tes mains'], ['🦩', 'tiens-toi sur un pied'], ['🐸', 'saute comme une grenouille'], ['🐘', 'fais l\'éléphant avec ton bras'], ['🙈', 'cache tes yeux'], ['🏃', 'cours sur place'], ['🐱', 'fais miaou très fort'], ['👂', 'touche tes oreilles'], ['🦁', 'rugis comme un lion'], ['🐧', 'marche comme un pingouin'], ['😆', 'fais une grimace rigolote'], ['💪', 'montre tes muscles']];
 function playJacques() { const l = shuffle(MOVES).slice(0, 5), trap = 1 + rnd(4); let i = 0; const next1 = () => {
-    if (i >= l.length) return activityEnd(3, `Bravo ${kid()} ! Tu as bien bougé, et bien écouté !`);
+    if (i >= l.length) return activityEnd(3, `Bravo ${kid()} ! Tu as bien bougé, et bien écouté !`, 'j');
     const [e, m] = l[i], t = i === trap; i++;
     scene({ bg: 'pre', art: [e], text: t ? `${cap(m)} !` : `Jacques a dit : ${m} !`, say: t ? `${cap(m)} !` : `Jacques a dit : ${m} !`, opts: [{ e: '👍', t: 'Je l\'ai fait', ok: !t, re: 'Attention ! Je n\'ai pas dit : Jacques a dit. Alors, on ne bouge pas !' }, { e: '✋', t: 'Je ne bouge pas', ok: t, re: 'Jacques l\'a dit ! Allez, on le fait ensemble.' }].map(o => o.ok ? { e: o.e, t: o.t } : o),
       clue: t ? 'Je n\'ai pas dit : Jacques a dit. Touche la main !' : `Jacques l'a dit : ${m}. Quand c'est fait, touche le pouce !`, good: t ? 'Bien joué ! Je n\'avais pas dit : Jacques a dit !' : pick(['Super !', 'Très bien !', 'Quelle énergie !', 'Ha ha, bravo !']), go: next1 }); };
@@ -1566,7 +1586,7 @@ function playJacques() { const l = shuffle(MOVES).slice(0, 5), trap = 1 + rnd(4)
 const MISSIONS = [['🔴', 'Trouve trois objets rouges dans la maison.'], ['🧸', 'Range cinq jouets à leur place.'], ['🤗', 'Va faire un gros câlin à quelqu\'un de ta famille.'], ['🎨', 'Fais un joli dessin, et offre-le à quelqu\'un.'], ['🪑', 'Compte toutes les chaises de la maison.'], ['🔵', 'Trouve trois objets bleus dans la maison.'], ['🧦', 'Retrouve deux chaussettes pareilles.'], ['🏗️', 'Construis une tour, la plus haute possible, avec tes jouets.'], ['💖', 'Dis à quelqu\'un pourquoi tu l\'aimes.'], ['⚪', 'Trouve trois choses toutes rondes.'], ['📖', 'Choisis un livre, et demande à quelqu\'un de te le lire.'], ['🎵', 'Chante ta chanson préférée à quelqu\'un.'], ['🛏️', 'Range ton oreiller et ton doudou sur ton lit.'], ['🟡', 'Trouve trois objets jaunes dans la maison.']];
 const today = () => new Date().toLocaleDateString('fr-CA');
 function playMission() { const [e, m] = MISSIONS[prof.mis % MISSIONS.length], K = kid();
-  scene({ bg: 'ciel', art: ['🦉', e], text: m, say: `${K}, voici ta mission du jour. Pose le téléphone, et écoute bien. ${m} Quand tu as fini, reviens me voir et touche le pouce !`, opts: [{ e: '👍', t: 'C\'est fait !', say: 'le pouce quand c\'est fait', go: () => { prof.mis++; prof.misDay = today(); activityEnd(5, `Mission réussie, ${K} ! Montre à un adulte ce que tu as fait.`); } }] });
+  scene({ bg: 'ciel', art: ['🦉', e], text: m, say: `${K}, voici ta mission du jour. Pose le téléphone, et écoute bien. ${m} Quand tu as fini, reviens me voir et touche le pouce !`, opts: [{ e: '👍', t: 'C\'est fait !', say: 'le pouce quand c\'est fait', go: () => { prof.mis++; prof.misDay = today(); activityEnd(5, `Mission réussie, ${K} ! Montre à un adulte ce que tu as fait.`, 'm'); } }] });
   setNudge(() => speak(`${K}, n'oublie pas ta mission : ${m} Quand c'est fait, touche le pouce.`), 45000); }
 
 /* ---------- CODE FAMILLE : les mêmes enfants sur tous les téléphones ---------- */
@@ -1579,7 +1599,7 @@ async function srv(f, body, keep) {
   try { const r = await fetch(SRV + f, { method: 'POST', headers: { apikey: SRV_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal, keepalive: !!keep, cache: 'no-store' });
     if (!r.ok) throw new Error('serveur'); return await r.json(); } finally { clearTimeout(t); }
 }
-const famData = () => ({ v: 1, kids, gone });
+const famData = () => { let D = { v: 1, kids, gone }; for (const n of [35, 14, 7]) { if (JSON.stringify(D).length < 95000) break; D = { v: 1, gone, kids: kids.map(k => ({ ...k, days: Object.fromEntries(Object.entries(k.days).sort().slice(-n)) })) }; } return D; }; // jamais trop lourd à envoyer
 // Réunit deux versions du même enfant : le meilleur niveau, toutes les étoiles gagnées, rien n'est perdu
 function mergeKid(a, b) {
   const [n, o] = a.act >= b.act ? [a, b] : [b, a], id = a.upd >= b.upd ? a : b, k = cleanKid(n);
@@ -1589,6 +1609,12 @@ function mergeKid(a, b) {
   for (const f of ['tips', 'tipsP', 'rid', 'mis', 'xp']) k[f] = Math.max(a[f], b[f]); k.tuto = a.tuto || b.tuto; k.misDay = a.misDay > b.misDay ? a.misDay : b.misDay;
   for (const g of ['snake', 'jungle', 'foot']) { const m = Math.max(a.arc[g] || 0, b.arc[g] || 0); if (m) k.arc[g] = m; }
   for (const g of GAME_IDS) { const x = a.stats[g], y = b.stats[g]; if (x || y) k.stats[g] = JSON.parse(JSON.stringify(!y || (x && x.n >= y.n) ? x : y)); }
+  k.lim = id.lim; k.ext = a.ext[0] > b.ext[0] || (a.ext[0] === b.ext[0] && a.ext[1] >= b.ext[1]) ? a.ext.slice() : b.ext.slice();
+  // chaque téléphone tient ses propres compteurs : on garde le plus grand pour chacun, puis on additionne les téléphones
+  const top = (x, y) => { if (typeof x === 'number' || typeof y === 'number') return Math.max(x || 0, y || 0); if (Array.isArray(x) || Array.isArray(y)) return [0, 1].map(i => Math.max((x || [])[i] || 0, (y || [])[i] || 0)); const r = {}; for (const f of new Set([...Object.keys(x || {}), ...Object.keys(y || {})])) r[f] = top((x || {})[f], (y || {})[f]); return r; };
+  k.days = {}; for (const d of [...new Set([...Object.keys(a.days), ...Object.keys(b.days)])].sort().slice(-62)) k.days[d] = top(a.days[d], b.days[d]);
+  const newer = (x, y, i) => { const r = { ...x }; for (const f in y) if (!r[f] || y[f][i] > r[f][i]) r[f] = y[f]; return r; }; k.hard = newer(a.hard, b.hard, 2); k.conf = newer(a.conf, b.conf, 1);
+  k.log = [...a.log, ...b.log].filter((x, i, l) => l.findIndex(y => y[1] === x[1] && y[2] === x[2]) === i).sort((x, y) => x[0] < y[0] ? -1 : 1).slice(-60);
   if (a.ep !== b.ep) { const e = a.ep > b.ep ? a : b; k.ep = e.ep; k.prog = JSON.parse(JSON.stringify(e.prog)); k.now = e.now && { ...e.now }; k.redo = JSON.parse(JSON.stringify(e.redo)); } // niveaux remis à zéro : la remise à zéro gagne
   else for (const g of GAME_IDS) { const x = a.prog[g], y = b.prog[g]; if (!x && !y) continue; const best = {}; for (let i = 1; i <= 5; i++) { const m = Math.max(x && x.best[i] || 0, y && y.best[i] || 0); if (m) best[i] = m; } k.prog[g] = { open: Math.max(x ? x.open : 1, y ? y.open : 1), best, v3: 1 }; }
   return k;
@@ -1607,7 +1633,7 @@ function adopt(list, curId) {
   const on = document.querySelector('.screen.on'), scr = on ? on.id : ''; const id = curId || (prof && prof.id); kids = list; let i = kids.findIndex(k => k.id === id);
   if (i < 0) { i = 0; if (!kids.length) { prof = null; store('mm_kids', kids); kidSeen = {}; openProfile(-1); return; } }
   const lost = prof && kids[i].id !== prof.id; useKid(i); kidSeen = {}; kids.forEach(k => kidSeen[k.id] = kidKey(k)); store('mm_kids', kids);
-  if (scr === 'kids') drawKids(); else if (scr === 'home') refreshHome(); else if (scr === 'guide' && !lost) $('#gPet').innerHTML = petHTML(); else if (lost && !curId && scr !== 'settings' && scr !== 'profile' && scr) { $('#stage').classList.remove('on'); openKids(); }
+  if (scr === 'suivi') drawSuivi(); else if (scr === 'kids') drawKids(); else if (scr === 'home') refreshHome(); else if (scr === 'guide' && !lost) $('#gPet').innerHTML = petHTML(); else if (lost && !curId && scr !== 'settings' && scr !== 'profile' && scr !== 'famille' && scr) { $('#stage').classList.remove('on'); openKids(); }
   if (scr === 'profile' && editIdx < 0 && kids.length && !$('#pname').value.trim() && !curId) openKids();
 }
 async function famSync(keep) {
@@ -1656,6 +1682,102 @@ armed($('#famDel'), 'Tout effacer d\'internet', 'Oui, effacer d\'internet', asyn
 document.addEventListener('visibilitychange', () => { if (!fam) return; if (document.hidden) { if (fam.dirty) famSync(true); } else famSync(); });
 window.addEventListener('online', () => famSync());
 
+/* ---------- SUIVI : ce que l'enfant a fait, jour par jour ---------- */
+// Un jour, par téléphone : t secondes de jeu, q questions, ok du premier coup, er questions ratées d'abord, fx erreurs corrigées, g par matière [q, ok], a activités finies
+const KEEP_DAYS = 62, dayStr = (d = new Date()) => d.toLocaleDateString('fr-CA');
+const dayBack = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dayStr(d); };
+function dayLog() { const d = dayStr(), D = prof.days[d] = prof.days[d] || {}; return D[DEV] = D[DEV] || { t: 0, q: 0, ok: 0, er: 0, fx: 0, g: {}, a: {} }; }
+const logAct = t => { const a = dayLog().a; a[t] = (a[t] || 0) + 1; };
+function logAnswer(g, label, ok, erred) {
+  const D = dayLog(), x = D.g[g] = D.g[g] || [0, 0]; D.q++; x[0]++; if (ok) { D.ok++; x[1]++; } if (erred) D.fx++;
+  // une difficulté est surmontée après 2 réussites de suite du premier coup
+  const id = g + '|' + label, h = prof.hard[id]; if (!ok) prof.hard[id] = [(h ? h[0] : 0) + 1, 0, Date.now()]; else if (h) prof.hard[id] = [h[0], h[1] + 1, Date.now()];
+  const ks = Object.keys(prof.hard); if (ks.length > 60) ks.sort((a, b) => prof.hard[a][2] - prof.hard[b][2]).slice(0, ks.length - 60).forEach(k => delete prof.hard[k]);
+}
+// Ce que montre une réponse : une lettre, un chiffre, une couleur ou un animal (pour repérer ce qui est confondu)
+function optName(html) { const h = String(html), c = COLORS.find(x => h.includes(x[1])); if (/class="dot/.test(h)) return c ? 'le ' + c[0] : ''; const t = h.replace(/<[^>]*>/g, '').trim();
+  const a = ANIMALS.find(x => x[1] === t); if (a) return a[0]; const e = [...EN_ANIMALS, ...EN_THINGS].find(x => x[2] === t); if (e) return e[1]; return /^[\p{L}\d]{1,8}$/u.test(t) ? t : ''; }
+function logWrong(g, opts, o, firstErr) { if (firstErr) { dayLog().er++; saveKids(true); }
+  if (!/^(Où est l|Trouve l[ea' ]|🇬🇧 )/u.test(cur.q)) return; const a = optName(opts.find(x => x.ok).html), b = optName(o.html); if (!a || !b || a === b) return;
+  const id = [g, ...[a, b].sort()].join('|'); prof.conf[id] = [(prof.conf[id] || [0])[0] + 1, Date.now()]; const ks = Object.keys(prof.conf); if (ks.length > 40) ks.sort((x, y) => prof.conf[x][1] - prof.conf[y][1]).slice(0, ks.length - 40).forEach(k => delete prof.conf[k]); }
+const logLevel = (g, n) => { prof.log = [...prof.log.filter(x => x[1] !== g || x[2] !== n), [dayStr(), g, n]].slice(-60); };
+
+/* Temps de jeu : compté seulement quand l'enfant joue vraiment (écran allumé, et touché depuis moins d'une minute ou voix en cours) */
+let lastTouch = Date.now(), lastTick = Date.now(), tickN = 0;
+document.addEventListener('pointerdown', () => { lastTouch = Date.now(); }, true);
+const PLAY_SCR = ['guide', 'scene', 'game', 'map', 'ws', 'arcade', 'arcMenu', 'shopScr', 'home', 'end'];
+const daySecs = (k, d = dayStr()) => Object.values(k.days[d] || {}).reduce((n, D) => n + D.t, 0);
+const limSecs = k => k.lim ? (k.lim + (k.ext[0] === dayStr() ? k.ext[1] : 0)) * 60 : 0;
+const isOver = (k, more = 0) => limSecs(k) > 0 && daySecs(k) >= limSecs(k) + more;
+setInterval(() => { const now = Date.now(), dt = Math.min(10, (now - lastTick) / 1000); lastTick = now; const on = document.querySelector('.screen.on');
+  if (!prof || document.hidden || !on || !PLAY_SCR.includes(on.id) || $('#gate').classList.contains('on') || (now - lastTouch > 60000 && !(HAS_TTS && speechSynthesis.speaking))) return;
+  const D = dayLog(); D.t = Math.round(D.t + dt); if (++tickN % 6 === 0) saveKids(true);
+  // on laisse finir ce qui est commencé, mais pas sans fin
+  if (isOver(prof, ['game', 'scene'].includes(on.id) ? 300 : on.id === 'guide' ? 0 : 90)) timeUp();
+}, 5000);
+// Fin du temps choisi par le parent : au revoir en douceur, sans relance
+function timeUp() { $('#stage').classList.remove('on'); saveKids(); const K = kid();
+  scene({ bg: 'nuit', art: ['🦉', '🌙'], text: 'C\'est fini pour aujourd\'hui', say: `Bravo ${K} ! Tu as très bien joué. C'est fini pour aujourd'hui, tes yeux ont besoin de repos. Va raconter à ta famille ce que tu as appris. À demain !`, opts: [{ e: '👋', t: 'Au revoir', say: 'la main pour me dire au revoir', go: () => { openKids(true); setNudge(null); } }] });
+  setNudge(null); $('#scBack').style.display = 'none'; $('#scMore').style.display = ''; }
+$('#scMore').onclick = () => parentGate(() => { const d = dayStr(); prof.ext = [d, (prof.ext[0] === d ? prof.ext[1] : 0) + Math.max(10, Math.ceil((daySecs(prof) - limSecs(prof)) / 60) + 10)]; saveKids(); lastTouch = Date.now(); if (guided) guideNext(`D'accord ${kid()}, encore dix minutes !`); else goHome(); });
+
+/* Calculs */
+function agg(k, from, to) { // du plus récent (from) au plus ancien (to), en jours
+  const r = { t: 0, q: 0, ok: 0, er: 0, fx: 0, days: 0, g: {}, a: {}, bars: [], lv: 0 };
+  for (let i = to; i >= from; i--) { const d = dayBack(i); let t = 0, any = false;
+    for (const D of Object.values(k.days[d] || {})) { t += D.t; if (D.t >= 30 || D.q || Object.keys(D.a).length) any = true; for (const f of ['q', 'ok', 'er', 'fx']) r[f] += D[f]; for (const g in D.g) { const x = r.g[g] = r.g[g] || [0, 0]; x[0] += D.g[g][0]; x[1] += D.g[g][1]; } for (const a in D.a) r.a[a] = (r.a[a] || 0) + D.a[a]; }
+    r.t += t; if (any) r.days++; r.bars.push([d, t]); }
+  const a = dayBack(to), z = dayBack(from); r.lv = k.log.filter(x => x[0] >= a && x[0] <= z).length; r.pct = r.q ? Math.round(r.ok / r.q * 100) : null; return r; }
+const fmtT = s => { const m = Math.round(s / 60); return s > 0 && m < 1 ? '< 1 min' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`; };
+const pl = (n, w, p) => `${n} ${n > 1 ? p || w + 's' : w}`;
+const GTIP = { lettres: 'Cherchez cette lettre ensemble sur un paquet de céréales ou une enseigne.', chiffres: 'Comptez ensemble les marches, les fourchettes ou les jouets.', couleurs: 'Demandez-lui la couleur de ses habits en l\'habillant.', monde: 'Regardez un livre d\'images ensemble, et nommez ce que vous voyez.', anglais: 'Répétez ce mot anglais deux ou trois fois dans la journée, en jouant.', heure: 'Montrez-lui l\'horloge à l\'heure du repas et du coucher.' };
+const ACT = { h: ['🏰', 'histoire'], d: ['🤔', 'devinettes'], j: ['🤸', 'Jacques a dit'], m: ['🎯', 'mission'], w: ['🧩', 'atelier'], a: ['🏆', 'jeu bonus'] };
+const niceDay = d => { const x = new Date(d + 'T12:00:00'), t = dayBack(0), y = dayBack(1); return d === t ? 'aujourd\'hui' : d === y ? 'hier' : x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+
+/* Écran */
+let sk = 0, sPer = 7, sFrom = 'kids', sBars = [];
+function openSuivi(i, from) { parentGate(() => { saveKids(); sk = Math.max(0, i); sFrom = from; show('suivi'); drawSuivi(); famSync(); }); }
+function drawSuivi() {
+  if (!kids.length) return; sk = Math.min(sk, kids.length - 1); const k = kids[sk], N = k.name || 'Votre enfant', il = k.g === 'f' ? 'Elle' : k.g === 'm' ? 'Il' : N;
+  const c = agg(k, 0, sPer - 1), p = agg(k, sPer, 2 * sPer - 1), enough = c.q >= 10 && p.q >= 10, dl = enough ? c.pct - p.pct : null, per = sPer === 7 ? 'ces 7 derniers jours' : 'ces 30 derniers jours', prev = sPer === 7 ? 'les 7 jours d\'avant' : 'les 30 jours d\'avant';
+  $('#sKids').innerHTML = kids.map((x, i) => `<button class="${i === sk ? 'sel' : ''}" aria-pressed="${i === sk}" data-i="${i}"><span>${esc(x.av)}</span>${esc(x.name)}</button>`).join('');
+  document.querySelectorAll('#sPer button').forEach(b => { b.classList.toggle('sel', +b.dataset.v === sPer); b.setAttribute('aria-pressed', +b.dataset.v === sPer); });
+  const allQ = Object.values(k.stats).reduce((n, s) => n + (s.n || 0), 0), allOk = Object.values(k.stats).reduce((n, s) => n + (s.ok || 0), 0), hard = Object.entries(k.hard).map(([id, v]) => [id.slice(0, id.indexOf('|')), id.slice(id.indexOf('|') + 1), ...v]).filter(x => GAMES[x[0]]);
+  let H = '';
+  if (!c.days) H += `<div class="box"><h3>${esc(N)} n'a pas joué ${per}</h3><p class="st">${allQ ? `Depuis le début : ${pl(allQ, 'question')}, ${Math.round(allOk / allQ * 100)} % réussies du premier coup. ` : ''}Le temps, les efforts et les progrès sont comptés jour par jour, dès sa prochaine partie.</p></div>`;
+  else {
+    H += `<div class="box sumup"><p>${esc(N)} a joué <b>${pl(c.days, 'jour')} sur ${sPer}</b>, <b>${fmtT(c.t)}</b> en tout.${c.q ? ` ${esc(il)} réussit <b>${c.pct} %</b> des questions du premier coup${dl === null ? '' : dl > 2 ? `, soit <b>${pl(dl, 'point')} de plus</b> que ${prev}` : dl < -2 ? `, soit ${pl(-dl, 'point')} de moins que ${prev}` : `, comme ${prev}`}.` : ''}</p>${c.q && dl === null ? `<p class="note">${c.q < 10 ? 'Encore trop peu de questions pour que ce pourcentage veuille dire quelque chose.' : 'La comparaison viendra quand il y aura assez de questions sur les deux périodes.'}</p>` : dl < -2 ? '<p class="note">Une baisse est souvent normale : les niveaux deviennent plus durs.</p>' : ''}</div>`;
+    const tile = (v, l, s) => `<div class="kpi"><b>${v}</b><span>${l}</span>${s ? `<small>${s}</small>` : ''}</div>`;
+    H += `<div class="kpis">${tile(fmtT(c.t / c.days), 'par jour joué', '')}${tile(c.q, c.q > 1 ? 'questions' : 'question', p.q ? `${p.q} avant` : '')}${tile(c.lv, c.lv > 1 ? 'niveaux réussis' : 'niveau réussi', p.lv ? `${p.lv} avant` : '')}${tile(Object.values(c.a).reduce((a, b) => a + b, 0), 'jeux et histoires', '')}</div>`;
+    const mx = Math.max(300, (k.lim || 0) * 60, ...c.bars.map(x => x[1])), top = Math.ceil(mx / 300) * 300; sBars = c.bars;
+    H += `<div class="box"><h3>Temps de jeu par jour</h3><p class="note" id="sTip" role="status">${k.lim ? `Ligne : la limite de ${k.lim} minutes. ` : ''}Touche une barre pour voir le jour.</p>
+      <div class="bars ${sPer === 30 ? 'dense' : ''}"><i class="top">${fmtT(top)}</i>${k.lim ? `<i class="lim" style="bottom:calc(${k.lim * 60 / top * 100}% )"></i>` : ''}${c.bars.map(([d, t], i) => `<button data-b="${i}" aria-label="${niceDay(d)} : ${t ? fmtT(t) : 'pas joué'}"><span style="height:${t ? Math.max(2, t / top * 100) : 0}%"></span></button>`).join('')}</div>
+      <div class="days">${sPer === 7 ? c.bars.map(([d]) => `<span>${new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</span>`).join('') : `<span>il y a 30 jours</span><span>aujourd'hui</span>`}</div></div>`;
+    // Efforts
+    const won = hard.filter(x => x[3] >= 2), line = (t, v, w, d) => `<div class="eff"><div><b>${t}</b><span>${v}</span></div>${w === null ? '' : `<div class="meter"><i style="width:${w}%"></i></div>`}<small>${d}</small></div>`;
+    H += `<div class="box"><h3>Ses efforts</h3>${line('Persévérance', c.er ? `${Math.min(c.fx, c.er)} sur ${c.er}` : 'aucune erreur', c.er ? Math.min(100, c.fx / c.er * 100) : null, 'Questions ratées d\'abord, puis réussies sans abandonner.')}${line('Régularité', `${c.days} sur ${sPer}`, c.days / sPer * 100, 'Jours où votre enfant a joué. Quelques minutes par jour valent mieux qu\'une longue partie, et un jour de pause ne fait pas de mal.')}${line('Difficultés surmontées', won.length, null, won.length ? esc(won.sort((a, b) => b[4] - a[4]).slice(0, 3).map(x => x[1].replace(/ \?$/, '')).join(' · ')) : 'Ce qui était raté avant et réussi deux fois de suite depuis.')}${Object.keys(c.a).length ? `<div class="acts">${Object.entries(c.a).filter(([a]) => ACT[a]).map(([a, n]) => `<span>${ACT[a][0]} ${ACT[a][1]} × ${n}</span>`).join('')}</div>` : ''}</div>`;
+  }
+  // Progrès par matière
+  H += `<div class="box"><h3>Ses progrès par matière</h3>${GAME_IDS.slice(0, 6).map(g => { const P2 = k.prog[g] || { open: 1, best: {} }, done = Object.values(P2.best).filter(b => b >= TO_PASS).length, a = c.g[g], b = p.g[g], pc = a && a[0] ? Math.round(a[1] / a[0] * 100) : null, d = a && b && a[0] >= 10 && b[0] >= 10 ? pc - Math.round(b[1] / b[0] * 100) : null;
+    return `<div class="sub2"><span class="se">${GAME_EMO[g]}</span><div><b>${GAMES[g].name}</b><div class="lv5" role="img" aria-label="${done} niveaux réussis sur 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= done ? 'on' : ''}"></i>`).join('')}</div><small>${pl(done, 'niveau', 'niveaux')} sur 5</small></div><div class="r">${pc === null ? '<small>pas joué</small>' : `<b>${pc} %</b><small>${pl(a[0], 'question')}${d === null ? '' : d >= 5 ? `<br>en hausse : +${d}` : d <= -5 ? `<br>en baisse : −${-d}` : '<br>stable'}</small>`}</div></div>`; }).join('')}<p class="note">Le pourcentage compte les réussites du premier coup, ${per}.</p></div>`;
+  // Ce qui bloque, et quoi faire
+  const old = Date.now() - 45 * 864e5, conf = Object.entries(k.conf).map(([id, v]) => [...id.split('|'), ...v]).filter(x => x[3] >= 2 && x[4] > old && GAMES[x[0]]).sort((a, b) => b[3] - a[3]).slice(0, 2), blk = hard.filter(x => x[3] < 2 && x[4] > old && (x[2] >= 2 || hard.length < 4)).sort((a, b) => b[2] - a[2]).slice(0, 4 - conf.length);
+  H += `<div class="box"><h3>Ce qui le bloque`.replace('le bloque', k.g === 'f' ? 'la bloque' : 'le bloque') + `</h3>${conf.length || blk.length ? [...conf.map(x => [x[0], `${esc(N)} confond « ${esc(x[1])} » et « ${esc(x[2])} »`, x[3]]), ...blk.map(x => [x[0], esc(x[1].replace(/ \?$/, '')), x[2]])].map(([g, t, n]) => `<div class="blk"><span class="se">${GAME_EMO[g]}</span><div><b>${t}</b> <small>${pl(n, 'erreur')}</small><p>${GTIP[g]}</p></div></div>`).join('') : '<p class="st">Rien de particulier pour l\'instant. Ce qui revient plusieurs fois s\'affichera ici, avec une idée pour l\'aider.</p>'}</div>`;
+  if (k.log.length) H += `<div class="box"><h3>Ses derniers exploits</h3>${k.log.slice().sort((a, b) => a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0).slice(0, 5).map(([d, g, n]) => `<div class="exp"><span>${GAME_EMO[g]}</span><b>${GAMES[g].name}, niveau ${n}</b><small>${niceDay(d)}</small></div>`).join('')}</div>`;
+  // Limite
+  H += `<div class="box"><h3>Limite de temps par jour</h3><div class="seg wrap" id="sLim">${[0, 10, 15, 20, 30, 45, 60].map(v => `<button data-v="${v}" class="${k.lim === v ? 'sel' : ''}" aria-pressed="${k.lim === v}">${v ? v + ' min' : 'Aucune'}</button>`).join('')}</div><p class="st">${k.lim ? `Aujourd'hui : ${fmtT(daySecs(k))} sur ${k.lim + (k.ext[0] === dayStr() ? k.ext[1] : 0)} minutes. ` : ''}Quand c'est l'heure, l'enfant finit ce qu'il a commencé, puis le hibou lui dit au revoir. Un adulte peut ajouter 10 minutes avec le calcul.</p></div>`;
+  $('#sBody').innerHTML = H;
+}
+$('#sKids').onclick = e => { const b = e.target.closest('button'); if (b) { sk = +b.dataset.i; drawSuivi(); $('#suivi').scrollTop = 0; } };
+$('#sPer').onclick = e => { const b = e.target.closest('button'); if (b) { sPer = +b.dataset.v; drawSuivi(); } };
+$('#sBody').onclick = e => { const b = e.target.closest('[data-b]'), l = e.target.closest('#sLim button');
+  if (b) { const [d, t] = sBars[+b.dataset.b]; document.querySelectorAll('.bars button').forEach(x => x.classList.toggle('sel', x === b)); $('#sTip').textContent = `${cap(niceDay(d))} : ${t ? fmtT(t) : 'pas joué'}.`; }
+  if (l) { const y = $('#suivi').scrollTop; kids[sk].lim = +l.dataset.v; kids[sk].upd = Date.now(); saveKids(); drawSuivi(); $('#suivi').scrollTop = y; } };
+$('#sClose').onclick = () => { if (sFrom === 'kids' || !prof) openKids(); else homeBtn(); };
+$('#sSet').onclick = () => { saveKids(); useKid(sk); $('#openSettings').click(); setBack = true; };
+$('#kidSuivi').onclick = () => openSuivi(Math.max(0, kids.indexOf(prof)), 'kids');
+let setBack = false;
+
 /* Boutons */
 document.querySelectorAll('.tile[data-game]').forEach(t => t.onclick = () => openMap(t.dataset.game));
 $('#editProfile').onclick = () => openKids();
@@ -1664,8 +1786,8 @@ $('#back').onclick = () => { hush(); if (guided) guideNext('D\'accord, on arrêt
 $('#repeat').onclick = () => { if (cur && !locked) speak(cur.say); };
 $('#again').onclick = () => startLevel(level);
 $('#toMap').onclick = () => { hush(); if (guided) guideNext('D\'accord, on change !'); else openMap(gameId); };
-$('#openSettings').onclick = () => parentGate(() => { show('settings'); renderSettings(); renderStats(); drawGuide(); drawFam(); $('#famNote').textContent = ''; famSync(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
-$('#closeSettings').onclick = () => homeBtn();
+$('#openSettings').onclick = () => parentGate(() => { show('settings'); setBack = false; renderSettings(); drawGuide(); drawFam(); $('#famNote').textContent = ''; famSync(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
+$('#closeSettings').onclick = () => { if (setBack && kids.length) { show('suivi'); drawSuivi(); } else homeBtn(); };
 const drawGuide = () => document.querySelectorAll('#guideSeg button').forEach(b => { b.classList.toggle('sel', (b.dataset.v === '1') === prof.guide); b.setAttribute('aria-pressed', (b.dataset.v === '1') === prof.guide); });
 $('#guideSeg').onclick = e => { const b = e.target.closest('button'); if (b) { prof.guide = guided = b.dataset.v === '1'; saveKids(); drawGuide(); } };
 document.querySelectorAll('#speedSeg button').forEach(b => b.onclick = () => { cfg.rate = +b.dataset.v; saveCfg(); renderSettings(); speak('Voilà ma vitesse !'); });
@@ -1679,7 +1801,7 @@ const disarm = () => { clearTimeout(resetT); resetT = 0; $('#resetProg').textCon
 $('#resetProg').onclick = () => {
   if (!resetT) { $('#resetProg').textContent = 'Oui, remettre à zéro'; $('#resetProg').classList.add('arm'); $('#resetNote').textContent = `Tous les niveaux de ${prof.name} seront refermés. Les étoiles et les objets de la boutique sont gardés.`;
     resetT = setTimeout(() => { disarm(); $('#resetNote').textContent = ''; }, 8000); return; }
-  disarm(); for (const k in prog) delete prog[k]; prof.redo = {}; prof.now = null; prof.ep++; saveKids(); renderStats(); $('#resetNote').textContent = `Niveaux de ${prof.name} remis à zéro. Ses étoiles sont toujours là.`; };
+  disarm(); for (const k in prog) delete prog[k]; prof.redo = {}; prof.now = null; prof.ep++; saveKids(); $('#resetNote').textContent = `Niveaux de ${prof.name} remis à zéro. Ses étoiles sont toujours là.`; };
 
 /* Sauvegarde des progrès dans un fichier */
 const keepData = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch {} }; // demande au téléphone de ne pas effacer les progrès
@@ -1741,7 +1863,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v10'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v11'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
