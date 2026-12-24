@@ -1,6 +1,6 @@
 // Mini Malins : garde le jeu sur le téléphone pour qu'il marche sans internet.
 // Change le numéro de VERSION à chaque mise à jour du jeu pour que les téléphones la récupèrent.
-const VERSION = 'mini-malins-v3';
+const VERSION = 'mini-malins-v4';
 const FILES = [
 "./",
 "index.html",
@@ -161,21 +161,22 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('mini-malins-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  // La page : on essaie internet d'abord (pour avoir la dernière version), sinon la copie gardée.
+  // La page : internet d'abord, sinon la copie gardée. Une page d'erreur ou une connexion trop lente ne remplace jamais le jeu.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return r; })
-      .catch(() => caches.match('index.html')));
-    return;
+    const saved = () => caches.match('index.html');
+    const net = fetch(req).then(r => { if (!r.ok) return saved().then(c => c || r); const copy = r.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return r; });
+    const slow = new Promise(ok => setTimeout(ok, 4000)).then(saved).then(c => c || net);
+    e.respondWith(Promise.race([net, slow]).catch(saved)); return;
   }
   // Images, polices… : la copie gardée d'abord, internet sinon.
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
