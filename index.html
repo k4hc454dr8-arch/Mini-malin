@@ -1161,7 +1161,7 @@ function openMap(g) {
   gameId = g; const p = P(g); $('#mapTitle').textContent = GAMES[g].name;
   $('#levels').innerHTML = LEVELS.map((L, i) => { const n = i + 1, best = p.best[n], locked = n > p.open, done = best >= TO_PASS;
     return `<button class="lvl ${locked ? 'locked' : ''} ${done ? 'done' : ''}" data-n="${n}"><span class="n">${locked ? '🔒' : done ? '✓' : n}</span><span><span class="t">${L.t}</span><br><span class="d">${L.d}</span></span><span class="st">${done ? '⭐'.repeat(best >= QUESTIONS_PER_LEVEL ? 3 : best >= QUESTIONS_PER_LEVEL - 1 ? 2 : 1) : ''}</span></button>`; }).join('');
-  show('map'); const n = p.open, t = () => speak([[`${GAMES[g].name}. Touche le niveau ${ORD[n]} !`, 'fr', () => glow($('#levels').children[n - 1])]], () => glow()); t(); setNudge(t);
+  show('map'); const n = p.open, t = () => speak([[`${GAMES[g].name} : ${RULES[g]} Touche le niveau ${ORD[n]} !`, 'fr', () => glow($('#levels').children[n - 1])]], () => glow()); t(); setNudge(t);
 }
 $('#levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return;
   if (b.classList.contains('locked')) { speak(`Ce niveau est fermé. Réussis d'abord le niveau ${+b.dataset.n - 1} !`); b.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 300); return; }
@@ -1417,16 +1417,25 @@ document.addEventListener('pointerdown', () => { nudN = 0; armNudge(); }, true);
 // L'enfant était parti ailleurs et revient : on lui redit où il en est
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hideT = Date.now(); return; } if (nud && hideT && Date.now() - hideT > 8000 && prof && !newV) { const f = nud; setTimeout(() => { if (nud === f && !document.hidden) { nudN = 1; f(); armNudge(); } }, 700); } });
 const glow = (el, on = true) => { document.querySelectorAll('.say').forEach(x => x.classList.remove('say')); if (el && on) el.classList.add('say'); };
+// La règle de chaque jeu, en une phrase toute simple : dite au moment où le hibou le propose
+const RULES = {
+  learn: 'je te pose cinq petites questions, et tu gagnes des étoiles.', tale: 'c\'est toi le héros, et tu choisis la suite.', play: 'des jeux pour rire, bouger et chercher.',
+  lettres: 'je dis une lettre, et tu la touches.', chiffres: 'on compte ensemble, et tu touches le bon nombre.', couleurs: 'je dis une couleur, et tu la touches.', monde: 'tu cherches l\'animal ou la forme que je te demande.', anglais: 'je dis un mot en anglais, et tu touches la bonne image.', heure: 'tu regardes l\'horloge, et tu me dis l\'heure.',
+  riddle: 'je te donne des indices, et tu devines ce que c\'est.', jacques: 'si je dis « Jacques a dit », tu fais le geste. Sinon, tu ne bouges pas !', bonus: 'tu l\'as gagné en apprenant.', mission: 'une petite chose à faire dans la maison, sans le téléphone.', tracer: 'tu suis le modèle avec ton doigt.', memoire: 'tu retournes deux cartes, et tu cherches les deux pareilles.', puzzle: 'tu remets les morceaux à leur place.', shop: 'tu échanges tes étoiles contre un chapeau ou un copain.',
+  snake: 'tu glisses ton doigt pour manger les fruits, sans te mordre la queue.', jungle: 'tu évites les rochers, et tu attrapes les étoiles.', foot: 'tu lances le ballon dans le but, loin du gardien.',
+  'La forêt': 'le hibou a perdu son chapeau, et tu l\'aides à le retrouver.', "L'espace": 'tu montes dans une fusée, et tu rencontres un extraterrestre.', 'Le trésor': 'tu pars en bateau chercher des diamants.', 'Le match': 'tu joues au foot avec les animaux.'
+};
 // Pose une question : la voix cite chaque choix, et la carte citée s'allume
 let askNow = null;
 function ask(pre, question, opts, back) {
   show('guide'); askNow = { question, opts, back }; $('#gText').textContent = question; $('#gPet').innerHTML = petHTML();
   $('#gCards').innerHTML = opts.map((o, i) => `<button class="gcard c${o.c ?? i % 4}" data-i="${i}"><span class="ge">${o.em}</span><span class="gt">${esc(o.t)}</span></button>`).join('');
   $('#gCards').className = 'gcards color n' + opts.length;
-  sayAsk(pre); setNudge(() => sayAsk(`${CALL()} Touche une image !`));
+  sayAsk(pre); setNudge(() => sayAsk(`${CALL()} Touche une image !`, true));
 }
-function sayAsk(pre) { const { question, opts } = askNow, card = i => $('#gCards').children[i];
-  speak([...(pre ? [[pre, 'fr', () => glow()]] : []), [question, 'fr', () => glow()], ...opts.map((o, i) => [i < opts.length - 1 ? `${cap(o.say)},` : `${i ? 'ou ' : ''}${o.say} ${question.endsWith('?') ? '?' : '!'}`, 'fr', () => glow(card(i))])], () => glow()); }
+function sayAsk(pre, short) { const { question, opts } = askNow, card = i => $('#gCards').children[i], n = opts.length - 1;
+  speak([...(pre ? [[pre, 'fr', () => glow()]] : []), [question, 'fr', () => glow()], ...opts.map((o, i) => { const rule = !short && RULES[o.rule], name = i && i === n ? 'ou ' + o.say : cap(o.say);
+    return [rule ? `${cap(name)} : ${rule}` : `${cap(name)}${i < n ? ',' : question.endsWith('?') ? ' ?' : ' !'}`, 'fr', () => glow(card(i))]; })], () => glow()); }
 $('#gCards').onclick = e => { const b = e.target.closest('.gcard'); if (!b || Date.now() - tapT < 350) return; tapT = Date.now(); sndGood(); askNow.opts[+b.dataset.i].go(); };
 $('#gRepeat').onclick = () => askNow && sayAsk();
 $('#gPet').onclick = openPet;
@@ -1443,8 +1452,8 @@ const backMenu = () => guideNext('On revient en arrière.');
 function guideMenu(pre, q) {
   if (isOver(prof)) return timeUp(); const L = limSecs(prof), left = L - daySecs(prof); if (L && left <= 240 && q) pre = `${pre || ''} C'est bientôt fini pour aujourd'hui. Choisis une dernière chose !`;
   const o = [], w = prof.now; if (w && w.qi) o.push({ em: GAME_EMO[w.g], t: 'Continuer', say: `finir ${GAME_SAY[w.g]}`, c: 0, go: () => { gameId = w.g; startLevel(w.n, w); } });
-  else o.push({ em: '📖', t: 'Apprendre', say: 'apprendre', c: 0, go: () => askGame(0, 'Super !') });
-  o.push({ em: '🏰', t: 'Une histoire', say: 'vivre une histoire', c: 1, go: () => { askStory(); askNow.back = backMenu; } }, { em: '🎈', t: 'Jouer', say: 'jouer', c: 2, go: () => askPlay(0, 'Chouette !') });
+  else o.push({ em: '📖', t: 'Apprendre', say: 'apprendre', rule: q ? '' : 'learn', c: 0, go: () => askGame(0, 'Super !') });
+  o.push({ em: '🏰', t: 'Une histoire', say: 'vivre une histoire', rule: q ? '' : 'tale', c: 1, go: () => { askStory(); askNow.back = backMenu; } }, { em: '🎈', t: 'Jouer', say: 'jouer', rule: q ? '' : 'play', c: 2, go: () => askPlay(0, 'Chouette !') });
   if (w && w.qi) o.push({ em: '📖', t: 'Apprendre', say: 'apprendre autre chose', c: 3, go: () => askGame(0, 'Super !') }); else if (q) o.push({ em: '👋', t: "J'ai fini", say: 'dire au revoir', c: 3, go: guideBye });
   ask(pre, q || 'Tu veux commencer par quoi ?', o);
 }
@@ -1456,24 +1465,24 @@ function askPage(pre, question, list, page, again) { const n = Math.ceil(list.le
 function askGame(page, pre) {
   // d'abord les matières les moins avancées, et jouées il y a le plus longtemps
   if (!page) guideList = ORDER.slice().sort((a, b) => P(a).open - P(b).open || ((prof.stats[a] || {}).last || 0) - ((prof.stats[b] || {}).last || 0) || ORDER.indexOf(a) - ORDER.indexOf(b));
-  askPage(pre, 'Tu veux apprendre quoi ?', guideList.map(g => ({ em: GAME_EMO[g], t: GAMES[g].name, say: GAME_SAY[g], go: () => askLevel(g) })), page, askGame);
+  askPage(pre, 'Tu veux apprendre quoi ?', guideList.map(g => ({ em: GAME_EMO[g], t: GAMES[g].name, say: GAME_SAY[g], rule: g, go: () => askLevel(g) })), page, askGame);
 }
 function askLevel(g) { // droit au niveau de l'enfant, sans question de plus
   gameId = g; startLevel(P(g).open, null, `${pick(['Super', 'Bonne idée', 'Très bien'])} ! On commence avec ${GAME_SAY[g]}.`);
 }
 function askPlay(page, pre) {
-  const o = [{ em: '🤔', t: 'Devinettes', say: 'les devinettes', go: playRiddles }, { em: '🤸', t: 'Jacques a dit', say: 'Jacques a dit', go: playJacques }];
-  if (arcOpen().length) o.push({ em: '🏆', t: 'Jeu bonus', say: 'un jeu bonus', go: askArc });
-  if (prof.misDay !== today()) o.push({ em: '🎯', t: 'Ma mission', say: 'la mission du jour', go: playMission });
-  o.push({ em: '✏️', t: 'Tracer', say: 'tracer avec ton doigt', go: () => askWSLevel('tracer') }, { em: '🃏', t: 'Les cartes', say: 'retrouver les cartes pareilles', go: () => askWSLevel('memoire') }, { em: '🧩', t: 'Puzzle', say: 'faire un puzzle', go: () => askWSLevel('puzzle') });
-  if (canBuy()) o.push({ em: '🛍️', t: 'La boutique', say: 'aller à la boutique', go: openShop });
+  const o = [{ em: '🤔', t: 'Devinettes', say: 'les devinettes', rule: 'riddle', go: playRiddles }, { em: '🤸', t: 'Jacques a dit', say: 'Jacques a dit', rule: 'jacques', go: playJacques }];
+  if (arcOpen().length) o.push({ em: '🏆', t: 'Jeu bonus', say: 'un jeu bonus', rule: 'bonus', go: askArc });
+  if (prof.misDay !== today()) o.push({ em: '🎯', t: 'Ma mission', say: 'la mission du jour', rule: 'mission', go: playMission });
+  o.push({ em: '✏️', t: 'Tracer', say: 'tracer', rule: 'tracer', go: () => askWSLevel('tracer') }, { em: '🃏', t: 'Les cartes', say: 'le jeu des cartes', rule: 'memoire', go: () => askWSLevel('memoire') }, { em: '🧩', t: 'Puzzle', say: 'le puzzle', rule: 'puzzle', go: () => askWSLevel('puzzle') });
+  if (canBuy()) o.push({ em: '🛍️', t: 'La boutique', say: 'la boutique', rule: 'shop', go: openShop });
   askPage(pre, 'Tu veux jouer à quoi ?', o, page, askPlay);
 }
 function askWSLevel(id) {
   const tr = id === 'tracer', L = tr ? [['🔤', 'ABC', 'les grandes lettres'], ['✏️', 'abc', 'les petites lettres'], ['🔢', '123', 'les chiffres']] : [['🐥', 'Facile', 'facile'], ['🐶', 'Moyen', 'moyen'], ['🦁', 'Difficile', 'difficile']];
   ask(`C'est parti pour ${tr ? 'tracer' : id === 'memoire' ? 'le jeu des cartes' : 'le puzzle'} !`, tr ? 'Tu veux tracer quoi ?' : 'Tu le veux comment ?', L.map(([em, t, say], i) => ({ em, t, say, go: () => openWS(id, i) })), () => askPlay(0, 'On revient en arrière.'));
 }
-function askArc() { const l = arcOpen(); ask('Tu l\'as bien mérité !', l.length > 1 ? 'Tu choisis quel jeu ?' : 'Touche ton jeu !', l.map(a => ({ em: a.em, t: a.name, say: a.name, go: () => startArc(a) })), () => askPlay(0, 'On revient en arrière.')); }
+function askArc() { const l = arcOpen(); ask('Tu l\'as bien mérité !', l.length > 1 ? 'Tu choisis quel jeu ?' : 'Touche ton jeu !', l.map(a => ({ em: a.em, t: a.name, say: a.name, rule: a.id, go: () => startArc(a) })), () => askPlay(0, 'On revient en arrière.')); }
 // Au revoir : là, on ne relance plus, l'enfant a le droit de partir
 function guideBye() { const k = kid(), t = tipLife(); saveKids(); openKids(true); setNudge(null); speak(`Bravo ${k} ! Tu as bien travaillé. ${tipSay(t)} Tu peux poser le téléphone. À bientôt !`); }
 // L'enfant vient de toucher son avatar
@@ -1497,8 +1506,11 @@ function scene(S) {
   $('#scCards').className = 'gcards n' + S.opts.length; sayScene();
   let n = 0; setNudge(() => { if (scLocked) return; n++; if (n === 1 || !S.clue) return sayScene(CALL()); if (n === 2) return speak([[CALL(), 'fr'], ...asParts(S.clue)]); showRight(); });
 }
+// La consigne de chaque étape, déduite des réponses proposées
+function howTo(S) { if (S.nohow || S.opts.length < 2) return ''; if (S.opts.every(o => o.ok !== false)) return 'C\'est toi qui choisis !'; const e = String(S.opts[0].e);
+  if (/class="big"/.test(e)) return />\d+</.test(e) ? 'Touche le bon nombre.' : 'Touche la bonne lettre.'; return /class="dot/.test(e) ? 'Touche la bonne couleur.' : S.read ? 'Touche ce que tu veux faire.' : 'Touche la bonne image.'; }
 function sayScene(pre) { const card = i => $('#scCards').children[i], S = sc;
-  speak([...(pre ? [[pre, 'fr']] : []), ...asParts(S.say), ...(S.read ? S.opts.map((o, i) => [`${i && i === S.opts.length - 1 ? 'ou ' + o.say : cap(o.say)}${i === S.opts.length - 1 ? ' ?' : ','}`, 'fr', () => glow(card(i))]) : S.opts.length === 1 ? [[`Touche ${S.opts[0].say} !`, 'fr', () => glow(card(0))]] : [])], () => glow()); }
+  speak([...(pre ? [[pre, 'fr']] : []), ...asParts(S.say), ...(howTo(S) ? [[howTo(S), 'fr']] : []), ...(S.read ? S.opts.map((o, i) => [`${i && i === S.opts.length - 1 ? 'ou ' + o.say : cap(o.say)}${i === S.opts.length - 1 ? ' ?' : ','}`, 'fr', () => glow(card(i))]) : S.opts.length === 1 ? [[`Touche ${S.opts[0].say} !`, 'fr', () => glow(card(0))]] : [])], () => glow()); }
 function showRight() { const i = sc.opts.findIndex(o => o.ok !== false), c = $('#scCards').children[i]; c.classList.add('right'); speak([...asParts(sc.clue || 'Je t\'aide.'), ['Touche l\'image qui brille !', 'fr']]); }
 $('#scCards').onclick = e => { const b = e.target.closest('.gcard'); if (!b || scLocked || Date.now() - tapT < 350) return; tapT = Date.now(); const o = sc.opts[+b.dataset.i];
   if (o.ok === false) { scErr++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); if (scErr >= 2) showRight(); else speak([[pick(RETRY), 'fr'], ...asParts(o.re || sc.clue || 'Regarde encore.')]); return; }
@@ -1525,7 +1537,7 @@ function openPet() { const p = petNow(), f = p.a[1].startsWith('une'), il = f ? 
 
 /* ---------- LES HISTOIRES : l'enfant est le héros et choisit la suite ---------- */
 const firstLetter = () => { const c = (prof.name || 'A').normalize('NFD').replace(/[^a-zA-Z]/g, '')[0]; return (c || 'A').toUpperCase(); };
-const story = (sc1, map) => { const go = id => () => { const S = map[id](go); if (S) scene(S); }; go(sc1)(); };
+const story = (sc1, map) => { const go = id => () => { const S = map[id](go); if (id === sc1) S.say = [['Voici comment on joue. Écoute l\'histoire. Quand je te pose une question, touche une image, et l\'histoire continue !', 'fr'], ...asParts(S.say)]; scene(S); }; go(sc1)(); };
 const letterOpts = L => shuffle([L, ...others(Object.keys(LETTERS), L)]).map(k => ({ e: `<b class="big">${k}</b>`, ok: k === L }));
 const STORIES = [
   { em: '🎩', t: 'La forêt', say: 'le chapeau magique', play() { const K = kid(), H = prof.av, n = 3 + rnd(3), L = firstLetter(); story('a', {
@@ -1559,7 +1571,7 @@ const STORIES = [
     d: go => ({ bg: 'pre', art: ['🐼', '💧'], text: 'Panda est tombé', say: 'Aïe ! Le panda de l\'autre équipe est tombé. Que fais-tu ?', read: true, opts: shuffle([{ e: '🤝', t: 'Je l\'aide', say: 'tu l\'aides à se relever' }, { e: '😆', t: 'Je me moque', say: 'tu te moques', ok: false, re: 'S\'il se moquait de toi, tu serais triste. Trouve mieux !' }]), clue: 'Un vrai champion tend la main.', good: 'Bravo ! Tout le public t\'applaudit.', go: go('e') }),
     e: go => ({ bg: 'pre', art: Array(n).fill('⚽'), text: 'Combien de buts ?', say: 'Le match est fini ! Compte les ballons : combien de buts as-tu marqués ?', opts: numOpts(n), clue: `Compte avec moi : ${countTo(1, n)}.`, good: `${n} buts ! Incroyable !`, go: () => activityEnd(5, `Tu as gagné la coupe, ${K} ! Et tu as été très gentil avec les autres.`.replace('gentil', G('gentil', 'gentille', 'sympa'))) }) }); } }
 ];
-const askStory = () => ask('J\'adore les histoires ! C\'est toi le héros.', 'Tu veux quelle histoire ?', STORIES.map(s => ({ em: s.em, t: s.t, say: s.say, go: () => s.play() })));
+const askStory = () => ask('J\'adore les histoires ! C\'est toi le héros.', 'Tu veux quelle histoire ?', STORIES.map(s => ({ em: s.em, t: s.t, say: s.say, rule: s.t, go: () => s.play() })));
 
 /* ---------- LES DEVINETTES ---------- */
 const RIDDLES = [
@@ -1582,7 +1594,7 @@ const MOVES = [['🤸', 'saute trois fois'], ['👃', 'touche ton nez'], ['🙌'
 function playJacques() { const l = shuffle(MOVES).slice(0, 5), trap = 1 + rnd(4); let i = 0; const next1 = () => {
     if (i >= l.length) return activityEnd(3, `Bravo ${kid()} ! Tu as bien bougé, et bien écouté !`, 'j');
     const [e, m] = l[i], t = i === trap; i++;
-    scene({ bg: 'pre', art: [e], text: t ? `${cap(m)} !` : `Jacques a dit : ${m} !`, say: t ? `${cap(m)} !` : `Jacques a dit : ${m} !`, opts: [{ e: '👍', t: 'Je l\'ai fait', ok: !t, re: 'Attention ! Je n\'ai pas dit : Jacques a dit. Alors, on ne bouge pas !' }, { e: '✋', t: 'Je ne bouge pas', ok: t, re: 'Jacques l\'a dit ! Allez, on le fait ensemble.' }].map(o => o.ok ? { e: o.e, t: o.t } : o),
+    scene({ bg: 'pre', art: [e], nohow: true, text: t ? `${cap(m)} !` : `Jacques a dit : ${m} !`, say: t ? `${cap(m)} !` : `Jacques a dit : ${m} !`, opts: [{ e: '👍', t: 'Je l\'ai fait', ok: !t, re: 'Attention ! Je n\'ai pas dit : Jacques a dit. Alors, on ne bouge pas !' }, { e: '✋', t: 'Je ne bouge pas', ok: t, re: 'Jacques l\'a dit ! Allez, on le fait ensemble.' }].map(o => o.ok ? { e: o.e, t: o.t } : o),
       clue: t ? 'Je n\'ai pas dit : Jacques a dit. Touche la main !' : `Jacques l'a dit : ${m}. Quand c'est fait, touche le pouce !`, good: t ? 'Bien joué ! Je n\'avais pas dit : Jacques a dit !' : pick(['Super !', 'Très bien !', 'Quelle énergie !', 'Ha ha, bravo !']), go: next1 }); };
   scene({ bg: 'pre', art: [prof.av, '🤸'], text: 'Jacques a dit', say: 'Lève-toi, et fais de la place autour de toi. Si je dis : Jacques a dit, tu fais le geste, puis tu touches le pouce. Si je ne le dis pas, tu ne bouges pas, et tu touches la main !', opts: [{ e: '👍', t: 'Je suis prêt'.replace('prêt', G('prêt', 'prête', 'là')), say: 'le pouce', go: next1 }] }); }
 
@@ -1881,7 +1893,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v12'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v13'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
