@@ -1,6 +1,6 @@
 // Mini Malins : garde le jeu sur le téléphone pour qu'il marche sans internet.
 // Change le numéro de VERSION (ici ET dans index.html, même numéro) à chaque mise à jour du jeu pour que les téléphones la récupèrent.
-const VERSION = 'mini-malins-v14';
+const VERSION = 'mini-malins-v15';
 const FILES = [
 "./",
 "index.html",
@@ -217,7 +217,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (new URL(req.url).pathname.endsWith('/sw.js')) return; // toujours lu sur internet : c'est lui qui dit s'il y a du nouveau
   // La page : internet d'abord, sinon la copie gardée. Une page d'erreur ou une connexion trop lente ne remplace jamais le jeu.
-  if (req.mode === 'navigate') {
+  if (req.mode === 'navigate' && /(\/|\/index\.html)$/.test(new URL(req.url).pathname)) { // seulement la page du jeu, jamais une image ouverte à part
     const saved = () => caches.match('index.html');
     const net = fetch(req.url, { cache: 'no-cache' }).then(r => { if (!r.ok) return saved().then(c => c || r); const copy = r.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return r; });
     const slow = new Promise(ok => setTimeout(ok, 4000)).then(saved).then(c => c || net);

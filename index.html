@@ -394,7 +394,7 @@
     <button class="tile t8" data-ws="puzzle"><span class="em">🧩</span>Puzzle</button>
     <button class="tile t10" id="openArc"><span class="em">🏆</span>Jeux bonus<span class="score" style="color:#fff" id="arcCount"></span></button>
   </div>
-  <div class="parent">Pour les parents : pas de pub, pas de compte, rien n'est envoyé. Les progrès restent sur ce téléphone, et le jeu marche sans internet. Monte le son 🔊</div>
+  <div class="parent" id="privTxt">Pour les parents : pas de pub, pas de compte, rien n'est envoyé. Les progrès restent sur ce téléphone, et le jeu marche sans internet. Monte le son 🔊</div>
 </div>
 
 <canvas id="neige" aria-hidden="true"></canvas>
@@ -419,7 +419,8 @@
   <div class="form">
     <div class="box"><p class="note" style="font-size:17px;opacity:.9">Sur le téléphone où tes enfants sont déjà inscrits, ouvre « Parents » puis « Code famille ». Tape ici le code affiché.</p>
       <input type="text" id="famIn" placeholder="ABCD-EFGH-JKMN" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Code famille">
-      <p class="note" id="famErr" role="status" style="font-size:17px;min-height:24px"></p></div>
+      <p class="note" id="famErr" role="status" style="font-size:17px;min-height:24px"></p>
+      <div id="famTwin" style="display:none"><button class="btn small alt" id="famSame">Oui, le même enfant</button><button class="btn small" id="famDiff">Non, deux enfants</button></div></div>
     <div style="text-align:center;margin-top:14px"><button class="btn alt" id="famGo">Retrouver mes enfants</button></div>
   </div>
 </div>
@@ -676,7 +677,7 @@ const num = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(+v) || 0));
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
 let DEV = load('mm_dev', ''); if (!/^[a-z0-9]{8,32}$/.test(DEV)) { DEV = newId(); store('mm_dev', DEV); }
-const devSum = d => Math.max(0, Object.values(d).reduce((n, v) => n + v[0], 0));
+const devRaw = d => Object.values(d).reduce((n, v) => n + v[0], 0), devSum = d => Math.max(0, devRaw(d));
 // Remet un profil au propre : sert au démarrage et quand on reprend une sauvegarde
 function cleanKid(o) {
   o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || AVATARS[0], list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
@@ -717,12 +718,12 @@ let kidSeen = {}; const kidKey = k => JSON.stringify({ ...k, act: 0, dev: 0 });
 kids.forEach(k => kidSeen[k.id] = kidKey(k));
 function saveKids(quiet) {
   if (prof) prof.stars = stars; let ch = false;
-  for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - devSum(k.dev); if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
+  for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - devRaw(k.dev); if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
   store('mm_kids', kids); if (ch) { if (quiet === true) { if (fam) { fam.dirty = true; saveFam(); } } else famChanged(); }
 }
 const famChanged = () => { if (fam) { fam.dirty = true; saveFam(); plan(4000); } };
 store('mm_kids', kids);
-if (kids.length) useKid(Math.min(load('mm_cur', 0), kids.length - 1));
+if (kids.length) useKid(Math.min(num(load('mm_cur', 0)), kids.length - 1));
 const P = g => (prog[g] = prog[g] || { open: 1, best: {}, v3: 1 });
 const G = (m, f, n) => prof.g === 'f' ? f : prof.g === 'm' ? m : n; // garçon, fille, ou neutre si on n'a pas choisi
 const kid = () => prof.say || prof.name || G('champion', 'championne', 'mini malin');
@@ -774,6 +775,7 @@ const numsAround = (n, min, max, k = 2) => { const s = new Set(); let guard = 0;
 const numQ = (n, pool, q, say, show, explain, help) => ({ key: q + n, q, say, show, opts: shuffle([n, ...pool]).map(k => ({ html: k, ok: k === n })), explain, help });
 
 /* ---------- NIVEAUX : de la Petite section au CP ---------- */
+const hideN = (n, o) => Object.assign(o, { q: 'Écoute et trouve le nombre', label: `Où est le ${n} ?` }); // la réponse ne doit pas être écrite dans la question
 const LEVELS = [
   { t: 'Petite section', d: 'Pour bien commencer' },
   { t: 'Moyenne section', d: 'On va plus loin' },
@@ -788,27 +790,27 @@ const GAMES = {
     () => letterQ(EASY_LETTERS),
     () => letterQ(Object.keys(LETTERS)),
     () => { const K = Object.keys(LETTERS);
-      if (Math.random() < .5) { const L = pick(K); return { key: 'm' + L, q: `Trouve le petit ${L.toLowerCase()}`, label: `Petit ${L.toLowerCase()}`, show: L, say: `Voici la lettre ${LN[L]} en majuscule. Trouve la même lettre en minuscule.`, opts: shuffle([L, ...others(K, L)]).map(k => ({ html: k.toLowerCase(), ok: k === L })), explain: `La grande et la petite lettre ${LN[L]}, c'est la même lettre !`, help: `Chaque lettre a une grande et une petite forme. Regarde bien le petit ${LN[L]}.` }; }
-      const L = pick(SOUNDS); const [w, em] = LETTERS[L]; return { key: 's' + L, q: `Par quelle lettre commence « ${w} » ?`, show: em, say: `Par quelle lettre commence le mot ${w} ?`, opts: shuffle([L, ...others(SOUNDS, L)]).map(k => ({ html: k, ok: k === L })), explain: `${w} commence par la lettre ${LN[L]} !`, help: `Écoute le tout début du mot : ${w}. On entend ${LN[L]}.` }; },
-    () => { const sy = pick(SYLL); return { key: sy, q: 'Écoute et trouve la syllabe', label: `Syllabe « ${sy} »`, say: `Où est écrit : ${SY[sy]} ?`, opts: shuffle([sy, ...others(SYLL, sy)]).map(k => ({ html: `<span style="font-size:.75em">${k}</span>`, ok: k === sy })), explain: `Oui, ${SY[sy]} !`, help: `On met deux lettres ensemble : ${LN[sy[0].toUpperCase()]}, avec ${LN[sy[1].toUpperCase()]}, ça fait ${SY[sy]}.` }; },
+      if (Math.random() < .5) { const L = pick(K); return { key: 'm' + L, q: 'Trouve la même lettre en petit', label: `Petit ${L.toLowerCase()}`, show: L, say: `Voici la lettre ${LN[L]} en majuscule. Trouve la même lettre en minuscule.`, opts: shuffle([L, ...others(K, L)]).map(k => ({ html: k.toLowerCase(), ok: k === L })), explain: `La grande et la petite lettre ${LN[L]}, c'est la même lettre !`, help: `Chaque lettre a une grande et une petite forme. Regarde bien le petit ${LN[L]}.` }; }
+      const L = pick(SOUNDS); const [w, em] = LETTERS[L]; return { key: 's' + L, q: 'Par quelle lettre commence ce mot ?', label: `Par quelle lettre commence « ${w} » ?`, show: em, say: `Par quelle lettre commence le mot ${w} ?`, opts: shuffle([L, ...others(SOUNDS, L)]).map(k => ({ html: k, ok: k === L })), explain: `${w} commence par la lettre ${LN[L]} !`, help: `Écoute le tout début du mot : ${w}. On entend ${LN[L]}.` }; },
+    () => { const sy = pick(SYLL); return { key: sy, q: 'Écoute et touche ce que tu entends', label: `Syllabe « ${sy} »`, say: `Où est écrit : ${SY[sy]} ?`, opts: shuffle([sy, ...others(SYLL, sy)]).map(k => ({ html: `<span style="font-size:.75em">${k}</span>`, ok: k === sy })), explain: `Oui, ${SY[sy]} !`, help: `On met deux lettres ensemble : ${LN[sy[0].toUpperCase()]}, avec ${LN[sy[1].toUpperCase()]}, ça fait ${SY[sy]}.` }; },
     () => { const [w, em, list] = pick(WORDS); const wrong = shuffle(list.filter(x => x !== w)).slice(0, 2);
       return { key: w, q: 'Lis et trouve le bon mot', label: `Lire « ${w} »`, show: em, say: 'Regarde l\'image. Quel est le bon mot ?', opts: shuffle([w, ...wrong]).map(k => ({ html: `<span style="font-size:.42em">${k}</span>`, ok: k === w })), explain: `C'est bien écrit ${w} !`, help: `Sur l'image, on voit : ${w}. Lis chaque mot doucement, du début jusqu'à la fin.` }; }
   ]},
   chiffres: { name: 'Chiffres', gen: [
     () => countQ(1 + rnd(3), 5),
     () => { if (Math.random() < .5) return countQ(1 + rnd(6), 6);
-      const n = 1 + rnd(6); return numQ(n, numsAround(n, 1, 9), `Où est le ${n} ?`, `Où est le chiffre ${NUM_FR[n]} ?`, '', `Voici le ${n} !`, `Compte dans ta tête : ${countTo(1, n)}. C'est le chiffre ${n}.`); },
+      const n = 1 + rnd(6); return hideN(n, numQ(n, numsAround(n, 1, 9), `Où est le ${n} ?`, `Où est le chiffre ${NUM_FR[n]} ?`, '', `Voici le ${n} !`, `Compte dans ta tête : ${countTo(1, n)}. C'est le chiffre ${n}.`)); },
     () => { const r = Math.random();
       if (r < .4) return countQ(4 + rnd(7), 10);
       if (r < .7) { const [a, b, c] = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), so = [a, b, c].sort((x, y) => x - y), m = so[2];
         return { key: 'g' + so.join('-'), q: 'Quel est le plus grand nombre ?', label: `Le plus grand : ${so.join(', ')}`, say: 'Trouve le plus grand nombre.', opts: shuffle([a, b, c]).map(k => ({ html: k, ok: k === m })), explain: `${m} est le plus grand !`, help: `Quand on compte, on dit d'abord ${so[0]}, puis ${so[1]}, puis ${so[2]}. Le dernier est le plus grand.` }; }
       const n = rnd(10) + 1; return numQ(n + 1, numsAround(n + 1, 1, 11), `Qui vient après ${n} ?`, `Quel nombre vient juste après ${n} ?`, '', `Après ${n}, il y a ${n + 1} !`, `Compte avec moi : ${countTo(Math.max(1, n - 2), n + 1)}.`); },
     () => { if (Math.random() < .6) { const a = 1 + rnd(5), b = 1 + rnd(5), n = a + b; return numQ(n, numsAround(n, 2, 10), `${a} + ${b} = ?`, `Combien font ${a} plus ${b} ?`, '🍎'.repeat(a) + ' ➕ ' + '🍎'.repeat(b), `${a} plus ${b}, ça fait ${n} !`, `Compte toutes les pommes ensemble : ${countTo(1, n)}.`); }
-      const n = 11 + rnd(10); return numQ(n, numsAround(n, 10, 20), `Où est le ${n} ?`, `Où est le nombre ${n} ?`, '', `Voici ${n} !`, digitsHelp(n)); },
+      const n = 11 + rnd(10); return hideN(n, numQ(n, numsAround(n, 10, 20), `Où est le ${n} ?`, `Où est le nombre ${n} ?`, '', `Voici ${n} !`, digitsHelp(n))); },
     () => { const r = Math.random();
       if (r < .35) { const a = 3 + rnd(10), b = 1 + rnd(7), n = a + b; return numQ(n, numsAround(n, 4, 20), `${a} + ${b} = ?`, `Combien font ${a} plus ${b} ?`, '', `${a} plus ${b}, ça fait ${n} !`, `Tu pars de ${a} et tu avances de ${b} : ${countTo(a + 1, n)}.`); }
       if (r < .7) { const a = 5 + rnd(11), b = 1 + rnd(Math.min(a, 9)), n = a - b; return numQ(n, numsAround(n, 0, 15), `${a} − ${b} = ?`, `Combien font ${a} moins ${b} ?`, '', `${a} moins ${b}, ça fait ${n} !`, `Tu pars de ${a} et tu recules de ${b} : ${countTo(a - 1, n)}.`); }
-      const n = 20 + rnd(80), rev = +String(n).split('').reverse().join(''); return numQ(n, [n + 10 > 99 ? n - 10 : n + 10, rev === n ? n + 1 : rev], `Où est le ${n} ?`, `Où est le nombre ${n} ?`, '', `Bravo, c'est ${n} !`, digitsHelp(n)); }
+      const n = 20 + rnd(80), rev = +String(n).split('').reverse().join(''); return hideN(n, numQ(n, [n + 10 > 99 ? n - 10 : n + 10, rev === n ? n + 1 : rev], `Où est le ${n} ?`, `Où est le nombre ${n} ?`, '', `Bravo, c'est ${n} !`, digitsHelp(n))); }
   ]},
   couleurs: { name: 'Couleurs', gen: [
     () => findColor(COLORS.slice(0, 4)),
@@ -827,7 +829,7 @@ const GAMES = {
       return { key: 'z' + em + big, q: big ? 'Où est le plus grand ?' : 'Où est le plus petit ?', say: big ? 'Trouve le plus grand !' : 'Trouve le plus petit !', opts: sizes.map(s => ({ html: `<span style="font-size:${s}em">${em}</span>`, ok: s === target })), explain: big ? "C'est le plus grand !" : "C'est le plus petit !", help: big ? 'Le plus grand, c\'est celui qui prend le plus de place dans sa case.' : 'Le plus petit, c\'est celui qui prend le moins de place dans sa case.' }; },
     () => { const gs = Object.keys(GROUPS), g = pick(gs), good = pick(GROUPS[g]), bad = others(gs, g).map(o => pick(GROUPS[o].filter(x => !AMBIG[g].includes(x) && x !== good)));
       return { key: g + good, q: `Qui ${g} ?`, say: `Trouve celui qui ${g}.`, opts: shuffle([good, ...bad]).map(x => ({ html: x, ok: x === good })), explain: `Oui, ${NAMES[good]} ${g} !`, help: `${bad.map(x => `${cap(NAMES[x])}, non.`).join(' ')} Mais ${NAMES[good]}, oui !` }; },
-    () => { if (Math.random() < .5) { const gs = Object.keys(GROUPS), g = pick(gs), three = shuffle(GROUPS[g]).slice(0, 3), odd = pick(GROUPS[pick(others(gs, g, 1))].filter(x => !AMBIG[g].includes(x)));
+    () => { if (Math.random() < .5) { const gs = Object.keys(GROUPS), g = pick(gs), three = shuffle(GROUPS[g].filter(x => g !== 'vole dans le ciel' || x !== '✈️')).slice(0, 3), odd = pick(GROUPS[pick(others(gs, g, 1))].filter(x => !AMBIG[g].includes(x)));
         return { key: 'i' + g + odd, q: 'Trouve l\'intrus', label: `Intrus : ${NAMES[odd]}`, show: '', say: 'Un seul n\'est pas comme les autres. Trouve l\'intrus !', opts: shuffle([...three, odd]).map(x => ({ html: x, ok: x === odd })), explain: `Les autres ${PLURAL[g]}, mais pas ${NAMES[odd]} !`, help: `Regarde : ${three.map(x => NAMES[x]).join(', ')}. Ils ${PLURAL[g]}. Lequel n'est pas comme eux ?` }; }
       const a = pick(COLORS.slice(0, 4)), b = pick(others(COLORS.slice(0, 4), a, 1)), len = 4 + rnd(2), seq = Array.from({ length: len }, (_, i) => i % 2 ? b : a), nx = len % 2 ? b : a;
       return { key: 's' + a[0] + b[0] + len, q: 'Qu\'est-ce qui vient après ?', label: `Suite ${a[0]}, ${b[0]}`, show: seq.map(x => `<span class="sq" style="background:${x[1]}"></span>`).join('') + ' ❓', say: 'Regarde bien la suite. Quelle couleur vient après ?', opts: shuffle([a, b, pick(others(COLORS.slice(0, 7), a, 5).filter(x => x !== b))]).map(x => ({ html: dot(x[1]), ok: x === nx })), explain: `Après, c'est ${nx[0]} !`, help: `Dis les couleurs une par une : ${seq.map(x => x[0]).join(', ')}. Ça recommence toujours pareil, donc après, c'est ${nx[0]}.` }; }
@@ -862,7 +864,7 @@ const countTo = (a, b) => { const r = []; for (let i = a; a <= b ? i <= b : i >=
 const digitsHelp = n => `Le nombre ${n} s'écrit avec un ${String(n)[0]}, puis un ${String(n)[1]}. Regarde bien dans quel ordre.`;
 const LETTER_SHAPE = { A:'Elle ressemble à une tente avec une barre au milieu.', B:'Elle a un bâton et deux gros ventres.', C:'Elle ressemble à un croissant ouvert.', D:'Elle a un bâton et un seul gros ventre.', E:'Elle a un bâton et trois barres.', F:'Elle a un bâton et deux barres en haut.', G:'Elle ressemble au C, avec une petite barre dedans.', H:'Elle a deux bâtons reliés par une barre.', I:'C\'est un seul bâton tout droit.', J:'Elle ressemble à un crochet.', K:'Elle a un bâton, et deux jambes qui s\'écartent.', L:'Elle a un bâton et une barre en bas.', M:'Elle ressemble à deux montagnes.', N:'Elle a deux bâtons et un toboggan au milieu.', O:'Elle est toute ronde.', P:'Elle a un bâton et un ventre en haut.', Q:'Elle est ronde, avec une petite queue.', R:'Elle ressemble au P, avec une jambe en plus.', S:'Elle ressemble à un serpent.', T:'Elle a un bâton et un toit tout plat.', U:'Elle ressemble à un verre.', V:'Elle est pointue en bas.', W:'Elle a deux pointes en bas.', X:'Ce sont deux traits qui se croisent.', Y:'Elle ressemble à une fourche.', Z:'Elle ressemble à un éclair.' };
 function letterQ(pool) { const L = pick(pool);
-  return { key: L, q: `Où est la lettre ${L} ?`, say: `Où est la lettre ${LN[L]} ?`, opts: shuffle([L, ...others(pool, L)]).map(k => ({ html: k, ok: k === L })), explain: `${LN[L]}, comme ${LETTERS[L][0]} !`, show2: `${L} comme ${LETTERS[L][1]}`, help: `Voici comment reconnaître la lettre ${LN[L]}. ${LETTER_SHAPE[L]}` }; }
+  return { key: L, q: 'Écoute et trouve la lettre', label: `Où est la lettre ${L} ?`, say: `Où est la lettre ${LN[L]} ?`, opts: shuffle([L, ...others(pool, L)]).map(k => ({ html: k, ok: k === L })), explain: `${LN[L]}, comme ${LETTERS[L][0]} !`, show2: `${L} comme ${LETTERS[L][1]}`, help: `Voici comment reconnaître la lettre ${LN[L]}. ${LETTER_SHAPE[L]}` }; }
 function countQ(n, max) { const [nm, em, f] = pick(COUNT_ITEMS), d = /^[aeiouéè]/.test(nm) ? `d'${nm}` : `de ${nm}`;
   return Object.assign(numQ(n, numsAround(n, 1, Math.max(5, max)), `Combien ${d} ?`, `Compte les ${nm}. Combien y en a-t-il ?`, em.repeat(n), `Il y en a ${n === 1 && f ? 'une' : NUM_FR[n]} !`, `Touche chaque image avec ton doigt et compte : ${countTo(1, n)}.`), { label: `Compter jusqu'à ${n}` }); }
 const ANIMAL_HELP = { 'le chat':'Il a des moustaches et des oreilles pointues.', 'le chien':'Il a des oreilles qui tombent, et il tire la langue.', 'la vache':'Elle a des petites cornes et un gros museau rose.', 'le lion':'Il a une grande crinière autour de la tête.', 'le cochon':'Il est tout rose, avec un groin rond.', 'le lapin':'Il a de très longues oreilles.', 'la grenouille':'Elle est verte, avec de gros yeux.', 'le singe':'Il est marron, avec des oreilles rondes.', 'le poussin':'Il est petit et tout jaune.', "l'éléphant":'Il est gris, avec une longue trompe.', 'le cheval':'Il a une longue tête et une crinière.', 'le poisson':'Il a des nageoires et vit dans l\'eau.', 'la girafe':'Elle a un très long cou et des taches.', 'le mouton':'Il est couvert de laine toute frisée.', 'la souris':'Elle a de grandes oreilles rondes.', "l'ours":'Il est marron, avec des petites oreilles rondes.', 'le tigre':'Il est orange avec des rayures noires.', 'le canard':'Il a un bec tout plat.', 'le serpent':'Il est long et n\'a pas de pattes.', 'la tortue':'Elle porte une carapace sur son dos.' };
@@ -970,7 +972,7 @@ $('#openShop').onclick = openShop;
 $('#shopBack').onclick = () => homeBtn();
 
 /* ---------- VERROU PARENTS ---------- */
-let parentOpen = false, gateCb = null, gateAns = 0, gateBad = 0, gateWait = 0; // ouvert seulement tant que l'adulte reste dans l'espace parents
+let parentOpen = false, gateCb = null, gateAns = 0, gateBad = load('mm_gateBad', 0), gateWait = Math.min(load('mm_gateWait', 0), Date.now() + 60e3); // ouvert seulement tant que l'adulte reste dans l'espace parents
 const PARENT_SCR = ['suivi', 'settings', 'famille', 'profile'];
 function parentGate(cb) {
   if (parentOpen) return cb();
@@ -979,8 +981,8 @@ function parentGate(cb) {
   $('#gate').classList.add('on'); setTimeout(() => $('#gateIn').focus(), 120);
 }
 $('#gateOk').onclick = () => { if (Date.now() < gateWait) { $('#gateErr').textContent = 'Trop d\'erreurs. Attends une minute.'; return; }
-  if (+$('#gateIn').value === gateAns) { parentOpen = true; gateBad = 0; $('#gate').classList.remove('on'); const c = gateCb; gateCb = null; if (c) c(); }
-  else { if (++gateBad >= 3) { gateBad = 0; gateWait = Date.now() + 60e3; } $('#gateErr').textContent = Date.now() < gateWait ? 'Trop d\'erreurs. Attends une minute.' : 'Ce n\'est pas ça. Demande à un adulte !'; $('#gateIn').value = ''; } };
+  if (+$('#gateIn').value === gateAns) { parentOpen = true; gateBad = 0; store('mm_gateBad', 0); $('#gate').classList.remove('on'); const c = gateCb; gateCb = null; if (c) c(); }
+  else { if (++gateBad >= 3) { gateBad = 0; gateWait = Date.now() + 60e3; store('mm_gateWait', gateWait); } store('mm_gateBad', gateBad); $('#gateErr').textContent = Date.now() < gateWait ? 'Trop d\'erreurs. Attends une minute.' : 'Ce n\'est pas ça. Demande à un adulte !'; $('#gateIn').value = ''; } };
 $('#gateNo').onclick = () => { $('#gate').classList.remove('on'); gateCb = null; };
 $('#gateIn').onkeydown = e => { if (e.key === 'Enter') $('#gateOk').click(); };
 
@@ -1008,6 +1010,7 @@ document.querySelectorAll('[data-ws]').forEach(t => t.onclick = () => openWS(t.d
 const TR_SETS = [Object.keys(LETTERS), Object.keys(LETTERS).map(x => x.toLowerCase()), '0123456789'.split('')];
 let trCount = 0, trCh = '', trCv = null, trCtx = null, trMask = null, trWide = null, trThick = null, trThin = null, trDown = false, trLast = null, trDpr = 1;
 function startTrace() {
+  if (isOver(prof)) return timeUp(); // on finit ce qui est commencé, on ne recommence pas
   const set = TR_SETS[wsLv]; let c; do { c = pick(set); } while (c === trCh); trCh = c;
   const U = c.toUpperCase(), word = wsLv < 2 ? LETTERS[U] : null;
   $('#wsQ').textContent = word ? `Trace ${wsLv === 1 ? 'le petit' : 'la lettre'} ${c} comme ${word[0]} ${word[1]}` : `Trace le chiffre ${c}`;
@@ -1054,6 +1057,7 @@ function startTrace() {
 const MEM_SIZES = [[3, 3], [6, 4], [8, 4]]; // [paires, colonnes]
 let memDeck = [], memA = null, memLock = false, memFound = 0;
 function startMem() {
+  if (isOver(prof)) return timeUp(); // on finit ce qui est commencé, on ne recommence pas
   const [pairs, cols] = MEM_SIZES[wsLv], pool = shuffle(ANIMALS).slice(0, pairs);
   memDeck = shuffle([...pool, ...pool]); memA = null; memLock = false; memFound = 0;
   $('#wsQ').textContent = 'Retrouve les paires !';
@@ -1089,6 +1093,7 @@ function puzPicture(em, cols, rows, cb) {
   im.src = IMG + cp(em) + '.webp';
 }
 function startPuz() {
+  if (isOver(prof)) return timeUp(); // on finit ce qui est commencé, on ne recommence pas
   const [cols, rows] = PUZ_SIZES[wsLv], N = cols * rows; let pic; do { pic = pick(PUZ_PICS); } while (pic[0] === puzLast); puzLast = pic[0];
   const fixed = o => o.filter((v, i) => v === i).length;
   do { puzOrder = shuffle([...Array(N).keys()]); } while (fixed(puzOrder) > (N > 4 ? 1 : 0));
@@ -1125,6 +1130,7 @@ const show = id => { stopTimers(); stopArc(); setNudge(null); ended = false; if 
 function refreshHome() {
   $('#hAv').innerHTML = esc(prof.av) + accHTML(prof); $('#hName').textContent = prof.name || 'Mon profil'; $('#starCount').textContent = stars;
   document.querySelectorAll('[data-lv]').forEach(e => { const g = e.dataset.lv, p = P(g); e.textContent = `Niveau ${Math.min(p.open, LEVELS.length)}/${LEVELS.length}`; });
+  $('#privTxt').textContent = fam ? 'Pour les parents : pas de pub. Avec le code famille, les prénoms, les progrès et le temps de jeu sont aussi gardés sur internet. Monte le son 🔊' : 'Pour les parents : pas de pub, pas de compte, rien n\'est envoyé. Les progrès restent sur ce téléphone, et le jeu marche sans internet. Monte le son 🔊';
   const w = prof.now; $('#goOn').classList.toggle('on', !!w);
   if (w) $('#goOn').innerHTML = `Continuer<small>${GAMES[w.g].name} · niveau ${w.n}${w.qi ? ` · question ${w.qi + 1}` : ''}</small>`;
   const d = levelsDone(); $('#arcCount').textContent = `${ARC.filter(a => d >= a.need).length}/${ARC.length} ouverts`;
@@ -1139,7 +1145,7 @@ function openProfile(i = -1) {
   $('#pname').value = k.name; $('#psay').value = k.say || ''; tmpAv = k.av; tmpHero = k.hero; tmpG = k.g || ''; drawG(); $('#pMore').open = false;
   $('#psave').textContent = i >= 0 ? 'Enregistrer' : "C'est parti !";
   $('#pBack').style.visibility = kids.length ? 'visible' : 'hidden';
-  $('#pDel').style.display = i >= 0 && kids.length > 1 ? '' : 'none'; $('#pDel').textContent = 'Supprimer ce profil';
+  $('#pDel').style.display = i >= 0 ? '' : 'none'; $('#pDel').textContent = 'Supprimer ce profil';
   $('#avs').innerHTML = AVATARS.map(([a, n]) => `<button data-a="${a}" data-h="${n}" class="${a === tmpAv ? 'sel' : ''}">${a}<span class="hn">${n}</span></button>`).join('');
   $('#pFamW').style.display = i >= 0 || fam ? 'none' : ''; show('profile'); if (i < 0) setNudge(() => speak($('#pname').value.trim() ? 'Choisis ton héros, puis touche le bouton orange !' : 'Demande à un grand d\'écrire ton prénom, tout en haut.'));
 }
@@ -1169,10 +1175,10 @@ $('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) re
   if (b.id === 'addKid') return parentGate(() => openProfile(-1));
   if (editing) return openProfile(+b.dataset.i);
   useKid(+b.dataset.i); enter(`Bonjour ${kid()} !`); };
-$('#kidEdit').onclick = () => { if (editing) { editing = false; drawKids(); } else parentGate(() => { editing = true; drawKids(); }); };
+$('#kidEdit').onclick = () => { if (editing) { editing = false; parentOpen = false; drawKids(); } else parentGate(() => { editing = true; drawKids(); }); };
 $('#pBack').onclick = () => { if (kids.length) openKids(); };
 $('#pDel').onclick = () => { if (!delArmed) { parentGate(() => { delArmed = true; $('#pDel').textContent = 'Touche encore pour confirmer'; }); return; }
-  gone.push(kids[editIdx].id); saveFam(); kids.splice(editIdx, 1); useKid(0); saveKids(); famChanged(); openKids(); };
+  gone.push(kids[editIdx].id); saveFam(); kids.splice(editIdx, 1); if (kids.length) useKid(0); else { prof = null; stars = 0; prog = {}; } saveKids(); famChanged(); if (kids.length) openKids(); else openProfile(-1); };
 
 /* Carte des niveaux */
 let gameId = null, level = 1;
@@ -1339,6 +1345,7 @@ $('#openArc').onclick = openArcMenu; $('#arcBack').onclick = () => homeBtn(); $(
 $('#arcHelp').onclick = () => arc && speak(arc.how);
 function stopArc() { cancelAnimationFrame(arcRaf); arcRaf = 0; arcG = null; }
 function startArc(a) {
+  if (isOver(prof)) return timeUp(); // on finit ce qui est commencé, on ne recommence pas
   arc = a; show('arcade'); setNudge(() => { if (arcG && !arcG.go) speak(`${CALL()} ${a.how}`); }); $('#arcName').textContent = a.name; $('#arcEnd').classList.remove('on'); $('#arcPad').style.display = a.id === 'foot' ? 'none' : '';
   $('#arcPad').querySelector('[data-d=down]').style.display = a.id === 'snake' ? '' : 'none';
   const c = $('#arcCv'), r = Math.min(2, devicePixelRatio || 1); c.width = CW * r; c.height = CH * r; const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0);
@@ -1633,6 +1640,7 @@ function playMission() { const [e, m] = MISSIONS[prof.mis % MISSIONS.length], K 
 const SRV = 'https://ojvtvkfuhqxzgktinoli.supabase.co/rest/v1/rpc/minimalin_', SRV_KEY = 'sb_publishable_QK7Xh8EgtnUyjiJqwzS9jw_XnE5MDIl'; // clé publique : elle ne donne accès qu'aux fonctions ouvertes
 let fam = load('mm_fam', null), gone = load('mm_gone', []), famBusy = false, famAgain = false, famT = 0, famState = '', famRetry = 0;
 if (!fam || typeof fam.code !== 'string') fam = null; if (!Array.isArray(gone)) gone = [];
+if (kids.some(k => gone.includes(k.id))) { for (const k of kids) if (gone.includes(k.id)) k.id = newId(); saveKids(true); } // enfants repris avec une ancienne version
 const saveFam = () => { store('mm_fam', fam); store('mm_gone', gone); };
 async function srv(f, body, keep) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
@@ -1699,20 +1707,23 @@ async function famCreate() {
     fam = { code: r.code, rev: r.rev, dirty: true }; saveFam(); $('#famNote').textContent = ''; famState = 'Tout est à jour.'; drawFam(); plan(500);
   } catch { $('#famNote').textContent = 'Il faut internet pour créer le code. Vérifie ta connexion et réessaie.'; } finally { $('#famNew').disabled = false; }
 }
-async function famJoin() {
+async function famJoin(same) {
+  $('#famTwin').style.display = 'none';
   const code = $('#famIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), say = t => { $('#famErr').textContent = t; };
   if (code.length !== 12) return say(`Le code a 12 lettres et chiffres. Tu en as tapé ${code.length}.`);
   say('Je cherche ta famille…'); $('#famGo').disabled = true;
   try { const r = await srv('lire', { p_code: code, p_rev: 0 });
     if (!r.data) return say(r.erreur === 'trop' ? 'Trop d\'essais. Attends une heure avant de réessayer.' : 'Je ne trouve pas ce code. Vérifie chaque lettre.');
-    if (prof) prof.stars = stars; const l = mergeAll(kids, r.data, true); fam = { code, rev: r.rev, dirty: true }; saveFam(); adopt(l, l[0] && l[0].id); famState = 'Tout est à jour.'; plan(300); if (kids.length) { openKids(true); speak('Voilà toute la famille ! Touche ton héros !'); }
+    const tw = kids.filter(k => !r.data.kids.some(x => x.id === k.id) && r.data.kids.some(x => sameName(cleanKid(x), k))).map(k => k.name);
+    if (tw.length && typeof same !== 'boolean') { $('#famTwin').style.display = ''; return say(`${tw.join(', ')} : ce prénom existe déjà dans la famille. C'est le même enfant ?`); }
+    if (prof) prof.stars = stars; const l = mergeAll(kids, r.data, same !== false); fam = { code, rev: r.rev, dirty: true }; saveFam(); adopt(l, l[0] && l[0].id); famState = 'Tout est à jour.'; plan(300); if (kids.length) { openKids(true); speak('Voilà toute la famille ! Touche ton héros !'); }
   } catch { say('Il faut internet pour utiliser le code. Vérifie ta connexion et réessaie.'); } finally { $('#famGo').disabled = false; }
 }
 function drawFam() { const b = $('#famBox'); if (!b) return; $('#famOff').style.display = fam ? 'none' : ''; $('#famOn').style.display = fam ? '' : 'none'; if (fam) { $('#famCode').textContent = prettyCode(fam.code); $('#famState').textContent = famState; } }
-$('#famNew').onclick = famCreate; $('#famGo').onclick = famJoin; $('#famIn').onkeydown = e => { if (e.key === 'Enter') famJoin(); };
-$('#famIn').oninput = e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); e.target.value = prettyCode(v); $('#famErr').textContent = ''; };
+$('#famNew').onclick = famCreate; $('#famGo').onclick = () => famJoin(); $('#famSame').onclick = () => famJoin(true); $('#famDiff').onclick = () => famJoin(false); $('#famIn').onkeydown = e => { if (e.key === 'Enter') famJoin(); };
+$('#famIn').oninput = e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); e.target.value = prettyCode(v); $('#famErr').textContent = ''; $('#famTwin').style.display = 'none'; };
 let famFrom = 'profile';
-const openFam = from => { famFrom = from; $('#famIn').value = ''; $('#famErr').textContent = ''; show('famille'); };
+const openFam = from => { famFrom = from; $('#famIn').value = ''; $('#famErr').textContent = ''; $('#famTwin').style.display = 'none'; show('famille'); };
 $('#famHave').onclick = () => openFam('settings'); $('#pFam').onclick = () => openFam('profile');
 $('#famBack').onclick = () => { if (famFrom === 'settings') $('#openSettings').click(); else openProfile(-1); };
 $('#famCopy').onclick = async () => { try { await navigator.clipboard.writeText(prettyCode(fam.code)); $('#famState').textContent = 'Code copié.'; } catch { $('#famState').textContent = 'Recopie le code à la main.'; } };
@@ -1738,7 +1749,7 @@ function logAnswer(g, label, ok, erred) {
 function optName(html) { const h = String(html), c = COLORS.find(x => h.includes(x[1])); if (/class="dot/.test(h)) return c ? 'le ' + c[0] : ''; const t = h.replace(/<[^>]*>/g, '').trim();
   const a = ANIMALS.find(x => x[1] === t); if (a) return a[0]; const e = [...EN_ANIMALS, ...EN_THINGS].find(x => x[2] === t); if (e) return e[1]; return /^[\p{L}\d]{1,8}$/u.test(t) ? t : ''; }
 function logWrong(g, opts, o, firstErr) { if (firstErr) { dayLog().er++; saveKids(true); }
-  if (!/^(Où est l|Trouve l[ea' ]|🇬🇧 )/u.test(cur.q)) return; const a = optName(opts.find(x => x.ok).html), b = optName(o.html); if (!a || !b || a === b) return;
+  if (!/^(Où est l|Trouve l[ea' ]|🇬🇧 )/u.test(/^Où est l/.test(cur.label || '') ? cur.label : cur.q)) return; const a = optName(opts.find(x => x.ok).html), b = optName(o.html); if (!a || !b || a === b) return;
   const id = [g, ...[a, b].sort()].join('|'); prof.conf[id] = [(prof.conf[id] || [0])[0] + 1, Date.now()]; const ks = Object.keys(prof.conf); if (ks.length > 40) ks.sort((x, y) => prof.conf[x][1] - prof.conf[y][1]).slice(0, ks.length - 40).forEach(k => delete prof.conf[k]); }
 const logLevel = (g, n) => { prof.log = [...prof.log.filter(x => x[1] !== g || x[2] !== n), [dayStr(), g, n]].slice(-60); };
 
@@ -1753,7 +1764,7 @@ setInterval(() => { const now = Date.now(), dt = Math.min(10, (now - lastTick) /
   if (!prof || ended || document.hidden || !on || !PLAY_SCR.includes(on.id) || $('#gate').classList.contains('on') || (now - lastTouch > 60000 && !(HAS_TTS && speechSynthesis.speaking))) return;
   const D = dayLog(); D.t = Math.round(D.t + dt); if (++tickN % 6 === 0) saveKids(true);
   // on laisse finir ce qui est commencé, mais pas sans fin
-  if (isOver(prof, ['game', 'scene'].includes(on.id) ? 300 : on.id === 'guide' ? 0 : 90)) timeUp();
+  if (isOver(prof, ['game', 'scene', 'ws', 'arcade'].includes(on.id) ? 300 : on.id === 'guide' ? 0 : 90)) timeUp();
 }, 5000);
 // Fin du temps choisi par le parent : au revoir en douceur, sans relance
 function timeUp() { $('#stage').classList.remove('on'); saveKids(); const K = kid();
@@ -1775,6 +1786,7 @@ const ACT = { h: ['🏰', 'histoire'], d: ['🤔', 'devinettes'], j: ['🤸', 'J
 const niceDay = d => { const x = new Date(d + 'T12:00:00'), t = dayBack(0), y = dayBack(1); return d === t ? 'aujourd\'hui' : d === y ? 'hier' : x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
 
 /* Écran */
+const SAFARI = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
 let playId = '', sk = 0, sPer = 7, sFrom = 'kids', sBars = [];
 function openSuivi(i, from) { parentGate(() => { saveKids(); playId = prof ? prof.id : ''; sk = Math.max(0, i); sFrom = from; show('suivi'); drawSuivi(); famSync(); }); }
 function drawSuivi() {
@@ -1783,7 +1795,7 @@ function drawSuivi() {
   $('#sKids').innerHTML = kids.map((x, i) => `<button class="${i === sk ? 'sel' : ''}" aria-pressed="${i === sk}" data-i="${i}"><span>${esc(x.av)}</span>${esc(x.name)}</button>`).join('');
   document.querySelectorAll('#sPer button').forEach(b => { b.classList.toggle('sel', +b.dataset.v === sPer); b.setAttribute('aria-pressed', +b.dataset.v === sPer); });
   const allQ = Object.values(k.stats).reduce((n, s) => n + (s.n || 0), 0), allOk = Object.values(k.stats).reduce((n, s) => n + (s.ok || 0), 0), hard = Object.entries(k.hard).map(([id, v]) => [id.slice(0, id.indexOf('|')), id.slice(id.indexOf('|') + 1), ...v]).filter(x => GAMES[x[0]]);
-  let H = '';
+  let H = SAFARI && !fam ? '<div class="box"><h3>Ne perds pas les progrès</h3><p class="st">Dans Safari, l\'iPhone peut effacer les progrès après 7 jours sans jouer. Crée un code famille dans les réglages. Ou sauvegarde les progrès, ajoute le jeu à l\'écran d\'accueil, puis reprends la sauvegarde dedans.</p></div>' : '';
   if (!c.days) H += `<div class="box"><h3>${esc(N)} n'a pas joué ${per}</h3><p class="st">${allQ ? `Depuis le début : ${pl(allQ, 'question')}, ${Math.round(allOk / allQ * 100)} % réussies du premier coup. ` : ''}Le temps, les efforts et les progrès sont comptés jour par jour, dès sa prochaine partie.</p></div>`;
   else {
     H += `<div class="box sumup"><p>${esc(N)} a joué <b>${pl(c.days, 'jour')} sur ${sPer}</b>, <b>${fmtT(c.t)}</b> en tout.${c.q ? ` ${esc(il)} réussit <b>${c.pct} %</b> des questions du premier coup${dl === null ? '' : dl > 2 ? `, soit <b>${pl(dl, 'point')} de plus</b> que ${prev}` : dl < -2 ? `, soit ${pl(-dl, 'point')} de moins que ${prev}` : `, comme ${prev}`}.` : ''}</p>${c.q && dl === null ? `<p class="note">${c.q < 10 ? 'Encore trop peu de questions pour que ce pourcentage veuille dire quelque chose.' : 'La comparaison viendra quand il y aura assez de questions sur les deux périodes.'}</p>` : dl < -2 ? '<p class="note">Une baisse est souvent normale : les niveaux deviennent plus durs.</p>' : ''}</div>`;
@@ -1886,7 +1898,8 @@ $('#filePick').onchange = async e => { const f = e.target.files[0]; if (!f) retu
   try { if (f.size > 2e6) throw 0; const d = JSON.parse(await f.text()); if (d.app !== 'mini-malins' || !Array.isArray(d.kids)) throw 0; const l = d.kids.slice(0, MAX_KIDS).map(cleanKid).filter(k => k.name); if (!l.length) throw 0;
     toLoad = l; $('#saveNote').textContent = `Sauvegarde trouvée : ${l.map(k => `${k.name} (${k.stars} étoiles)`).join(', ')}. ${fam ? 'Elle va être réunie avec les profils de ta famille.' : 'Elle va remplacer tous les profils de ce téléphone.'}`; $('#loadOk').style.display = '';
   } catch { $('#saveNote').textContent = 'Ce fichier n\'est pas une sauvegarde de Mini Malins. Rien n\'a changé.'; } };
-$('#loadOk').onclick = () => { if (!toLoad) return; if (fam) { const l = mergeAll(toLoad, famData(), true); dropLoad(); adopt(l, l[0].id); famChanged(); } else { kids = toLoad; dropLoad(); useKid(0); saveKids(); } openKids(); };
+$('#loadOk').onclick = () => { if (!toLoad) return; for (const k of toLoad) if (!kids.some(c => c.id === k.id)) k.id = newId(); // un enfant repris n'est plus « supprimé »
+  if (fam) { const l = mergeAll(toLoad, famData(), true); dropLoad(); adopt(l, l[0].id); famChanged(); } else { kids = toLoad; dropLoad(); useKid(0); saveKids(); } openKids(); };
 
 /* ---------- IMAGES 3D (Fluent Emoji, licence MIT) ---------- */
 const EMO = /(?:\p{RI}\p{RI}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier}|‍\p{Extended_Pictographic}️?|‍[♀♂]️?)*)/gu;
@@ -1930,7 +1943,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v14'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v15'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
