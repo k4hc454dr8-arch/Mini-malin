@@ -235,6 +235,8 @@
   .code { font: 700 30px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .04em; text-align: center; background: #e7f2ff; border-radius: 18px; padding: 14px 8px; margin: 8px 0; user-select: all; -webkit-user-select: all; }
   #famIn { display: block; width: 100%; border: 3px solid #d0e8ff; border-radius: 22px; padding: 14px 6px; font: 700 24px/1.2 ui-monospace, Menlo, monospace; color: #2b2150; background: #fff; margin-top: 12px; text-align: center; text-transform: uppercase; letter-spacing: .04em; }
   #neige { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+  .warns { width: 100%; max-width: 480px; } .warn { background: #fff4d6; color: #5c3b00; border-left: 6px solid #f08c00; border-radius: 16px; padding: 12px 14px; margin: 10px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  #sub { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 12; display: none; background: rgba(27,20,64,.94); color: #fff; border-radius: 18px; padding: 10px 14px; font-size: 17px; font-weight: 600; line-height: 1.3; max-height: 24vh; overflow-y: auto; pointer-events: none; } #sub.on { display: block; }
   /* Espace parents */
   #suivi { overflow-y: auto; -webkit-overflow-scrolling: touch; } #suivi > * { flex-shrink: 0; } #suivi .wrapw { width: 100%; max-width: 480px; padding-bottom: 40px; }
   #sKids { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 8px; } #sKids button { flex: none; display: flex; align-items: center; gap: 8px; border: 3px solid transparent; background: #fff; border-radius: 20px; padding: 6px 16px 6px 10px; font: inherit; font-size: 18px; font-weight: 700; color: #2b2150; min-height: 52px; } #sKids button span { font-size: 32px; line-height: 1; } #sKids button.sel { border-color: #ff9f1c; background: #fff4e0; }
@@ -363,6 +365,7 @@
 <div class="screen" id="kids">
   <div class="logo">Mini Malins</div>
   <div class="sub">Qui joue ?</div>
+  <div class="warns"></div>
   <div class="faces" id="kidList"></div>
   <button class="btn small" id="kidSuivi">Espace parents</button>
   <button class="plain" id="kidEdit">Modifier un profil (parents)</button>
@@ -395,12 +398,14 @@
 </div>
 
 <canvas id="neige" aria-hidden="true"></canvas>
+<div id="sub" role="status"></div>
 
 <!-- ESPACE PARENTS -->
 <div class="screen" id="suivi">
   <div class="top"><button class="round" id="sClose" aria-label="Fermer">🏠</button><button class="round" id="sSet" aria-label="Réglages et code famille">⚙️</button></div>
   <div class="ltitle">Espace parents</div>
   <div class="wrapw">
+    <div class="warns"></div>
     <div id="sKids"></div>
     <div class="seg" id="sPer"><button data-v="7">7 jours</button><button data-v="30">30 jours</button></div>
     <div id="sBody"></div>
@@ -576,7 +581,8 @@ const pick = a => a[rnd(a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let noSave = false; // vrai si le téléphone refuse d'enregistrer
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); if (k === 'mm_kids') noSave = false; } catch { noSave = true; } };
 
 /* ---------- VOIX ---------- */
 const FEMALE_FR = ['audrey', 'amélie', 'amelie', 'marie', 'aurélie', 'aurelie', 'virginie', 'julie', 'céline', 'celine', 'léa', 'lea', 'denise', 'google français', 'female'];
@@ -587,8 +593,8 @@ let voices = [];
 const cfg = Object.assign({ fr: '', en: '', rate: 0.9, pitch: 1.2 }, load('mm_voice', {}));
 const saveCfg = () => store('mm_voice', cfg);
 const langList = lang => voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
-function loadVoices() { voices = HAS_TTS ? speechSynthesis.getVoices() : []; if ($('#settings').classList.contains('on')) renderSettings(); }
-if (HAS_TTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function loadVoices() { voices = HAS_TTS ? speechSynthesis.getVoices() : []; if ($('#settings').classList.contains('on')) renderSettings(); if (prof) drawWarn(); }
+if (HAS_TTS) { voices = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function findVoice(lang) {
   const list = langList(lang);
   const chosen = list.find(v => v.voiceURI === cfg[lang]); if (chosen) return chosen;
@@ -601,14 +607,24 @@ function utter(text, lang) {
   u.lang = lang === 'fr' ? 'fr-FR' : 'en-US'; u.rate = cfg.rate; u.pitch = cfg.pitch;
   return u;
 }
-let sayTok = 0, saying = [];
-const hush = () => { sayTok++; glow(); if (HAS_TTS) speechSynthesis.cancel(); };
+let sayTok = 0, saying = [], voiceOK = false, voiceBad = !HAS_TTS, voiceMiss = 0, touched = false;
+document.addEventListener('pointerdown', () => { touched = true; }, true);
+const heard = () => { voiceOK = true; voiceMiss = 0; if (voiceBad) { voiceBad = false; drawWarn(); } };
+const noFrench = () => voices.length > 0 && !langList('fr').length;
+// Avertissements pour l'adulte, sur « Qui joue ? » et dans l'espace parents ; texte écrit si la voix ne marche pas
+function warnings() { return [voiceBad ? 'La voix ne marche pas sur ce téléphone. Monte le son, ou installe une voix française dans les réglages du téléphone (« Synthèse vocale »). En attendant, les phrases sont écrites en bas.' : noFrench() ? 'Ce téléphone n\'a pas de voix française : le hibou aura un drôle d\'accent. Ajoute une voix française dans ses réglages (« Synthèse vocale »).' : '', noSave ? 'Ce téléphone n\'arrive pas à enregistrer les progrès : sa mémoire est pleine, ou la page est en navigation privée. Tout sera perdu à la fermeture.' : ''].filter(Boolean); }
+function drawWarn() { const h = warnings().map(t => `<p class="warn">${t}</p>`).join(''); document.querySelectorAll('.warns').forEach(e => { e.innerHTML = h; }); if (!voiceBad) $('#sub').classList.remove('on'); }
+const subtitle = parts => { const b = $('#sub'); if (!voiceBad) return b.classList.remove('on'); b.textContent = parts.map(p => p[0]).join(' '); b.classList.add('on'); };
+const hush = () => { sayTok++; $('#sub').classList.remove('on'); glow(); if (HAS_TTS) speechSynthesis.cancel(); };
 // Dit les phrases ; onEnd est appelé quand la voix a fini (pas si on l'a coupée)
 function speak(parts, onEnd) {
   hush(); const my = sayTok; if (typeof parts === 'string') parts = [[parts, 'fr']]; parts = (parts || []).filter(p => p[0]);
   const fin = () => { if (my === sayTok && onEnd) { const f = onEnd; onEnd = null; f(); } };
-  if (!HAS_TTS || !parts.length) return;
+  subtitle(parts); if (!HAS_TTS || !parts.length) return;
   saying = parts.map(([t, l, at]) => { const u = utter(t, l); if (at) u.onstart = () => { if (my === sayTok) at(); }; return u; }); const lastU = saying[saying.length - 1]; lastU.onend = lastU.onerror = fin;
+  const u0 = saying[0], st = u0.onstart; u0.onstart = e => { heard(); if (st) st(e); };
+  // la voix n'a pas démarré 4 secondes après la demande : deux fois de suite, on considère qu'elle ne marche pas
+  if (touched && !voiceOK) setTimeout(() => { if (my === sayTok && !voiceOK && !document.hidden && ++voiceMiss >= 2 && !voiceBad) { voiceBad = true; drawWarn(); subtitle(parts); } }, 4000);
   for (const u of saying) speechSynthesis.speak(u);
 }
 // Minuteries de la partie en cours : toutes annulées dès qu'on change d'écran
@@ -654,6 +670,7 @@ if (!Array.isArray(kids)) { // reprise de l'ancien profil unique
   const old = load('mm_profile', {});
   kids = old.name ? [Object.assign(old, { stars: load('mm_stars', 0), prog: load('mm_prog', {}) })] : [];
 }
+const MAX_KIDS = 12;
 const GAME_IDS = ['lettres', 'chiffres', 'couleurs', 'monde', 'anglais', 'heure', 'tracer', 'memoire', 'puzzle'];
 const num = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(+v) || 0));
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -664,7 +681,7 @@ const devSum = d => Math.max(0, Object.values(d).reduce((n, v) => n + v[0], 0));
 function cleanKid(o) {
   o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || AVATARS[0], list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
   const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null, guide: o.guide !== false, tuto: !!o.tuto, tips: num(o.tips), tipsP: num(o.tipsP), rid: num(o.rid), mis: num(o.mis), misDay: String(o.misDay || '').slice(0, 10), xp: 0 };
-  const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) { const half = obj(obj(o.prog)[w.g]).v3 ? 1 : 2, q = Math.min(4, Math.floor(num(w.qi) / half)); k.now = { g: w.g, n: num(w.n, 5), qi: q, good: Math.min(q, Math.floor(num(w.good) / half)) }; }
+  const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) { const half = obj(obj(o.prog)[w.g]).v3 ? 1 : 2, q = Math.min(4, Math.floor(num(w.qi) / half)); k.now = { g: w.g, n: num(w.n, 5), qi: q, good: Math.min(q, Math.floor(num(w.good) / half)) }; if (typeof w.bad === 'string') k.now.bad = w.bad.slice(0, 80); }
   for (const g of GAME_IDS) {
     const p = obj(o.prog)[g], st = obj(o.stats)[g], w = obj(o.wsLv)[g];
     if (p && typeof p === 'object') { const best = {}; for (let n = 1; n <= 5; n++) { const b = obj(p.best)[n]; if (b != null) best[n] = Math.min(5, p.v3 ? num(b) : Math.floor((p.v2 ? num(b) : Math.round(num(b) / 2)) / 2)); } // anciens scores sur 20 ou sur 10 → sur 5
@@ -953,15 +970,17 @@ $('#openShop').onclick = openShop;
 $('#shopBack').onclick = () => homeBtn();
 
 /* ---------- VERROU PARENTS ---------- */
-let gateOK = 0, gateCb = null, gateAns = 0;
+let parentOpen = false, gateCb = null, gateAns = 0, gateBad = 0, gateWait = 0; // ouvert seulement tant que l'adulte reste dans l'espace parents
+const PARENT_SCR = ['suivi', 'settings', 'famille', 'profile'];
 function parentGate(cb) {
-  if (Date.now() - gateOK < 5 * 60e3) return cb();
+  if (parentOpen) return cb();
   const a = 6 + rnd(4), b = 6 + rnd(4); gateAns = a * b; gateCb = cb; hush();
-  $('#gateQ').textContent = `${a} × ${b} = ?`; $('#gateIn').value = ''; $('#gateErr').textContent = '';
+  $('#gateQ').textContent = `${a} × ${b} = ?`; $('#gateIn').value = ''; $('#gateErr').textContent = Date.now() < gateWait ? 'Trop d\'erreurs. Attends une minute.' : '';
   $('#gate').classList.add('on'); setTimeout(() => $('#gateIn').focus(), 120);
 }
-$('#gateOk').onclick = () => { if (+$('#gateIn').value === gateAns) { gateOK = Date.now(); $('#gate').classList.remove('on'); const c = gateCb; gateCb = null; if (c) c(); }
-  else { $('#gateErr').textContent = 'Ce n\'est pas ça. Demande à un adulte !'; $('#gateIn').value = ''; } };
+$('#gateOk').onclick = () => { if (Date.now() < gateWait) { $('#gateErr').textContent = 'Trop d\'erreurs. Attends une minute.'; return; }
+  if (+$('#gateIn').value === gateAns) { parentOpen = true; gateBad = 0; $('#gate').classList.remove('on'); const c = gateCb; gateCb = null; if (c) c(); }
+  else { if (++gateBad >= 3) { gateBad = 0; gateWait = Date.now() + 60e3; } $('#gateErr').textContent = Date.now() < gateWait ? 'Trop d\'erreurs. Attends une minute.' : 'Ce n\'est pas ça. Demande à un adulte !'; $('#gateIn').value = ''; } };
 $('#gateNo').onclick = () => { $('#gate').classList.remove('on'); gateCb = null; };
 $('#gateIn').onkeydown = e => { if (e.key === 'Enter') $('#gateOk').click(); };
 
@@ -1102,7 +1121,7 @@ const PRAISE = [n => `Bravo ${n} !`, () => G('Super, tu es trop fort !', 'Super,
 const RETRY = ['Oups ! Essaie encore.', 'Presque ! Regarde bien.', 'Pas grave, tu vas trouver !', 'Encore un petit effort !'];
 
 /* ---------- ÉCRANS ---------- */
-const show = id => { stopTimers(); stopArc(); setNudge(null); document.querySelectorAll('.screen').forEach(s => { s.classList.toggle('on', s.id === id); if (s.id === id) s.scrollTop = 0; }); if (newV) later(applyUpdate, 300); };
+const show = id => { stopTimers(); stopArc(); setNudge(null); ended = false; if (!PARENT_SCR.includes(id)) parentOpen = false; document.querySelectorAll('.screen').forEach(s => { s.classList.toggle('on', s.id === id); if (s.id === id) s.scrollTop = 0; }); if (newV) later(applyUpdate, 300); };
 function refreshHome() {
   $('#hAv').innerHTML = esc(prof.av) + accHTML(prof); $('#hName').textContent = prof.name || 'Mon profil'; $('#starCount').textContent = stars;
   document.querySelectorAll('[data-lv]').forEach(e => { const g = e.dataset.lv, p = P(g); e.textContent = `Niveau ${Math.min(p.open, LEVELS.length)}/${LEVELS.length}`; });
@@ -1144,10 +1163,10 @@ function openKids(quiet) {
 function drawKids() {
   $('#kidList').classList.toggle('edit', editing); $('#kidEdit').textContent = editing ? 'Terminé' : 'Modifier un profil (parents)';
   $('#kidList').innerHTML = kids.map((k, i) => `<button class="face-b" data-i="${i}"><span class="fa">${esc(k.av)}${accHTML(k)}</span><span class="fn">${esc(k.name)}</span><span class="fs">${editing ? 'Modifier' : `⭐ ${num(k.stars)}`}</span></button>`).join('')
-    + '<button class="face-b new" id="addKid"><span class="fa">➕</span><span class="fn">Nouveau</span></button>';
+    + (kids.length >= MAX_KIDS ? '' : '<button class="face-b new" id="addKid"><span class="fa">➕</span><span class="fn">Nouveau</span></button>'); drawWarn();
 }
 $('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) return;
-  if (b.id === 'addKid') return openProfile(-1);
+  if (b.id === 'addKid') return parentGate(() => openProfile(-1));
   if (editing) return openProfile(+b.dataset.i);
   useKid(+b.dataset.i); enter(`Bonjour ${kid()} !`); };
 $('#kidEdit').onclick = () => { if (editing) { editing = false; drawKids(); } else parentGate(() => { editing = true; drawKids(); }); };
@@ -1172,7 +1191,8 @@ let qi = 0, good = 0, cur = null, locked = true, recent = [], won = null;
 const drawDots = q => { $('#count').innerHTML = `<div class="dots" role="img" aria-label="${q} questions faites sur ${QUESTIONS_PER_LEVEL}">${Array.from({ length: QUESTIONS_PER_LEVEL }, (_, i) => `<i class="${i < q ? 'on' : i === q ? 'now' : ''}"></i>`).join('')}</div>`; };
 function startLevel(n, from, pre) {
   if (isOver(prof)) return timeUp();
-  level = n; qi = from ? from.qi : 0; good = from ? from.good : 0; prof.now = { g: gameId, n, qi, good }; saveKids(); recent = []; cur = null; locked = true; won = null; show('game');
+  const w0 = prof.now; if (!from && w0 && w0.g === gameId && w0.n === n && !w0.qi && w0.bad) from = w0; // sorti après une erreur à la première question
+  level = n; qi = from ? from.qi : 0; good = from ? from.good : 0; prof.now = { g: gameId, n, qi, good, ...(from && from.bad ? { bad: from.bad } : {}) }; saveKids(); recent = []; cur = null; locked = true; won = null; show('game');
   $('#bar').style.width = '0'; drawDots(qi); $('#q').textContent = LEVELS[n - 1].t; $('#show').innerHTML = ''; $('#compl').textContent = ''; $('#choices').innerHTML = '';
   const intro = [[qi ? `On continue, ${kid()} ! Question ${qi + 1}.` : `${pre ? pre + ' ' : ''}Niveau ${ORD[n]}. C'est parti ${kid()} !`, 'fr']];
   if (!prof.tuto) { prof.tuto = true; saveKids(); intro.push(['Écoute bien ma question, puis touche la bonne réponse.', 'fr'], ['Pour réécouter, touche le haut-parleur, en haut.', 'fr', () => glow($('#repeat'))]); }
@@ -1187,13 +1207,16 @@ function chooseQ() {
   if (again.length && Math.random() < .5) for (let i = 0; i < 400; i++) { const c = gen(); if (again.includes(c.key)) return c; }
   let c; for (let i = 0; i < 40; i++) { c = gen(); if (!recent.slice(i < 25 ? 0 : -1).includes(c.key)) break; } return c;
 }
+// Repose la question ratée avant de sortir
+function sameQ(key) { const gen = GAMES[gameId].gen[level - 1]; for (let i = 0; i < 4000; i++) { const c = gen(); if (c.key === key) return c; } return chooseQ(); }
 function next() {
   if (qi >= QUESTIONS_PER_LEVEL) return finishLevel();
-  locked = false; cur = chooseQ(); recent.push(cur.key); if (recent.length > 3) recent.shift();
+  const bad = prof.now && prof.now.g === gameId && prof.now.n === level && prof.now.qi === qi ? prof.now.bad : '';
+  locked = false; cur = bad ? sameQ(bad) : chooseQ(); recent.push(cur.key); if (recent.length > 3) recent.shift();
   $('#bar').style.width = (qi / QUESTIONS_PER_LEVEL * 100) + '%';
   drawDots(qi);
   $('#q').textContent = cur.q; $('#show').innerHTML = cur.show || ''; $('#compl').textContent = ''; $('#compl').classList.remove('help'); $('#game').scrollTop = 0;
-  const box = $('#choices'); box.innerHTML = ''; let first = true, errors = 0, erred = false;
+  const box = $('#choices'); box.innerHTML = ''; let first = !bad, errors = 0, erred = !!bad;
   cur.opts.forEach(o => {
     const b = document.createElement('button'); b.className = 'choice' + (o.wide ? ' wide' : ''); b.innerHTML = o.html; if (o.ok) b.dataset.ok = 1;
     b.onclick = () => {
@@ -1214,7 +1237,7 @@ function next() {
         drawDots(qi);
         speakThen([[praise, 'fr'], ...ex, ...(qi === 2 ? [[tipPlay(), 'fr']] : qi === QUESTIONS_PER_LEVEL - 1 ? [['Attention, dernière question !', 'fr']] : [])], 2200, next);
       } else {
-        logWrong(gameId, cur.opts, o, !erred); erred = true; first = false; errors++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        if (prof.now) prof.now.bad = cur.key; logWrong(gameId, cur.opts, o, !erred); erred = true; first = false; errors++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
         if (errors >= 2) { // deux erreurs : on explique, puis la bonne réponse brille
           const h = typeof cur.help === 'string' ? [[cur.help, 'fr']] : cur.help; box.querySelector('[data-ok]').classList.add('hint');
           $('#compl').classList.add('help'); $('#compl').textContent = h.map(p => p[0]).join(' ');
@@ -1442,7 +1465,7 @@ $('#gPet').onclick = openPet;
 // Retour : d'abord l'écran d'avant, puis « tu veux arrêter ? »
 $('#gBack').onclick = () => { if (askNow.back) return askNow.back(); ask('', 'Tu veux arrêter de jouer ?', [{ em: '🎈', t: 'Je continue', say: 'continuer à jouer', c: 1, go: () => guideNext('Chouette !') }, { em: '👋', t: "J'ai fini", say: 'dire au revoir', c: 3, go: guideBye }], () => guideNext()); };
 $('#gParents').onclick = () => openSuivi(kids.indexOf(prof), 'guide');
-$('#allGames').onclick = () => { guided = false; goHome(); speak('Touche le jeu que tu veux !'); };
+$('#allGames').onclick = () => { if (setBack) backToPlayer(); guided = false; goHome(); speak('Touche le jeu que tu veux !'); };
 $('#goGuide').onclick = () => { guided = true; guideMenu(`Me revoilà, ${kid()} !`); };
 
 const arcOpen = () => ARC.filter(a => levelsDone() >= a.need);
@@ -1536,18 +1559,19 @@ function openPet() { const p = petNow(), f = p.a[1].startsWith('une'), il = f ? 
   if (done.length > 1) $('#scText').append(document.createElement('br'), done.join(' ')); }
 
 /* ---------- LES HISTOIRES : l'enfant est le héros et choisit la suite ---------- */
-const firstLetter = () => { const c = (prof.name || 'A').normalize('NFD').replace(/[^a-zA-Z]/g, '')[0]; return (c || 'A').toUpperCase(); };
+// null si le prénom n'est pas écrit avec notre alphabet
+const firstLetter = () => { const c = (prof.name.match(/\p{L}/u) || [''])[0].toUpperCase().replace('Œ', 'O').replace('Æ', 'A').normalize('NFD')[0] || ''; return /^[A-Z]$/.test(c) ? c : null; };
 const story = (sc1, map) => { const go = id => () => { const S = map[id](go); if (id === sc1) S.say = [['Voici comment on joue. Écoute l\'histoire. Quand je te pose une question, touche une image, et l\'histoire continue !', 'fr'], ...asParts(S.say)]; scene(S); }; go(sc1)(); };
 const letterOpts = L => shuffle([L, ...others(Object.keys(LETTERS), L)]).map(k => ({ e: `<b class="big">${k}</b>`, ok: k === L }));
 const STORIES = [
-  { em: '🎩', t: 'La forêt', say: 'le chapeau magique', play() { const K = kid(), H = prof.av, n = 3 + rnd(3), L = firstLetter(); story('a', {
+  { em: '🎩', t: 'La forêt', say: 'le chapeau magique', play() { const K = kid(), H = prof.av, n = 3 + rnd(3), L0 = firstLetter(), L = L0 || 'M', who = L0 ? prof.name : 'Malin'; story('a', {
     a: go => ({ bg: 'foret', art: [H, '🌳', '🦉'], text: 'Le chapeau magique', say: `Il était une fois, ${K}, qui arrive dans une grande forêt. Oh non ! J'ai perdu mon chapeau magique ! Tu m'aides à le retrouver ?`, opts: [{ e: '👍', t: 'Oui !', say: 'le pouce', go: go('b') }] }),
     b: go => ({ bg: 'foret', art: Array(n).fill('🪵'), text: 'Combien de morceaux de bois ?', say: 'Le pont est cassé ! Compte les morceaux de bois pour le réparer. Combien y en a-t-il ?', opts: numOpts(n), clue: `Compte avec moi : ${countTo(1, n)}.`, good: `Oui, ${n} ! Le pont est réparé, on peut passer !`, go: go('c') }),
     c: go => ({ bg: 'foret', art: [H, '❓'], text: 'Quel chemin ?', say: 'De l\'autre côté, il y a deux chemins. Tu passes par où ?', read: true, opts: [{ e: '🌊', t: 'La rivière', say: 'par la rivière', good: 'Splash ! On saute de pierre en pierre.', go: go('d1') }, { e: '⛰️', t: 'La grotte', say: 'par la grotte', good: 'Ouh ouh ! Il y a de l\'écho.', go: go('d2') }] }),
     d1: go => ({ bg: 'eau', art: [H, '🌊'], text: 'Où est la grenouille ?', say: 'Coâ, coâ ! Une grenouille connaît le chemin. Où est-elle ?', opts: right('🐸', ['🐢', '🐟']), clue: 'La grenouille est verte, avec de gros yeux.', good: 'La voilà ! Elle nous montre le chemin.', go: go('e') }),
     d2: go => ({ bg: 'nuit', art: [H, '🦇'], text: 'Il fait tout noir !', say: 'Il fait tout noir dans la grotte. De quoi as-tu besoin pour y voir ?', opts: right('🔦', ['🍌', '⚽']), clue: 'C\'est un objet qui fait de la lumière.', good: 'Clic ! La lampe éclaire tout. On avance !', go: go('e') }),
     e: go => ({ bg: 'foret', art: ['🐰', '💧'], text: 'Le petit lapin pleure', say: 'Un petit lapin pleure. Il a perdu sa maman. Que fais-tu ?', read: true, opts: [{ e: '🤗', t: 'Je le console', say: 'tu le consoles' }, { e: '🚶', t: 'Je m\'en vais', say: 'tu t\'en vais', ok: false, re: 'Il est tout seul et il a peur. Et si on l\'aidait ?' }], clue: 'Quand quelqu\'un est triste, un câlin fait du bien.', good: `Tu as bon cœur, ${K} ! Sa maman arrive, et elle te dit merci.`, go: go('f') }),
-    f: go => ({ bg: 'foret', art: [H, '🎁'], text: 'La lettre de ton prénom', say: `Voici un coffre fermé ! Pour l'ouvrir, touche la première lettre de ton prénom : ${prof.name}.`, opts: letterOpts(L), clue: `Ton prénom commence par la lettre ${LN[L]}.`, good: `${LN[L]}, comme ${prof.name} ! Le coffre s'ouvre !`, go: () => activityEnd(5, `Le chapeau magique est là ! Merci ${K}, tu as sauvé la forêt !`) }) }); } },
+    f: go => ({ bg: 'foret', art: [H, '🎁'], text: L0 ? 'La lettre de ton prénom' : 'La lettre M', say: L0 ? `Voici un coffre fermé ! Pour l'ouvrir, touche la première lettre de ton prénom : ${prof.name}.` : 'Voici un coffre fermé ! Pour l\'ouvrir, touche la lettre èm, comme Malin.', opts: letterOpts(L), clue: `${L0 ? 'Ton prénom commence par la lettre' : 'Cherche la lettre'} ${LN[L]}. ${LETTER_SHAPE[L]}`, good: `${LN[L]}, comme ${who} ! Le coffre s'ouvre !`, go: () => activityEnd(5, `Le chapeau magique est là ! Merci ${K}, tu as sauvé la forêt !`) }) }); } },
   { em: '🚀', t: "L'espace", say: 'le voyage dans l\'espace', play() { const K = kid(), H = prof.av, n = 4 + rnd(4), [c, hex] = pick(COLORS.slice(0, 4)); story('a', {
     a: go => ({ bg: 'ciel', art: [H, '🚀'], text: 'En route pour l\'espace !', say: `Aujourd'hui, ${K} part dans l'espace ! Pour allumer la fusée, touche le bouton ${c}.`, opts: shuffle([[c, hex], ...others(COLORS.slice(0, 4), COLORS.find(x => x[0] === c))]).map(x => ({ e: dot(x[1]), ok: x[0] === c })), clue: `La couleur ${c}, c'est comme ${COLOR_LIKE[c]}.`, good: 'Vroum ! Les moteurs sont allumés !', go: go('b') }),
     b: go => ({ bg: 'ciel', art: ['🚀'], text: '3, 2… ?', say: 'On compte à l\'envers pour décoller : trois, deux... Et après ?', opts: shuffle([1, 4, 6]).map(k => ({ e: `<b class="big">${k}</b>`, ok: k === 1 })), clue: 'Trois, deux... c\'est le plus petit : un !', good: 'Un ! Zéro ! Décollage !', go: go('c') }),
@@ -1641,7 +1665,7 @@ function mergeAll(local, remote, join) {
   const R = (Array.isArray(remote.kids) ? remote.kids : []).map(cleanKid).filter(k => k.name); gone = [...new Set([...gone, ...(Array.isArray(remote.gone) ? remote.gone : [])])].filter(x => typeof x === 'string').slice(-100);
   const out = R.filter(k => !gone.includes(k.id));
   for (const l of local) { if (gone.includes(l.id)) continue; let i = out.findIndex(r => r.id === l.id); if (i < 0 && join) i = out.findIndex(r => sameName(r, l));
-    if (i >= 0) { const id = out[i].id; out[i] = mergeKid(out[i], l); out[i].id = id; } else if (out.length < 12) out.push(l); }
+    if (i >= 0) { const id = out[i].id; out[i] = mergeKid(out[i], l); out[i].id = id; } else if (out.length < MAX_KIDS) out.push(l); }
   return out;
 }
 // Remplace les profils sans gêner l'enfant qui joue : l'enfant en cours garde sa place
@@ -1659,7 +1683,7 @@ async function famSync(keep) {
     for (let n = 0; n < 5; n++) {
       const sent = push ? JSON.stringify(famData()) : '', r = push ? await srv('ecrire', { p_code: fam.code, p_rev: fam.rev || 0, p_data: JSON.parse(sent) }, keep && sent.length < 60000) : await srv('lire', { p_code: fam.code, p_rev: fam.rev || 0 });
       if (!fam) return;
-      if (r.erreur) { famState = r.erreur === 'inconnu' ? 'Ce code famille n\'existe plus. Les progrès restent sur ce téléphone.' : 'Pas encore envoyé. Je réessaierai tout seul.'; if (r.erreur === 'inconnu') { fam.dead = true; saveFam(); } else plan(60000); return; }
+      if (r.erreur) { famState = r.erreur === 'inconnu' ? 'Ce code famille n\'existe plus. Les progrès restent sur ce téléphone.' : 'Pas encore envoyé. Je réessaierai tout seul.'; if (r.erreur === 'inconnu') { fam.dead = true; saveFam(); } else if (r.erreur === 'donnees') famState = `Impossible d'envoyer : il y a trop de profils (${MAX_KIDS} au plus). Supprimes-en un, l'envoi repartira tout seul.`; else if (r.erreur === 'plein') { famState = 'Le service est complet pour l\'instant. Les progrès restent sur ce téléphone.'; plan(3600000); } else plan(300000); return; }
       if (r.data) { const mine = editIdx < 0 || !$('#profile').classList.contains('on'); if (prof) prof.stars = stars; const l = mergeAll(kids, r.data); fam.rev = r.rev; if (mine) adopt(l); else { fam.rev = 0; saveFam(); plan(8000); return; } push = push || r.conflit; if (push) { fam.dirty = true; saveFam(); continue; } }
       else fam.rev = r.rev;
       fam.dirty = push && sent !== JSON.stringify(famData()); saveFam(); famRetry = 0; famState = 'Tout est à jour.'; if (fam.dirty) plan(3000); break;
@@ -1671,7 +1695,7 @@ const plan = ms => { clearTimeout(famT); if (fam) famT = setTimeout(famSync, ms)
 const prettyCode = c => c.replace(/(.{4})(?=.)/g, '$1-');
 async function famCreate() {
   $('#famNote').textContent = 'Je crée ton code…'; $('#famNew').disabled = true;
-  try { if (prof) prof.stars = stars; const r = await srv('creer', { p_data: famData() }); if (!r.code) { $('#famNote').textContent = r.erreur === 'trop' ? 'Trop de codes créés aujourd\'hui. Réessaie demain.' : 'Ça n\'a pas marché. Réessaie.'; return; }
+  try { if (prof) prof.stars = stars; const r = await srv('creer', { p_data: famData() }); if (!r.code) { $('#famNote').textContent = r.erreur === 'trop' ? 'Trop de codes créés aujourd\'hui. Réessaie demain.' : r.erreur === 'donnees' ? `Il y a trop de profils sur ce téléphone (${MAX_KIDS} au plus).` : r.erreur === 'plein' ? 'Le service est complet pour l\'instant. Réessaie dans quelques jours.' : 'Ça n\'a pas marché. Réessaie.'; return; }
     fam = { code: r.code, rev: r.rev, dirty: true }; saveFam(); $('#famNote').textContent = ''; famState = 'Tout est à jour.'; drawFam(); plan(500);
   } catch { $('#famNote').textContent = 'Il faut internet pour créer le code. Vérifie ta connexion et réessaie.'; } finally { $('#famNew').disabled = false; }
 }
@@ -1719,14 +1743,14 @@ function logWrong(g, opts, o, firstErr) { if (firstErr) { dayLog().er++; saveKid
 const logLevel = (g, n) => { prof.log = [...prof.log.filter(x => x[1] !== g || x[2] !== n), [dayStr(), g, n]].slice(-60); };
 
 /* Temps de jeu : compté seulement quand l'enfant joue vraiment (écran allumé, et touché depuis moins d'une minute ou voix en cours) */
-let lastTouch = Date.now(), lastTick = Date.now(), tickN = 0;
+let ended = false, lastTouch = Date.now(), lastTick = Date.now(), tickN = 0;
 document.addEventListener('pointerdown', () => { lastTouch = Date.now(); }, true);
 const PLAY_SCR = ['guide', 'scene', 'game', 'map', 'ws', 'arcade', 'arcMenu', 'shopScr', 'home', 'end'];
 const daySecs = (k, d = dayStr()) => Object.values(k.days[d] || {}).reduce((n, D) => n + D.t, 0);
 const limSecs = k => k.lim ? (k.lim + (k.ext[0] === dayStr() ? k.ext[1] : 0)) * 60 : 0;
 const isOver = (k, more = 0) => limSecs(k) > 0 && daySecs(k) >= limSecs(k) + more;
 setInterval(() => { const now = Date.now(), dt = Math.min(10, (now - lastTick) / 1000); lastTick = now; const on = document.querySelector('.screen.on');
-  if (!prof || document.hidden || !on || !PLAY_SCR.includes(on.id) || $('#gate').classList.contains('on') || (now - lastTouch > 60000 && !(HAS_TTS && speechSynthesis.speaking))) return;
+  if (!prof || ended || document.hidden || !on || !PLAY_SCR.includes(on.id) || $('#gate').classList.contains('on') || (now - lastTouch > 60000 && !(HAS_TTS && speechSynthesis.speaking))) return;
   const D = dayLog(); D.t = Math.round(D.t + dt); if (++tickN % 6 === 0) saveKids(true);
   // on laisse finir ce qui est commencé, mais pas sans fin
   if (isOver(prof, ['game', 'scene'].includes(on.id) ? 300 : on.id === 'guide' ? 0 : 90)) timeUp();
@@ -1734,7 +1758,7 @@ setInterval(() => { const now = Date.now(), dt = Math.min(10, (now - lastTick) /
 // Fin du temps choisi par le parent : au revoir en douceur, sans relance
 function timeUp() { $('#stage').classList.remove('on'); saveKids(); const K = kid();
   scene({ bg: 'nuit', art: ['🦉', '🌙'], text: 'C\'est fini pour aujourd\'hui', say: `Bravo ${K} ! Tu as très bien joué. C'est fini pour aujourd'hui, tes yeux ont besoin de repos. Va raconter à ta famille ce que tu as appris. À demain !`, opts: [{ e: '👋', t: 'Au revoir', say: 'la main pour me dire au revoir', go: () => { openKids(true); setNudge(null); } }] });
-  setNudge(null); $('#scBack').style.display = 'none'; $('#scMore').style.display = ''; }
+  setNudge(null); ended = true; $('#scBack').style.display = 'none'; $('#scMore').style.display = ''; }
 $('#scMore').onclick = () => parentGate(() => { const d = dayStr(); prof.ext = [d, (prof.ext[0] === d ? prof.ext[1] : 0) + Math.max(10, Math.ceil((daySecs(prof) - limSecs(prof)) / 60) + 10)]; saveKids(); lastTouch = Date.now(); if (guided) guideNext(`D'accord ${kid()}, encore dix minutes !`); else goHome(); });
 
 /* Calculs */
@@ -1751,10 +1775,10 @@ const ACT = { h: ['🏰', 'histoire'], d: ['🤔', 'devinettes'], j: ['🤸', 'J
 const niceDay = d => { const x = new Date(d + 'T12:00:00'), t = dayBack(0), y = dayBack(1); return d === t ? 'aujourd\'hui' : d === y ? 'hier' : x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
 
 /* Écran */
-let sk = 0, sPer = 7, sFrom = 'kids', sBars = [];
-function openSuivi(i, from) { parentGate(() => { saveKids(); sk = Math.max(0, i); sFrom = from; show('suivi'); drawSuivi(); famSync(); }); }
+let playId = '', sk = 0, sPer = 7, sFrom = 'kids', sBars = [];
+function openSuivi(i, from) { parentGate(() => { saveKids(); playId = prof ? prof.id : ''; sk = Math.max(0, i); sFrom = from; show('suivi'); drawSuivi(); famSync(); }); }
 function drawSuivi() {
-  if (!kids.length) return; sk = Math.min(sk, kids.length - 1); const k = kids[sk], N = k.name || 'Votre enfant', il = k.g === 'f' ? 'Elle' : k.g === 'm' ? 'Il' : N;
+  drawWarn(); if (!kids.length) return; sk = Math.min(sk, kids.length - 1); const k = kids[sk], N = k.name || 'Votre enfant', il = k.g === 'f' ? 'Elle' : k.g === 'm' ? 'Il' : N;
   const c = agg(k, 0, sPer - 1), p = agg(k, sPer, 2 * sPer - 1), enough = c.q >= 10 && p.q >= 10, dl = enough ? c.pct - p.pct : null, per = sPer === 7 ? 'ces 7 derniers jours' : 'ces 30 derniers jours', prev = sPer === 7 ? 'les 7 jours d\'avant' : 'les 30 jours d\'avant';
   $('#sKids').innerHTML = kids.map((x, i) => `<button class="${i === sk ? 'sel' : ''}" aria-pressed="${i === sk}" data-i="${i}"><span>${esc(x.av)}</span>${esc(x.name)}</button>`).join('');
   document.querySelectorAll('#sPer button').forEach(b => { b.classList.toggle('sel', +b.dataset.v === sPer); b.setAttribute('aria-pressed', +b.dataset.v === sPer); });
@@ -1789,7 +1813,8 @@ $('#sPer').onclick = e => { const b = e.target.closest('button'); if (b) { sPer 
 $('#sBody').onclick = e => { const b = e.target.closest('[data-b]'), l = e.target.closest('#sLim button');
   if (b) { const [d, t] = sBars[+b.dataset.b]; document.querySelectorAll('.bars button').forEach(x => x.classList.toggle('sel', x === b)); $('#sTip').textContent = `${cap(niceDay(d))} : ${t ? fmtT(t) : 'pas joué'}.`; }
   if (l) { const y = $('#suivi').scrollTop; kids[sk].lim = +l.dataset.v; kids[sk].upd = Date.now(); saveKids(); drawSuivi(); $('#suivi').scrollTop = y; } };
-$('#sClose').onclick = () => { if (sFrom === 'kids' || !prof) openKids(); else homeBtn(); };
+const backToPlayer = () => { saveKids(); const i = kids.findIndex(k => k.id === playId); if (i >= 0) useKid(i); };
+$('#sClose').onclick = () => { backToPlayer(); if (sFrom === 'kids' || !prof) openKids(); else homeBtn(); };
 $('#sSet').onclick = () => { saveKids(); useKid(sk); $('#openSettings').click(); setBack = true; };
 $('#kidSuivi').onclick = () => openSuivi(Math.max(0, kids.indexOf(prof)), 'kids');
 let setBack = false;
@@ -1808,6 +1833,18 @@ let setBack = false;
   $('#snowSeg').onclick = e => { const b = e.target.closest('button'); if (b) { on = b.dataset.v === '1'; store('mm_neige', on ? 1 : 0); seg(); go(); } };
   addEventListener('resize', go); document.addEventListener('visibilitychange', go); calm.addEventListener?.('change', go); seg(); go(); }
 
+/* ---------- BOUTON RETOUR DU TÉLÉPHONE ---------- */
+const BACK = { guide: '#gBack', scene: '#scBack', game: '#back', map: '#mapBack', ws: '#wsBack', arcade: '#arcQuit', arcMenu: '#arcBack', shopScr: '#shopBack', suivi: '#sClose', settings: '#closeSettings', famille: '#famBack', profile: '#pBack', end: '#toMap', home: '#editProfile' };
+let backArmed = false;
+const armBack = () => { if (!backArmed) { try { history.pushState({ mm: 1 }, ''); backArmed = true; } catch {} } };
+document.addEventListener('pointerup', armBack, true);
+window.addEventListener('popstate', () => { backArmed = false; const on = document.querySelector('.screen.on'), id = on && on.id;
+  if ($('#gate').classList.contains('on')) $('#gateNo').click(); else if ($('#stage').classList.contains('on')) $('#sNext').click(); else if (ended) { openKids(true); setNudge(null); }
+  else if (!id || id === 'kids' || (id === 'profile' && !kids.length)) return history.back(); // sur « Qui joue ? », on quitte pour de bon
+  else if (id === 'guide' && askNow && askNow.question.startsWith('Tu veux arrêter')) askNow.opts[askNow.opts.length - 1].go(); // deuxième retour : oui, on arrête
+  else $(BACK[id]).click();
+  armBack(); });
+
 /* Boutons */
 document.querySelectorAll('.tile[data-game]').forEach(t => t.onclick = () => openMap(t.dataset.game));
 $('#editProfile').onclick = () => openKids();
@@ -1819,7 +1856,7 @@ $('#toMap').onclick = () => { hush(); if (guided) guideNext('D\'accord, on chang
 $('#openSettings').onclick = () => parentGate(() => { show('settings'); setBack = false; renderSettings(); drawGuide(); drawFam(); $('#famNote').textContent = ''; famSync(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
 $('#closeSettings').onclick = () => { if (setBack && kids.length) { show('suivi'); drawSuivi(); } else homeBtn(); };
 const drawGuide = () => document.querySelectorAll('#guideSeg button').forEach(b => { b.classList.toggle('sel', (b.dataset.v === '1') === prof.guide); b.setAttribute('aria-pressed', (b.dataset.v === '1') === prof.guide); });
-$('#guideSeg').onclick = e => { const b = e.target.closest('button'); if (b) { prof.guide = guided = b.dataset.v === '1'; saveKids(); drawGuide(); } };
+$('#guideSeg').onclick = e => { const b = e.target.closest('button'); if (b) { prof.guide = b.dataset.v === '1'; if (!setBack || prof.id === playId) guided = prof.guide; saveKids(); drawGuide(); } };
 document.querySelectorAll('#speedSeg button').forEach(b => b.onclick = () => { cfg.rate = +b.dataset.v; saveCfg(); renderSettings(); speak('Voilà ma vitesse !'); });
 $('#rate').oninput = e => { cfg.rate = +e.target.value; saveCfg(); document.querySelectorAll('#speedSeg button').forEach(b => b.classList.toggle('sel', Math.abs(+b.dataset.v - cfg.rate) < .01)); };
 $('#rate').onchange = () => speak('Voilà ma vitesse !');
@@ -1846,7 +1883,7 @@ let toLoad = null;
 const dropLoad = () => { toLoad = null; $('#loadOk').style.display = 'none'; };
 $('#loadFile').onclick = () => { dropLoad(); $('#filePick').value = ''; $('#filePick').click(); };
 $('#filePick').onchange = async e => { const f = e.target.files[0]; if (!f) return;
-  try { if (f.size > 2e6) throw 0; const d = JSON.parse(await f.text()); if (d.app !== 'mini-malins' || !Array.isArray(d.kids)) throw 0; const l = d.kids.slice(0, 20).map(cleanKid).filter(k => k.name); if (!l.length) throw 0;
+  try { if (f.size > 2e6) throw 0; const d = JSON.parse(await f.text()); if (d.app !== 'mini-malins' || !Array.isArray(d.kids)) throw 0; const l = d.kids.slice(0, MAX_KIDS).map(cleanKid).filter(k => k.name); if (!l.length) throw 0;
     toLoad = l; $('#saveNote').textContent = `Sauvegarde trouvée : ${l.map(k => `${k.name} (${k.stars} étoiles)`).join(', ')}. ${fam ? 'Elle va être réunie avec les profils de ta famille.' : 'Elle va remplacer tous les profils de ce téléphone.'}`; $('#loadOk').style.display = '';
   } catch { $('#saveNote').textContent = 'Ce fichier n\'est pas une sauvegarde de Mini Malins. Rien n\'a changé.'; } };
 $('#loadOk').onclick = () => { if (!toLoad) return; if (fam) { const l = mergeAll(toLoad, famData(), true); dropLoad(); adopt(l, l[0].id); famChanged(); } else { kids = toLoad; dropLoad(); useKid(0); saveKids(); } openKids(); };
@@ -1893,7 +1930,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v13'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v14'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
