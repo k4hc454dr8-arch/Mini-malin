@@ -134,7 +134,7 @@
   .compl { margin-top: 8px; font-size: 22px; font-weight: 700; color: #2fb344; min-height: 28px; }
 
   /* Scène de victoire */
-  .stage { position: fixed; inset: 0; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden;
+  .stage { position: fixed; inset: 0; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center; text-align: center; overflow: hidden auto;
     background: radial-gradient(ellipse at 50% 40%, #6d3bd6 0%, #2a1065 60%, #140633 100%); color: #fff; padding: 20px; }
   .stage.on { display: flex; }
   .beam { position: absolute; top: -10%; width: 40vw; height: 90vh; background: linear-gradient(rgba(255,240,150,.55), rgba(255,240,150,0)); clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); transform-origin: top center; animation: sweep 3s ease-in-out infinite alternate; }
@@ -147,7 +147,8 @@
   .podium { width: 220px; height: 70px; margin-top: -8px; border-radius: 16px 16px 0 0; background: linear-gradient(#ffe066, #f59f00); box-shadow: inset 0 -10px 0 rgba(0,0,0,.15); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: #7a4a00; position: relative; z-index: 2; }
   .hname { font-size: clamp(40px, 13vw, 64px); font-weight: 700; margin-top: 18px; line-height: 1.05; text-shadow: 0 4px 0 #ff6b9d, 0 8px 18px rgba(0,0,0,.4); animation: hero 1s .3s cubic-bezier(.3,1.6,.5,1) both; position: relative; z-index: 2; }
   .hmsg { font-size: 23px; font-weight: 600; margin: 10px 0 20px; max-width: 360px; position: relative; z-index: 2; }
-  .stage .btn { position: relative; z-index: 2; }
+  .stage .btn { position: sticky; bottom: 12px; z-index: 3; flex-shrink: 0; }
+  @media (max-height: 600px) { .stage .podium { display: none; } .stage .crown { font-size: 34px; margin-bottom: -10px; } .stage .hero { font-size: 76px; } .stage .hname { font-size: 34px; margin-top: 6px; } .stage .hmsg { font-size: 18px; margin: 4px 0 10px; } }
   .firework { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: burst 1.2s ease-out forwards; }
   @keyframes burst { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
   img.e3d { width: 1.15em; height: 1.15em; vertical-align: -0.2em; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
@@ -583,7 +584,8 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 let noSave = false; // vrai si le téléphone refuse d'enregistrer
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); if (k === 'mm_kids') noSave = false; } catch { noSave = true; } };
+let lastKids = null; // ce que cette fenêtre a enregistré en dernier
+const store = (k, v) => { try { const s = JSON.stringify(v); localStorage.setItem(k, s); if (k === 'mm_kids') { noSave = false; lastKids = s; } } catch { noSave = true; } };
 
 /* ---------- VOIX ---------- */
 const FEMALE_FR = ['audrey', 'amélie', 'amelie', 'marie', 'aurélie', 'aurelie', 'virginie', 'julie', 'céline', 'celine', 'léa', 'lea', 'denise', 'google français', 'female'];
@@ -614,7 +616,7 @@ const heard = () => { voiceOK = true; voiceMiss = 0; if (voiceBad) { voiceBad = 
 const noFrench = () => voices.length > 0 && !langList('fr').length;
 // Avertissements pour l'adulte, sur « Qui joue ? » et dans l'espace parents ; texte écrit si la voix ne marche pas
 function warnings() { return [voiceBad ? 'La voix ne marche pas sur ce téléphone. Monte le son, ou installe une voix française dans les réglages du téléphone (« Synthèse vocale »). En attendant, les phrases sont écrites en bas.' : noFrench() ? 'Ce téléphone n\'a pas de voix française : le hibou aura un drôle d\'accent. Ajoute une voix française dans ses réglages (« Synthèse vocale »).' : '', noSave ? 'Ce téléphone n\'arrive pas à enregistrer les progrès : sa mémoire est pleine, ou la page est en navigation privée. Tout sera perdu à la fermeture.' : ''].filter(Boolean); }
-function drawWarn() { const h = warnings().map(t => `<p class="warn">${t}</p>`).join(''); document.querySelectorAll('.warns').forEach(e => { e.innerHTML = h; }); if (!voiceBad) $('#sub').classList.remove('on'); }
+function drawWarn() { const h = warnings().map(t => `<p class="warn">${t}</p>`).join(''); document.querySelectorAll('.warns').forEach(e => { e.innerHTML = h; }); if (!voiceBad) $('#sub').classList.remove('on'); if (cur && $('#game').classList.contains('on')) drawQ(); }
 const subtitle = parts => { const b = $('#sub'); if (!voiceBad) return b.classList.remove('on'); b.textContent = parts.map(p => p[0]).join(' '); b.classList.add('on'); };
 const hush = () => { sayTok++; $('#sub').classList.remove('on'); glow(); if (HAS_TTS) speechSynthesis.cancel(); };
 // Dit les phrases ; onEnd est appelé quand la voix a fini (pas si on l'a coupée)
@@ -1215,13 +1217,15 @@ function chooseQ() {
 }
 // Repose la question ratée avant de sortir
 function sameQ(key) { const gen = GAMES[gameId].gen[level - 1]; for (let i = 0; i < 4000; i++) { const c = gen(); if (c.key === key) return c; } return chooseQ(); }
+// Sans voix, la question entière est écrite, sinon personne ne pourrait savoir quoi chercher
+const drawQ = () => { $('#q').textContent = voiceBad && /^(Où est l|Syllabe|Petit)/.test(cur.label || '') ? cur.label : cur.q; };
 function next() {
   if (qi >= QUESTIONS_PER_LEVEL) return finishLevel();
   const bad = prof.now && prof.now.g === gameId && prof.now.n === level && prof.now.qi === qi ? prof.now.bad : '';
   locked = false; cur = bad ? sameQ(bad) : chooseQ(); recent.push(cur.key); if (recent.length > 3) recent.shift();
   $('#bar').style.width = (qi / QUESTIONS_PER_LEVEL * 100) + '%';
   drawDots(qi);
-  $('#q').textContent = cur.q; $('#show').innerHTML = cur.show || ''; $('#compl').textContent = ''; $('#compl').classList.remove('help'); $('#game').scrollTop = 0;
+  drawQ(); $('#show').innerHTML = cur.show || ''; $('#compl').textContent = ''; $('#compl').classList.remove('help'); $('#game').scrollTop = 0;
   const box = $('#choices'); box.innerHTML = ''; let first = !bad, errors = 0, erred = !!bad;
   cur.opts.forEach(o => {
     const b = document.createElement('button'); b.className = 'choice' + (o.wide ? ' wide' : ''); b.innerHTML = o.html; if (o.ok) b.dataset.ok = 1;
@@ -1647,7 +1651,10 @@ async function srv(f, body, keep) {
   try { const r = await fetch(SRV + f, { method: 'POST', headers: { apikey: SRV_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal, keepalive: !!keep, cache: 'no-store' });
     if (!r.ok) throw new Error('serveur'); return await r.json(); } finally { clearTimeout(t); }
 }
-const famData = () => { let D = { v: 1, kids, gone }; for (const n of [35, 14, 7]) { if (JSON.stringify(D).length < 95000) break; D = { v: 1, gone, kids: kids.map(k => ({ ...k, days: Object.fromEntries(Object.entries(k.days).sort().slice(-n)) })) }; } return D; }; // jamais trop lourd à envoyer
+const weight = o => { const s = JSON.stringify(o); return new Blob([s]).size + (s.match(/[:,]/g) || []).length; }; // le serveur compte en octets et ajoute des espaces
+const famData = () => { const few = (o, n, i) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1][i] - a[1][i]).slice(0, n)); let D = { v: 1, kids, gone };
+  for (const [n, m] of [[35, 60], [14, 40], [7, 20], [7, 8], [3, 4], [2, 0]]) { if (weight(D) < 110000) break;
+    D = { v: 1, gone, kids: kids.map(k => ({ ...k, days: Object.fromEntries(Object.entries(k.days).sort().slice(-n)), hard: few(k.hard, m, 2), conf: few(k.conf, m, 1), log: m ? k.log.slice(-m) : [], redo: m > 20 ? k.redo : {}, stats: Object.fromEntries(Object.entries(k.stats).map(([g, s]) => [g, { ...s, miss: {} }])) })) }; } return D; }; // jamais trop lourd à envoyer : étoiles, objets et niveaux partent toujours
 // Réunit deux versions du même enfant : le meilleur niveau, toutes les étoiles gagnées, rien n'est perdu
 function mergeKid(a, b) {
   const [n, o] = a.act >= b.act ? [a, b] : [b, a], id = a.upd >= b.upd ? a : b, k = cleanKid(n);
@@ -1730,6 +1737,11 @@ $('#famCopy').onclick = async () => { try { await navigator.clipboard.writeText(
 const armed = (b, label, sure, fn) => { let t = 0; const off = () => { clearTimeout(t); t = 0; b.textContent = label; b.classList.remove('arm'); }; b.onclick = () => { if (!t) { b.textContent = sure; b.classList.add('arm'); t = setTimeout(off, 8000); return; } off(); fn(); }; };
 armed($('#famLeave'), 'Retirer ce téléphone', 'Oui, retirer ce téléphone', () => { fam = null; clearTimeout(famT); saveFam(); drawFam(); $('#famNote').textContent = 'Téléphone retiré. Les enfants restent ici, mais ne sont plus reliés aux autres téléphones.'; });
 armed($('#famDel'), 'Tout effacer d\'internet', 'Oui, effacer d\'internet', async () => { try { const r = await srv('supprimer', { p_code: fam.code }); if (r.ok || r.erreur === 'inconnu') { fam = null; clearTimeout(famT); saveFam(); drawFam(); $('#famNote').textContent = 'C\'est effacé d\'internet. Les progrès restent sur chaque téléphone.'; } else $('#famState').textContent = 'Pas effacé. Réessaie plus tard.'; } catch { $('#famState').textContent = 'Il faut internet pour effacer. Rien n\'a été effacé.'; } });
+// Le jeu est ouvert dans deux fenêtres : on reprend ce que l'autre a gardé, au lieu de l'effacer
+const reread = () => { let s = null; try { s = localStorage.getItem('mm_kids'); } catch { return; } if (!s || noSave || s === lastKids) return; const l = load('mm_kids', null); if (!Array.isArray(l)) return;
+  fam = load('mm_fam', null); if (!fam || typeof fam.code !== 'string') fam = null; const g = load('mm_gone', []); gone = Array.isArray(g) ? g : []; adopt(l.map(cleanKid)); if (editIdx >= 0 && $('#profile').classList.contains('on') && kids.length) openKids(true); };
+window.addEventListener('storage', e => { if (e.key === 'mm_kids') reread(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reread(); else if (prof) saveKids(true); }); window.addEventListener('pageshow', reread); window.addEventListener('focus', reread);
 document.addEventListener('visibilitychange', () => { if (!fam) return; if (document.hidden) { if (fam.dirty) famSync(true); } else famSync(); });
 window.addEventListener('online', () => famSync());
 
@@ -1943,7 +1955,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v15'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v16'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
