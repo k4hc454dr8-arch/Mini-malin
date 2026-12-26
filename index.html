@@ -387,6 +387,9 @@
   #neige { z-index: 0; } .who { font-family: inherit; } .owl p, .sub, .question, .ltitle { text-wrap: balance; }
   .lvl:nth-child(even) { margin-left: 16px; } .lvl:nth-child(odd) { margin-right: 16px; }
   .face-b.new { grid-column: 1 / -1; width: 100%; max-width: none; min-height: 60px; flex-direction: row; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px; } .face-b.new .fa { font-size: 30px; line-height: 1; }
+  @media (orientation: landscape) and (max-height: 520px) { /* téléphone couché : le héros à gauche, le texte et le bouton à droite */
+    .stage.on { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,1.3fr); grid-template-rows: auto auto auto; align-content: center; align-content: safe center; justify-items: center; align-items: center; column-gap: 12px; padding: 10px 16px; }
+    .stage .crown { grid-area: 1 / 1; align-self: end; } .stage #sAv { grid-area: 2 / 1; align-self: start; } .stage #sAcc { grid-area: 3 / 1; } .stage .hname { grid-area: 1 / 2; margin-top: 0; font-size: 32px; } .stage #sMsg { grid-area: 2 / 2; max-width: 440px; margin: 4px 0 8px; } .stage .btn { grid-area: 3 / 2; position: relative; bottom: auto; } .stage .tip { margin: 8px 0 0; } }
   .stage .hero { white-space: nowrap; }   .stage .tip { flex-shrink: 0; margin-bottom: 14px; } @media (max-height: 740px) { .stage .podium { display: none; } }
   .bar-top { width: 100%; max-width: 480px; justify-content: center; } .bar-top > * { flex-shrink: 0; } .bar-top .who { flex: 0 1 auto; min-width: 0; } #hName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   @media (max-width: 374px) { .hud { gap: 6px; } .hbtn { font-size: 14px; padding: 0 8px; } .face-b .fn { font-size: 19px; } .bar-top { gap: 7px; } .who, .stars { font-size: 17px; } }
@@ -719,15 +722,36 @@ const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* ---------- APPLI (Capacitor) : tout ceci ne sert que dans l'appli emballée ; sur le site, CAP vaut null et rien ne change ---------- */
+const CAP = (c => c && c.isNativePlatform && c.isNativePlatform() ? c : null)(window.Capacitor), IOS_APP = !!CAP && CAP.getPlatform() === 'ios';
+const plug = n => { if (!CAP || (CAP.PluginHeaders && !CAP.PluginHeaders.some(h => h.name === n))) return null; return (CAP.Plugins || {})[n] || (CAP.registerPlugin ? CAP.registerPlugin(n) : null); };
+let mirror = () => {}; // dans l'appli : garde une copie des progrès dans la mémoire du téléphone (voir plus bas)
+let skew = 0; // écart entre l'heure du téléphone et la vraie heure, quand la date du téléphone a été changée
+const realNow = () => new Date(Date.now() + skew);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 let noSave = false; // vrai si le téléphone refuse d'enregistrer
 let lastKids = null; // ce que cette fenêtre a enregistré en dernier
-const store = (k, v) => { try { const s = JSON.stringify(v); localStorage.setItem(k, s); if (k === 'mm_kids') { noSave = false; lastKids = s; } } catch { noSave = true; } };
+const store = (k, v) => { try { const s = JSON.stringify(v); localStorage.setItem(k, s); if (k === 'mm_kids') { noSave = false; lastKids = s; } } catch { noSave = true; } mirror(); };
 
 /* ---------- VOIX ---------- */
 const FEMALE_FR = ['audrey', 'amélie', 'amelie', 'marie', 'aurélie', 'aurelie', 'virginie', 'julie', 'céline', 'celine', 'léa', 'lea', 'denise', 'google français', 'female'];
 const FEMALE_EN = ['samantha', 'karen', 'tessa', 'moira', 'serena', 'kate', 'allison', 'ava', 'susan', 'zira', 'google us english', 'google uk english female', 'female'];
 const MALE = ['thomas', 'daniel', 'nicolas', 'fred', 'alex', 'paul', 'male'];
+// Dans l'appli Android, le navigateur n'a pas de voix : on parle avec celle du téléphone, sous la même forme, pour que le reste du jeu ne change pas
+if (CAP && !IOS_APP && plug('TextToSpeech')) {
+  const T = plug('TextToSpeech'); let list = [], q = [], now = null, tok = 0, used = false;
+  const S = { speaking: false, onvoiceschanged: null, getVoices: () => list, speak(u) { q.push(u); S.speaking = true; run(); }, cancel() { tok++; q = []; now = null; S.speaking = false; if (used) { used = false; T.stop().catch(() => {}); } } };
+  const run = () => { if (now) return; const u = now = q.shift(); if (!u) { now = null; S.speaking = false; return; }
+    const my = tok; let end = false, on = false, tries = 0, t1 = 0, t2 = 0;
+    const stop = (f, bad) => { if (end) return; end = true; clearTimeout(t1); clearTimeout(t2); if (my !== tok) return; if (!bad && !on && u.onstart) u.onstart({}); if (my !== tok) return; now = null; if (!q.length) S.speaking = false; if (f) f({}); if (my === tok) run(); };
+    const go = () => { if (my !== tok || end) return; used = true; const o = { text: u.text, lang: u.lang, rate: u.rate, pitch: u.pitch, volume: 1, queueStrategy: 0 }; if (u.voice && u.voice.index >= 0) o.voice = u.voice.index;
+      t1 = setTimeout(() => { if (my === tok && !end) { on = true; if (u.onstart) u.onstart({}); } }, 250); // le module ne prévient pas quand il commence : sans refus tout de suite, il parle
+      T.speak(o).then(() => stop(u.onend), () => { clearTimeout(t1); if (my === tok && !end && tries++ < 6) setTimeout(go, 400); else stop(u.onerror, true); }); }; // au lancement, la voix met un instant à être prête
+    t2 = setTimeout(() => stop(u.onend, true), 8000 + u.text.length * 200 / (u.rate || 1)); go(); };
+  const names = (n = 0) => T.getSupportedVoices().then(r => { const seen = {}, l = (r && r.voices || []).map((v, index) => { const g = String(v.lang).slice(0, 2).toLowerCase(); if (v.localService !== false) seen[g] = (seen[g] || 0) + 1; return { name: 'Voix ' + (seen[g] || 1), lang: String(v.lang), voiceURI: String(v.voiceURI), localService: v.localService !== false, index }; });
+    if (!l.length) throw 0; list = l; if (S.onvoiceschanged) S.onvoiceschanged(); }).catch(() => { if (n < 20) setTimeout(() => names(n + 1), 500); });
+  Object.defineProperty(window, 'speechSynthesis', { value: S, configurable: true }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = String(t); } }; names();
+}
 const HAS_TTS = 'speechSynthesis' in window;
 let voices = [];
 const cfg = Object.assign({ fr: '', en: '', rate: 0.9, pitch: 1.2 }, load('mm_voice', {}));
@@ -848,8 +872,11 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 
 let DEV = load('mm_dev', ''); if (!/^[a-z0-9]{8,32}$/.test(DEV)) { DEV = newId(); store('mm_dev', DEV); }
 const devRaw = d => Object.values(d).reduce((n, v) => n + v[0], 0);
 // Remet un profil au propre : sert au démarrage et quand on reprend une sauvegarde
+// Nouveautés d'une version plus récente (avatar, réglage) : gardées telles quelles au lieu d'être effacées
+const newAv = v => typeof v === 'string' && v.length <= 24 && /^(?=.*\p{Extended_Pictographic})[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f♀♂]+$/u.test(v);
+const keepNew = (k, ...from) => { let room = 600; for (const o of from) for (const f of Object.keys(o)) { if (f in k || !/^[a-z]\w{0,15}$/i.test(f)) continue; const w = JSON.stringify(o[f]); if (w === undefined || (room -= w.length + f.length) < 0) return k; k[f] = JSON.parse(w); } return k; };
 function cleanKid(o) {
-  o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || AVATARS[0], list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
+  o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || (newAv(o.av) ? [o.av, /^[\p{L} '’-]{1,24}$/u.test(o.hero) ? o.hero : AVATARS[0][1]] : AVATARS[0]), list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
   const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null, guide: o.guide !== false, tuto: !!o.tuto, tips: num(o.tips), tipsP: num(o.tipsP), rid: num(o.rid), mis: num(o.mis), misDay: String(o.misDay || '').slice(0, 10), xp: 0 };
   const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) { const half = obj(obj(o.prog)[w.g]).v3 ? 1 : 2, q = Math.min(4, Math.floor(num(w.qi) / half)); k.now = { g: w.g, n: num(w.n, 5), qi: q, good: Math.min(q, Math.floor(num(w.good) / half)) }; if (typeof w.bad === 'string') k.now.bad = w.bad.slice(0, 80); }
   for (const g of GAME_IDS) {
@@ -878,7 +905,7 @@ function cleanKid(o) {
   for (const [d, v] of Object.entries(obj(o.dev)).slice(0, 40)) if (/^[a-z0-9]{8,32}$/.test(d) && Array.isArray(v)) k.dev[d] = [Math.max(-1e6, Math.min(1e6, Math.floor(+v[0]) || 0)), num(v[1], 9e15)];
   if (!Object.keys(k.dev).length) k.dev = { [DEV]: [k.stars, 1] }; else if (o.stars == null) k.stars = Math.max(0, base(k));
   k.xp = o.xp != null ? num(o.xp) : Math.min(6, Object.values(k.prog).reduce((n, p) => n + Object.values(p.best).filter(b => b >= 4).length, 0));
-  return k;
+  return keepNew(k, o);
 }
 kids = kids.map(cleanKid);
 let prof = null, stars = 0, prog = {}; // prog = { lettres: { open: 1, best: { 1: 18 } } }
@@ -1360,7 +1387,10 @@ function drawKids() {
 $('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) return;
   if (b.id === 'addKid') return parentGate(() => openProfile(-1));
   if (editing) return openProfile(+b.dataset.i);
-  useKid(+b.dataset.i); enter(`Bonjour ${kid()} !`); };
+  const k = kids[+b.dataset.i], go = () => { useKid(kids.indexOf(k)); enter(`Bonjour ${kid()} !`); }, f = obj(load('mm_fini', null)), okd = Array.isArray(f.ok) ? f.ok : [];
+  // un enfant vient d'atteindre sa limite : un adulte confirme, une fois par jour, que c'est bien un autre enfant qui joue
+  if (f.d === dayStr() && f.id !== k.id && !okd.includes(k.id) && !isOver(k) && kids.some(x => x.id === f.id && isOver(x))) { parentGate(() => { store('mm_fini', { d: f.d, id: f.id, ok: [...okd, k.id] }); go(); }); return speak('Demande à un adulte pour changer de joueur.'); }
+  go(); };
 $('#kidEdit').onclick = () => { if (editing) { editing = false; parentOpen = false; drawKids(); } else parentGate(() => { editing = true; drawKids(); }); };
 $('#pBack').onclick = () => { if (kids.length) openKids(); };
 $('#pDel').onclick = () => { if (!delArmed) { parentGate(() => { delArmed = true; $('#pDel').textContent = 'Touche encore pour confirmer'; }); return; }
@@ -1756,7 +1786,7 @@ $('#scBack').onclick = () => { const S = sc; ask('', 'Tu veux arrêter ?', [{ em
 const right = (e, l) => shuffle([{ e, }, ...l.map(x => ({ e: x, ok: false }))]);
 const numOpts = n => shuffle([n, ...numsAround(n, 1, 9)]).map(k => ({ e: `<b class="big">${k}</b>`, ok: k === n }));
 // Fin d'une activité : étoiles, l'animal grandit, un conseil, puis on repart sur une question
-function activityEnd(n, msg, type = 'h') { stars += n; logAct(type); const p = petGrow(), t = tipLife(); saveKids(); sndWin(); cheer();
+function activityEnd(n, msg, type = 'h') { if (type === 'h') noteTale(''); stars += n; logAct(type); const p = petGrow(), t = tipLife(); saveKids(); sndWin(); cheer();
   scene({ bg: 'fete', art: [prof.av, '⭐', petNow().em], text: `Bravo ! +${n} ⭐`, say: `${msg} Tu gagnes ${n} étoiles ! ${p} ${tipSay(t)}`, opts: [{ e: '👍', t: 'Continuer', say: 'le pouce', go: () => guideNext('Super !') }] }); }
 
 /* ---------- L'ANIMAL : il grandit quand l'enfant apprend, et n'est jamais triste ni malade ---------- */
@@ -1774,7 +1804,11 @@ function openPet() { const p = petNow(), f = p.a[1].startsWith('une'), il = f ? 
 /* ---------- LES HISTOIRES : l'enfant est le héros et choisit la suite ---------- */
 // null si le prénom n'est pas écrit avec notre alphabet
 const firstLetter = () => { const c = (prof.name.match(/\p{L}/u) || [''])[0].toUpperCase().replace('Œ', 'O').replace('Æ', 'A').normalize('NFD')[0] || ''; return /^[A-Z]$/.test(c) ? c : null; };
-const story = (sc1, map) => { const go = id => () => { const S = map[id](go); if (id === sc1) S.say = [['Voici comment on joue. Écoute l\'histoire. Quand je te pose une question, touche une image, et l\'histoire continue !', 'fr'], ...asParts(S.say)]; scene(S); }; go(sc1)(); };
+// Histoire quittée en route : on retient la page, sur ce téléphone, jusqu'à la fin de l'histoire
+let tale = ''; const talePage = () => { const h = obj(load('mm_hist', null))[prof.id]; return Array.isArray(h) ? h : []; };
+const noteTale = (t, id) => { const h = obj(load('mm_hist', null)), n = {}; for (const k of kids) if (Array.isArray(h[k.id])) n[k.id] = h[k.id]; if (t) n[prof.id] = [t, id]; else delete n[prof.id]; store('mm_hist', n); };
+const story = (sc1, map) => { const T = tale, [t0, p0] = T ? talePage() : []; tale = ''; const back = t0 === T && p0 !== sc1 && Object.hasOwn(map, p0) ? p0 : '';
+  const go = id => () => { const S = map[id](go); if (T) noteTale(T, id); if (back && id === back && !go.said) { go.said = 1; S.say = [['On reprend l\'histoire où tu étais !', 'fr'], ...asParts(S.say)]; } if (id === sc1) S.say = [['Voici comment on joue. Écoute l\'histoire. Quand je te pose une question, touche une image, et l\'histoire continue !', 'fr'], ...asParts(S.say)]; scene(S); }; go(back || sc1)(); };
 const letterOpts = L => shuffle([L, ...others(Object.keys(LETTERS), L)]).map(k => ({ e: `<b class="big">${k}</b>`, ok: k === L }));
 const STORIES = [
   { em: '🎩', t: 'La forêt', say: 'le chapeau magique', play() { const K = kid(), H = prof.av, n = 3 + rnd(3), L0 = firstLetter(), L = L0 || 'M', who = L0 ? prof.name : 'Malin'; story('a', {
@@ -1808,7 +1842,7 @@ const STORIES = [
     d: go => ({ bg: 'pre', art: ['🐼', '💧'], text: 'Panda est tombé', say: 'Aïe ! Le panda de l\'autre équipe est tombé. Que fais-tu ?', read: true, opts: shuffle([{ e: '🤝', t: 'Je l\'aide', say: 'tu l\'aides à se relever' }, { e: '😆', t: 'Je me moque', say: 'tu te moques', ok: false, re: 'S\'il se moquait de toi, tu serais triste. Trouve mieux !' }]), clue: 'Un vrai champion tend la main.', good: 'Bravo ! Tout le public t\'applaudit.', go: go('e') }),
     e: go => ({ bg: 'pre', art: Array(n).fill('⚽'), text: 'Combien de buts ?', say: 'Le match est fini ! Compte les ballons : combien de buts as-tu marqués ?', opts: numOpts(n), clue: `Compte avec moi : ${countTo(1, n)}.`, good: `${n} buts ! Incroyable !`, go: () => activityEnd(5, `Tu as gagné la coupe, ${K} ! Et tu as été très gentil avec les autres.`.replace('gentil', G('gentil', 'gentille', 'sympa'))) }) }); } }
 ];
-const askStory = () => ask('J\'adore les histoires ! C\'est toi le héros.', 'Tu veux quelle histoire ?', STORIES.map(s => ({ em: s.em, t: s.t, say: s.say, rule: s.t, go: () => s.play() })));
+const askStory = () => ask('J\'adore les histoires ! C\'est toi le héros.', 'Tu veux quelle histoire ?', STORIES.map(s => ({ em: s.em, t: s.t, say: s.say, rule: s.t, go: () => { tale = s.t; s.play(); tale = ''; } })));
 
 /* ---------- LES DEVINETTES ---------- */
 const RIDDLES = [
@@ -1837,7 +1871,7 @@ function playJacques() { const l = shuffle(MOVES).slice(0, 5), trap = 1 + rnd(4)
 
 /* ---------- LA MISSION DU JOUR : loin de l'écran, une seule par jour ---------- */
 const MISSIONS = [['🔴', 'Trouve trois objets rouges dans la maison.'], ['🧸', 'Range cinq jouets à leur place.'], ['🤗', 'Va faire un gros câlin à quelqu\'un de ta famille.'], ['🎨', 'Fais un joli dessin, et offre-le à quelqu\'un.'], ['🪑', 'Compte toutes les chaises de la maison.'], ['🔵', 'Trouve trois objets bleus dans la maison.'], ['🧦', 'Retrouve deux chaussettes pareilles.'], ['🏗️', 'Construis une tour, la plus haute possible, avec tes jouets.'], ['💖', 'Dis à quelqu\'un pourquoi tu l\'aimes.'], ['⚪', 'Trouve trois choses toutes rondes.'], ['📖', 'Choisis un livre, et demande à quelqu\'un de te le lire.'], ['🎵', 'Chante ta chanson préférée à quelqu\'un.'], ['🛏️', 'Range ton oreiller et ton doudou sur ton lit.'], ['🟡', 'Trouve trois objets jaunes dans la maison.']];
-const today = () => new Date().toLocaleDateString('fr-CA');
+const today = () => realNow().toLocaleDateString('fr-CA');
 function playMission() { const [e, m] = MISSIONS[prof.mis % MISSIONS.length], K = kid();
   scene({ bg: 'ciel', art: ['🦉', e], text: m, say: `${K}, voici ta mission du jour. Pose le téléphone, et écoute bien. ${m} Quand tu as fini, reviens me voir et touche le pouce !`, opts: [{ e: '👍', t: 'C\'est fait !', say: 'le pouce quand c\'est fait', go: () => { prof.mis++; prof.misDay = today(); activityEnd(5, `Mission réussie, ${K} ! Montre à un adulte ce que tu as fait.`, 'm'); } }] });
   setNudge(() => speak(`${K}, n'oublie pas ta mission : ${m} Quand c'est fait, touche le pouce.`), 45000); }
@@ -1875,7 +1909,7 @@ function mergeKid(a, b) {
   k.log = [...a.log, ...b.log].filter((x, i, l) => l.findIndex(y => y[1] === x[1] && y[2] === x[2]) === i).sort((x, y) => x[0] < y[0] ? -1 : 1).slice(-60);
   if (a.ep !== b.ep) { const e = a.ep > b.ep ? a : b; k.ep = e.ep; k.prog = JSON.parse(JSON.stringify(e.prog)); k.now = e.now && { ...e.now }; k.redo = JSON.parse(JSON.stringify(e.redo)); } // niveaux remis à zéro : la remise à zéro gagne
   else for (const g of GAME_IDS) { const x = a.prog[g], y = b.prog[g]; if (!x && !y) continue; const best = {}; for (let i = 1; i <= 5; i++) { const m = Math.max(x && x.best[i] || 0, y && y.best[i] || 0); if (m) best[i] = m; } k.prog[g] = { open: Math.max(x ? x.open : 1, y ? y.open : 1), best, v3: 1 }; }
-  return k;
+  return keepNew(k, o);
 }
 const sameName = (a, b) => a.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() === b.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 // join : première liaison, on réunit aussi les enfants inscrits deux fois avec le même prénom
@@ -1971,8 +2005,8 @@ window.addEventListener('online', () => famSync());
 
 /* ---------- SUIVI : ce que l'enfant a fait, jour par jour ---------- */
 // Un jour, par téléphone : t secondes de jeu, q questions, ok du premier coup, er questions ratées d'abord, fx erreurs corrigées, g par matière [q, ok], a activités finies
-const KEEP_DAYS = 62, dayStr = (d = new Date()) => d.toLocaleDateString('fr-CA');
-const dayBack = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dayStr(d); };
+const KEEP_DAYS = 62, dayStr = (d = realNow()) => d.toLocaleDateString('fr-CA');
+const dayBack = n => { const d = realNow(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dayStr(d); };
 function dayLog() { const d = dayStr(), D = prof.days[d] = prof.days[d] || {}; return D[DEV] = D[DEV] || { t: 0, q: 0, ok: 0, er: 0, fx: 0, g: {}, a: {} }; }
 const logAct = t => { const a = dayLog().a; a[t] = (a[t] || 0) + 1; };
 function logAnswer(g, label, ok, erred) {
@@ -2003,7 +2037,7 @@ setInterval(() => { const now = Date.now(), dt = Math.min(10, (now - lastTick) /
   if (isOver(prof, ['game', 'scene', 'ws', 'arcade'].includes(on.id) ? 300 : on.id === 'guide' ? 0 : 90)) timeUp();
 }, 5000);
 // Fin du temps choisi par le parent : au revoir en douceur, sans relance
-function timeUp() { $('#stage').classList.remove('on'); saveKids(); const K = kid();
+function timeUp() { $('#stage').classList.remove('on'); saveKids(); const K = kid(); { const f = obj(load('mm_fini', null)), same = f.d === dayStr() && Array.isArray(f.ok); store('mm_fini', { d: dayStr(), id: prof.id, ok: same ? f.ok : [] }); }
   scene({ bg: 'nuit', art: ['🦉', '🌙'], text: 'C\'est fini pour aujourd\'hui', say: `Bravo ${K} ! Tu as très bien joué. C'est fini pour aujourd'hui, tes yeux ont besoin de repos. Va raconter à ta famille ce que tu as appris. À demain !`, opts: [{ e: '👋', t: 'Au revoir', say: 'la main pour me dire au revoir', go: () => { openKids(true); setNudge(null); } }] });
   setNudge(null); ended = true; $('#scBack').style.display = 'none'; $('#scMore').style.display = ''; }
 $('#scMore').onclick = () => parentGate(() => { const d = dayStr(); prof.ext = [d, (prof.ext[0] === d ? prof.ext[1] : 0) + Math.max(10, Math.ceil((daySecs(prof) - limSecs(prof)) / 60) + 10)]; saveKids(); lastTouch = Date.now(); if (guided) guideNext(`D'accord ${kid()}, encore dix minutes !`); else goHome(); });
@@ -2022,7 +2056,7 @@ const ACT = { h: ['🏰', 'histoire'], d: ['🤔', 'devinettes'], j: ['🤸', 'J
 const niceDay = d => { const x = new Date(d + 'T12:00:00'), t = dayBack(0), y = dayBack(1); return d === t ? 'aujourd\'hui' : d === y ? 'hier' : x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
 
 /* Écran */
-const SAFARI = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+const SAFARI = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches) && !CAP;
 let playId = '', sk = 0, sPer = 7, sFrom = 'kids', sBars = [];
 function openSuivi(i, from) { parentGate(() => { saveKids(); playId = prof ? prof.id : ''; sk = Math.max(0, i); sFrom = from; show('suivi'); $('#sVoice').open = false; drawVoice(); drawSuivi(); famSync(); }); }
 function drawSuivi() {
@@ -2084,14 +2118,16 @@ let setBack = false;
 /* ---------- BOUTON RETOUR DU TÉLÉPHONE ---------- */
 const BACK = { guide: '#gBack', scene: '#scBack', game: '#back', map: '#mapBack', ws: '#wsBack', arcade: '#arcQuit', arcMenu: '#arcBack', shopScr: '#shopBack', suivi: '#sClose', settings: '#closeSettings', famille: '#famBack', profile: '#pBack', protege: '#prBack', accord: '#acBack', confid: '#cfBack', deco: '#dcBack', end: '#toMap', home: '#editProfile' };
 let backArmed = false;
-const armBack = () => { if (!backArmed) { try { history.pushState({ mm: 1 }, ''); backArmed = true; } catch {} } };
+const armBack = () => { if (!CAP && !backArmed) { try { history.pushState({ mm: 1 }, ''); backArmed = true; } catch {} } };
 document.addEventListener('pointerup', armBack, true);
-window.addEventListener('popstate', () => { backArmed = false; const on = document.querySelector('.screen.on'), id = on && on.id;
+const goBack = quit => { backArmed = false; const on = document.querySelector('.screen.on'), id = on && on.id;
   if ($('#gate').classList.contains('on')) $('#gateNo').click(); else if ($('#stage').classList.contains('on')) $('#sNext').click(); else if (ended) { openKids(true); setNudge(null); }
-  else if (!id || id === 'kids' || (id === 'profile' && !kids.length)) return history.back(); // sur « Qui joue ? », on quitte pour de bon
+  else if (!id || id === 'kids' || (id === 'profile' && !kids.length)) return quit(); // sur « Qui joue ? », on quitte pour de bon
   else if (id === 'guide' && askNow && askNow.question.startsWith('Tu veux arrêter')) askNow.opts[0].go(); // deuxième retour : oui, on arrête
   else $(BACK[id]).click();
-  armBack(); });
+  armBack(); };
+window.addEventListener('popstate', () => goBack(() => history.back()));
+if (plug('App')) plug('App').addListener('backButton', () => goBack(() => plug('App').exitApp()));
 
 /* Boutons */
 document.querySelectorAll('.tile[data-game]').forEach(t => t.onclick = () => openMap(t.dataset.game));
@@ -2123,6 +2159,8 @@ const keepData = () => { try { if (navigator.storage && navigator.storage.persis
 $('#saveFile').onclick = () => saveToFile($('#saveNote'));
 async function saveToFile(note) {
   saveKids(); const name = `mini-malins-${new Date().toLocaleDateString('fr-CA')}.json`, blob = new Blob([JSON.stringify({ app: 'mini-malins', v: 1, kids })], { type: 'application/json' });
+  if (CAP) { const F = plug('Filesystem'), H = plug('Share'), no = 'La sauvegarde n\'a pas marché. Rien n\'est perdu : les progrès sont toujours dans le jeu.'; if (!F || !H) { note.textContent = no; return false; }
+    try { const w = await F.writeFile({ path: name, data: await blob.text(), directory: 'CACHE', encoding: 'utf8' }); await H.share({ files: [w.uri] }); note.textContent = 'C\'est bon si tu as choisi où garder le fichier.'; return true; } catch (e) { if (!/cancel/i.test(e && e.message)) note.textContent = no; return false; } }
   try { const f = new File([blob], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); note.textContent = 'C\'est bon si tu as choisi « Enregistrer dans Fichiers » ou un envoi.'; return true; }
   } catch (e) { if (e.name === 'AbortError') return false; }
@@ -2180,11 +2218,13 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v21'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v22'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
+// La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
+function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); skew = Math.abs(d) > 18e5 ? d : 0; }
 async function checkUpdate() {
-  if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
-  try { const r = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const m = (await r.text()).match(/VERSION = '(mini-malins-v\d+)'/);
+  if (Math.abs(Date.now() - lastCheck) < 5000) return; lastCheck = Date.now();
+  try { const r = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; trueTime(r); const m = (await r.text()).match(/VERSION = '(mini-malins-v\d+)'/);
     if (m && m[1] !== VERSION) { newV = m[1]; applyUpdate(); } } catch {} // pas d'internet : on garde la version du téléphone
 }
 // Recharge le jeu, mais jamais au milieu d'une partie : on attend le retour à un écran calme
@@ -2202,13 +2242,22 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 $('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; $('#installBtn').style.display = 'none'; };
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('#installHelp').textContent = 'Le jeu est installé sur ce téléphone. Il marche même sans internet. 👍';
 else if (/android/i.test(navigator.userAgent)) $('#installHelp').textContent = 'Sur Android : dans Chrome, touche le menu ⋮ puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».';
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if (CAP) { const b = $('#installHelp').closest('.box'); b.querySelector('h3').textContent = '📲 Le jeu'; $('#installBtn').remove(); $('#installHelp').textContent = `Version ${VERSION.split('-v')[1]}. Le jeu est dans ce téléphone et marche sans internet.`; }
+if (!CAP && 'serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   checkUpdate(); // à l'ouverture, puis chaque fois qu'on revient dans le jeu
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
   window.addEventListener('pageshow', e => { if (e.persisted) checkUpdate(); }); window.addEventListener('online', () => checkUpdate());
 }
 if (kids.length) keepData();
+// Dans l'appli : le téléphone peut vider la mémoire du navigateur s'il manque de place. On garde une copie à part, et on la reprend si tout a disparu.
+if (plug('Preferences')) { const R = plug('Preferences'), K = 'mm_copie'; let t = 0, last = '';
+  const all = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('mm_')) o[k] = localStorage.getItem(k); } return JSON.stringify(o); };
+  const put = () => { clearTimeout(t); t = 0; let v; try { v = all(); if (noSave) { const o = JSON.parse(v); o.mm_kids = JSON.stringify(kids); v = JSON.stringify(o); } } catch { return; } if (v === last) return; last = v; R.set({ key: K, value: v }).catch(() => { last = ''; }); };
+  R.get({ key: K }).then(r => { let o = {}; try { o = obj(JSON.parse(r.value)); } catch {} let l = []; try { l = JSON.parse(o.mm_kids); } catch {}
+    if (!kids.length && Array.isArray(l) && l.some(k => k && k.name)) { if (sessionStorage.getItem('mm_repris')) return; sessionStorage.setItem('mm_repris', '1'); for (const k in o) if (k.startsWith('mm_') && typeof o[k] === 'string') localStorage.setItem(k, o[k]); return location.reload(); }
+    mirror = () => { if (!t) t = setTimeout(put, 400); }; mirror(); document.addEventListener('visibilitychange', () => { if (document.hidden) put(); });
+  }).catch(() => {}); } // copie illisible : on ne l'écrase pas
 
 /* Démarrage */
 famSync();
