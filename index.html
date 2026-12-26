@@ -89,6 +89,8 @@
   .box { background: rgba(255,255,255,.94); border-radius: 26px; padding: 16px; margin-top: 14px; box-shadow: 0 7px 0 #9bd4f5; }
   .box h3 { margin: 0 0 10px; font-size: 20px; }
   .vlist { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+  #sVoice summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 18px; font-weight: 700; list-style: none; }
+  #sVoice summary::-webkit-details-marker { display: none; } #sVoice summary small { font-size: 14px; font-weight: 600; color: #1c5d99; text-align: right; } #sVoice summary small::after { content: ' ▾\FE0E'; } #sVoice[open] summary small::after { content: ' ▴\FE0E'; }
   .vopt { display: flex; align-items: center; gap: 10px; border: 2px solid #d0ebff; border-radius: 16px; padding: 10px 12px; font: inherit; font-size: 17px; background: #fff; color: #2b2150; text-align: left; min-height: 48px; }
   .vopt.sel { border-color: #3b82f6; background: #e7f2ff; font-weight: 700; }
   .vopt small { margin-left: auto; opacity: .6; font-size: 13px; }
@@ -409,6 +411,11 @@
     <div class="warns"></div>
     <div id="sKids"></div>
     <div class="seg" id="sPer"><button data-v="7">7 jours</button><button data-v="30">30 jours</button></div>
+    <details class="box" id="sVoice"><summary><span>🔊 La voix du hibou</span><small id="sVoiceNow"></small></summary>
+      <p class="note">Touche une voix pour l'écouter. La dernière touchée est gardée, pour tous les enfants de ce téléphone.</p>
+      <div class="vlist" id="sVoices"></div>
+      <h3 style="margin-top:14px">Vitesse</h3><div class="seg" id="sSpeed"><button data-v="0.7">Lente</button><button data-v="0.9">Normale</button><button data-v="1.1">Rapide</button></div>
+      <p class="note">Ces voix viennent du téléphone : la liste change d'un appareil à l'autre. La voix anglaise se choisit dans les réglages ⚙️.</p></details>
     <div id="sBody"></div>
   </div>
 </div>
@@ -597,7 +604,7 @@ const cfg = Object.assign({ fr: '', en: '', rate: 0.9, pitch: 1.2 }, load('mm_vo
 for (const [f, a, b, d] of [['rate', .5, 1.4, .9], ['pitch', .6, 1.6, 1.2]]) if (typeof cfg[f] !== 'number' || !(cfg[f] >= a && cfg[f] <= b)) cfg[f] = d;
 const saveCfg = () => store('mm_voice', cfg);
 const langList = lang => voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
-function loadVoices() { voices = HAS_TTS ? speechSynthesis.getVoices() : []; if ($('#settings').classList.contains('on')) renderSettings(); if (prof) drawWarn(); }
+function loadVoices() { voices = HAS_TTS ? speechSynthesis.getVoices() : []; if ($('#settings').classList.contains('on')) renderSettings(); if ($('#suivi').classList.contains('on')) drawVoice(); if (prof) drawWarn(); }
 if (HAS_TTS) { voices = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function findVoice(lang) {
   const list = langList(lang);
@@ -646,6 +653,21 @@ function speakThen(parts, min, fn) {
   later(go, HAS_TTS ? Math.max(min, 2000 + chars * 105 / cfg.rate) : Math.max(min, 1200 + chars * 45));
 }
 
+// Espace parents : le choix de la voix, sans passer par les réglages
+const REGION = { 'fr-fr': 'France', 'fr-ca': 'Canada', 'fr-be': 'Belgique', 'fr-ch': 'Suisse' };
+function drawVoice() {
+  const list = langList('fr'), cur = findVoice('fr'), auto = !list.some(v => v.voiceURI === cfg.fr), box = $('#sVoices'); box.innerHTML = '';
+  $('#sVoiceNow').textContent = !list.length ? 'Aucune voix française' : auto ? 'Automatique' : cur.name;
+  document.querySelectorAll('#sSpeed button').forEach(b => { const on = Math.abs(+b.dataset.v - cfg.rate) < .01; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+  if (!list.length) { box.innerHTML = '<p class="st">Ce téléphone ne propose pas de voix française. Il faut en ajouter une dans ses réglages, puis rouvrir le jeu.</p>'; return; }
+  const add = (name, small, sel, uri) => { const b = document.createElement('button'); b.className = 'vopt' + (sel ? ' sel' : ''); b.setAttribute('aria-pressed', sel); b.append(name); const s = document.createElement('small'); s.textContent = small; b.append(s);
+    b.onclick = () => { cfg.fr = uri; saveCfg(); const y = box.scrollTop; drawVoice(); box.scrollTop = y; sampleVoice(); }; box.append(b); };
+  add('Automatique', 'le jeu choisit', auto, '');
+  const isF = v => FEMALE_FR.some(w => v.name.toLowerCase().includes(w)), fr = v => /^fr[-_]fr/i.test(v.lang);
+  list.slice().sort((a, b) => fr(b) - fr(a) || isF(b) - isF(a) || a.name.localeCompare(b.name)).forEach(v => add(v.name, REGION[v.lang.replace('_', '-').toLowerCase()] || v.lang, !auto && v.voiceURI === cur.voiceURI, v.voiceURI));
+}
+const sampleVoice = () => { const k = kids[sk]; speak(`Coucou ${k ? k.say || k.name : ''} ! C'est moi, Malin le hibou. Où est la lettre bé ?`); };
+document.querySelectorAll('#sSpeed button').forEach(b => b.onclick = () => { cfg.rate = +b.dataset.v; saveCfg(); drawVoice(); sampleVoice(); });
 function renderVoiceList(lang, box) {
   const list = langList(lang); const cur = findVoice(lang);
   box.innerHTML = '';
@@ -1808,7 +1830,7 @@ const niceDay = d => { const x = new Date(d + 'T12:00:00'), t = dayBack(0), y = 
 /* Écran */
 const SAFARI = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
 let playId = '', sk = 0, sPer = 7, sFrom = 'kids', sBars = [];
-function openSuivi(i, from) { parentGate(() => { saveKids(); playId = prof ? prof.id : ''; sk = Math.max(0, i); sFrom = from; show('suivi'); drawSuivi(); famSync(); }); }
+function openSuivi(i, from) { parentGate(() => { saveKids(); playId = prof ? prof.id : ''; sk = Math.max(0, i); sFrom = from; show('suivi'); $('#sVoice').open = false; drawVoice(); drawSuivi(); famSync(); }); }
 function drawSuivi() {
   drawWarn(); if (!kids.length) return; sk = Math.min(sk, kids.length - 1); const k = kids[sk], N = k.name || 'Votre enfant', il = k.g === 'f' ? 'Elle' : k.g === 'm' ? 'Il' : N;
   const c = agg(k, 0, sPer - 1), p = agg(k, sPer, 2 * sPer - 1), enough = c.q >= 10 && p.q >= 10, dl = enough ? c.pct - p.pct : null, per = sPer === 7 ? 'ces 7 derniers jours' : 'ces 30 derniers jours', prev = sPer === 7 ? 'les 7 jours d\'avant' : 'les 30 jours d\'avant';
@@ -1846,7 +1868,7 @@ $('#sBody').onclick = e => { const b = e.target.closest('[data-b]'), l = e.targe
   if (b) { const [d, t] = sBars[+b.dataset.b]; document.querySelectorAll('.bars button').forEach(x => x.classList.toggle('sel', x === b)); $('#sTip').textContent = `${cap(niceDay(d))} : ${t ? fmtT(t) : 'pas joué'}.`; }
   if (l) { const y = $('#suivi').scrollTop; kids[sk].lim = +l.dataset.v; kids[sk].upd = Date.now(); saveKids(); drawSuivi(); $('#suivi').scrollTop = y; } };
 const backToPlayer = () => { saveKids(); const i = kids.findIndex(k => k.id === playId); if (i >= 0) useKid(i); };
-$('#sClose').onclick = () => { backToPlayer(); if (sFrom === 'kids' || !prof) openKids(); else homeBtn(); };
+$('#sClose').onclick = () => { hush(); backToPlayer(); if (sFrom === 'kids' || !prof) openKids(); else homeBtn(); };
 $('#sSet').onclick = () => { saveKids(); useKid(sk); $('#openSettings').click(); setBack = true; };
 $('#kidSuivi').onclick = () => openSuivi(Math.max(0, kids.indexOf(prof)), 'kids');
 let setBack = false;
@@ -1886,7 +1908,7 @@ $('#repeat').onclick = () => { if (cur && !locked) speak(cur.say); };
 $('#again').onclick = () => startLevel(level);
 $('#toMap').onclick = () => { hush(); if (guided) guideNext('D\'accord, on change !'); else openMap(gameId); };
 $('#openSettings').onclick = () => parentGate(() => { show('settings'); setBack = false; renderSettings(); drawGuide(); drawFam(); $('#famNote').textContent = ''; famSync(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
-$('#closeSettings').onclick = () => { if (setBack && kids.length) { show('suivi'); drawSuivi(); } else homeBtn(); };
+$('#closeSettings').onclick = () => { if (setBack && kids.length) { show('suivi'); drawVoice(); drawSuivi(); } else homeBtn(); };
 const drawGuide = () => document.querySelectorAll('#guideSeg button').forEach(b => { b.classList.toggle('sel', (b.dataset.v === '1') === prof.guide); b.setAttribute('aria-pressed', (b.dataset.v === '1') === prof.guide); });
 $('#guideSeg').onclick = e => { const b = e.target.closest('button'); if (b) { prof.guide = b.dataset.v === '1'; if (!setBack || prof.id === playId) guided = prof.guide; saveKids(); drawGuide(); } };
 document.querySelectorAll('#speedSeg button').forEach(b => b.onclick = () => { cfg.rate = +b.dataset.v; saveCfg(); renderSettings(); speak('Voilà ma vitesse !'); });
@@ -1963,7 +1985,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v17'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v18'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
