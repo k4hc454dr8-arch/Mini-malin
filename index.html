@@ -594,6 +594,7 @@ const MALE = ['thomas', 'daniel', 'nicolas', 'fred', 'alex', 'paul', 'male'];
 const HAS_TTS = 'speechSynthesis' in window;
 let voices = [];
 const cfg = Object.assign({ fr: '', en: '', rate: 0.9, pitch: 1.2 }, load('mm_voice', {}));
+for (const [f, a, b, d] of [['rate', .5, 1.4, .9], ['pitch', .6, 1.6, 1.2]]) if (typeof cfg[f] !== 'number' || !(cfg[f] >= a && cfg[f] <= b)) cfg[f] = d;
 const saveCfg = () => store('mm_voice', cfg);
 const langList = lang => voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
 function loadVoices() { voices = HAS_TTS ? speechSynthesis.getVoices() : []; if ($('#settings').classList.contains('on')) renderSettings(); if (prof) drawWarn(); }
@@ -610,6 +611,7 @@ function utter(text, lang) {
   u.lang = lang === 'fr' ? 'fr-FR' : 'en-US'; u.rate = cfg.rate; u.pitch = cfg.pitch;
   return u;
 }
+let cutOff = false; // une phrase a été coupée ou retenue pendant que le jeu était caché
 let sayTok = 0, saying = [], voiceOK = false, voiceBad = !HAS_TTS, voiceMiss = 0, touched = false;
 document.addEventListener('pointerdown', () => { touched = true; }, true);
 const heard = () => { voiceOK = true; voiceMiss = 0; if (voiceBad) { voiceBad = false; drawWarn(); } };
@@ -617,11 +619,13 @@ const noFrench = () => voices.length > 0 && !langList('fr').length;
 // Avertissements pour l'adulte, sur « Qui joue ? » et dans l'espace parents ; texte écrit si la voix ne marche pas
 function warnings() { return [voiceBad ? 'La voix ne marche pas sur ce téléphone. Monte le son, ou installe une voix française dans les réglages du téléphone (« Synthèse vocale »). En attendant, les phrases sont écrites en bas.' : noFrench() ? 'Ce téléphone n\'a pas de voix française : le hibou aura un drôle d\'accent. Ajoute une voix française dans ses réglages (« Synthèse vocale »).' : '', noSave ? 'Ce téléphone n\'arrive pas à enregistrer les progrès : sa mémoire est pleine, ou la page est en navigation privée. Tout sera perdu à la fermeture.' : ''].filter(Boolean); }
 function drawWarn() { const h = warnings().map(t => `<p class="warn">${t}</p>`).join(''); document.querySelectorAll('.warns').forEach(e => { e.innerHTML = h; }); if (!voiceBad) $('#sub').classList.remove('on'); if (cur && $('#game').classList.contains('on')) drawQ(); }
-const subtitle = parts => { const b = $('#sub'); if (!voiceBad) return b.classList.remove('on'); b.textContent = parts.map(p => p[0]).join(' '); b.classList.add('on'); };
+const written = parts => parts.map(p => p[3] || p[0]).join(' '); // ce qu'on écrit : « G » et « po », même si la voix lit « jé » et « pot »
+const subtitle = parts => { const b = $('#sub'); if (!voiceBad) return b.classList.remove('on'); b.textContent = written(parts); b.classList.add('on'); };
 const hush = () => { sayTok++; $('#sub').classList.remove('on'); glow(); if (HAS_TTS) speechSynthesis.cancel(); };
 // Dit les phrases ; onEnd est appelé quand la voix a fini (pas si on l'a coupée)
 function speak(parts, onEnd) {
   hush(); const my = sayTok; if (typeof parts === 'string') parts = [[parts, 'fr']]; parts = (parts || []).filter(p => p[0]);
+  if (document.hidden) { cutOff = true; return; } // le téléphone est rangé, ou une autre appli est ouverte : le hibou se tait
   const fin = () => { if (my === sayTok && onEnd) { const f = onEnd; onEnd = null; f(); } };
   subtitle(parts); if (!HAS_TTS || !parts.length) return;
   saying = parts.map(([t, l, at]) => { const u = utter(t, l); if (at) u.onstart = () => { if (my === sayTok) at(); }; return u; }); const lastU = saying[saying.length - 1]; lastU.onend = lastU.onerror = fin;
@@ -679,7 +683,7 @@ const num = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(+v) || 0));
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
 let DEV = load('mm_dev', ''); if (!/^[a-z0-9]{8,32}$/.test(DEV)) { DEV = newId(); store('mm_dev', DEV); }
-const devRaw = d => Object.values(d).reduce((n, v) => n + v[0], 0), devSum = d => Math.max(0, devRaw(d));
+const devRaw = d => Object.values(d).reduce((n, v) => n + v[0], 0);
 // Remet un profil au propre : sert au démarrage et quand on reprend une sauvegarde
 function cleanKid(o) {
   o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || AVATARS[0], list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
@@ -706,9 +710,9 @@ function cleanKid(o) {
   k.conf = {}; for (const [id, v] of Object.entries(obj(o.conf)).slice(-40)) if (id.length < 80 && id.split('|').length === 3 && Array.isArray(v)) k.conf[id] = [num(v[0]), num(v[1], 9e15)];
   k.log = (Array.isArray(o.log) ? o.log : []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && GAME_IDS.indexOf(x[1]) >= 0 && GAME_IDS.indexOf(x[1]) < 6 && num(x[2]) >= 1).slice(-60).map(x => [x[0], x[1], num(x[2], 5)]);
   // pour réunir plusieurs téléphones : identité, dernière activité, dernière modification du profil, étoiles gagnées par téléphone
-  k.id = typeof o.id === 'string' && /^[a-z0-9]{8,32}$/.test(o.id) ? o.id : newId(); k.act = num(o.act, 9e15); k.upd = num(o.upd, 9e15); k.ep = num(o.ep); k.dev = {};
+  k.id = typeof o.id === 'string' && /^[a-z0-9]{8,32}$/.test(o.id) ? o.id : newId(); k.act = num(o.act, 9e15); k.upd = num(o.upd, 9e15); k.ep = num(o.ep); k.don = num(o.don); k.dev = {};
   for (const [d, v] of Object.entries(obj(o.dev)).slice(0, 40)) if (/^[a-z0-9]{8,32}$/.test(d) && Array.isArray(v)) k.dev[d] = [Math.max(-1e6, Math.min(1e6, Math.floor(+v[0]) || 0)), num(v[1], 9e15)];
-  if (!Object.keys(k.dev).length) k.dev = { [DEV]: [k.stars, 1] }; else if (o.stars == null) k.stars = devSum(k.dev);
+  if (!Object.keys(k.dev).length) k.dev = { [DEV]: [k.stars, 1] }; else if (o.stars == null) k.stars = Math.max(0, devRaw(k.dev) + k.don);
   k.xp = o.xp != null ? num(o.xp) : Math.min(6, Object.values(k.prog).reduce((n, p) => n + Object.values(p.best).filter(b => b >= 4).length, 0));
   return k;
 }
@@ -720,7 +724,7 @@ let kidSeen = {}; const kidKey = k => JSON.stringify({ ...k, act: 0, dev: 0 });
 kids.forEach(k => kidSeen[k.id] = kidKey(k));
 function saveKids(quiet) {
   if (prof) prof.stars = stars; let ch = false;
-  for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - devRaw(k.dev); if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
+  for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - devRaw(k.dev) - k.don; if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
   store('mm_kids', kids); if (ch) { if (quiet === true) { if (fam) { fam.dirty = true; saveFam(); } } else famChanged(); }
 }
 const famChanged = () => { if (fam) { fam.dirty = true; saveFam(); plan(4000); } };
@@ -733,17 +737,18 @@ const kid = () => prof.say || prof.name || G('champion', 'championne', 'mini mal
 /* ---------- DONNÉES ---------- */
 const LETTERS = {
   A:['avion','✈️'], B:['ballon','🎈'], C:['cadeau','🎁'], D:['dauphin','🐬'], E:['éléphant','🐘'], F:['fraise','🍓'], G:['gâteau','🎂'],
-  H:['hibou','🦉'], I:['igloo','🧊'], J:['jus','🧃'], K:['koala','🐨'], L:['lion','🦁'], M:['maison','🏠'], N:['nuage','☁️'],
+  H:['hibou','🦉'], I:['île','🏝️'], J:['jus','🧃'], K:['koala','🐨'], L:['lion','🦁'], M:['maison','🏠'], N:['nuage','☁️'],
   O:['orange','🍊'], P:['pomme','🍎'], Q:['quille','🎳'], R:['robot','🤖'], S:['soleil','☀️'], T:['tortue','🐢'], U:['usine','🏭'],
-  V:['vache','🐮'], W:['wagon','🚃'], X:['xylophone','🎶'], Y:['yaourt','🥛'], Z:['zèbre','🦓']
+  V:['vache','🐮'], W:['wagon','🚃'], X:['xylophone','🎶'], Y:['yoyo','🪀'], Z:['zèbre','🦓']
 };
 // Prononciation : on écrit les lettres et syllabes comme elles se disent, pour que la voix les lise bien
 const LN = { A:'a', B:'bé', C:'cé', D:'dé', E:'euh', F:'èf', G:'jé', H:'hache', I:'i', J:'ji', K:'ka', L:'èl', M:'èm', N:'ène', O:'o', P:'pé', Q:'ku', R:'èr', S:'èss', T:'té', U:'u', V:'vé', W:'double vé', X:'iks', Y:'i grec', Z:'zèd' };
 const SY = { ma:'ma', me:'meu', mi:'mie', mo:'mot', mu:'mue', pa:'pas', pe:'peu', pi:'pie', po:'pot', pu:'pue', la:'là', le:'leu', li:'lit', lo:'lot', lu:'lu', ra:'rat', ri:'riz', ro:'rôt', ta:'tas', ti:'ti', to:'tôt', sa:'ça', si:'si', so:'seau', na:'na', ni:'nid', no:'nos', va:'va', vi:'vie', vo:'veau', ba:'bas', bi:'bi', bo:'beau', da:'da', di:'dit', do:'dos' };
+const W = (say, write) => [[say, 'fr', null, write]]; // phrase dite, phrase écrite
 const EASY_LETTERS = ['A','E','I','O','U','B','L','M','P','S','T'];
 const SOUNDS = ['B','D','F','L','M','P','R','S','T','V'];
 const SYLL = ['ma','me','mi','mo','mu','pa','pe','pi','po','pu','la','le','li','lo','lu','ra','ri','ro','ta','ti','to','sa','si','so','na','ni','no','va','vi','vo','ba','bi','bo','da','di','do'];
-const WORDS = [['chat','🐱',['rat','char','chou']],['lune','🌙',['lune','lime','plume']],['rat','🐀',['rat','riz','raté']],['lit','🛏️',['lit','lot','loup']],['vélo','🚲',['vélo','véto','lavabo']],['moto','🏍️',['moto','mot','photo']],['pomme','🍎',['pomme','paume','plume']],['robe','👗',['robe','rose','robot']],['tomate','🍅',['tomate','tortue','pâte']],['salade','🥗',['salade','malade','sale']],['banane','🍌',['banane','cabane','bateau']],['lapin','🐰',['lapin','sapin','lampe']],['sapin','🌲',['sapin','lapin','savon']],['domino','🁣',['domino','dodo','moulin']],['bateau','⛵',['bateau','gâteau','râteau']],['cheval','🐴',['cheval','chemin','chapeau']]];
+const WORDS = [['chat','🐱',['rat','char','chou']],['lune','🌙',['lune','lime','plume']],['rat','🐀',['rat','riz','raté']],['lit','🛏️',['lit','lot','loup']],['vélo','🚲',['vélo','véto','lavabo']],['moto','🏍️',['moto','mot','photo']],['pomme','🍎',['pomme','paume','plume']],['robe','👗',['robe','rose','robot']],['tomate','🍅',['tomate','tortue','pâte']],['salade','🥗',['salade','malade','sale']],['banane','🍌',['banane','cabane','bateau']],['lapin','🐰',['lapin','sapin','lampe']],['sapin','🌲',['sapin','lapin','savon']],['fusée','🚀',['fusée','purée','musée']],['bateau','⛵',['bateau','gâteau','râteau']],['cheval','🐴',['cheval','chemin','chapeau']]];
 const COUNT_ITEMS = [['pommes','🍎',1],['ballons','🎈'],['étoiles','⭐',1],['canards','🦆'],['fleurs','🌸',1],['voitures','🚗',1],['poissons','🐟'],['fraises','🍓',1],['chats','🐱']]; // 1 = on dit « une »
 const COLORS = [['rouge','#ff3b3b'],['bleu','#2f7bff'],['jaune','#ffd43b'],['vert','#2fb344'],['orange','#ff922b'],['violet','#9c36b5'],['rose','#ff6fb5'],['marron','#8d5524'],['noir','#212529'],['blanc','#ffffff']];
 const SHAPES = ['rond','carré','triangle','étoile','cœur','rectangle'];
@@ -792,9 +797,9 @@ const GAMES = {
     () => letterQ(EASY_LETTERS),
     () => letterQ(Object.keys(LETTERS)),
     () => { const K = Object.keys(LETTERS);
-      if (Math.random() < .5) { const L = pick(K); return { key: 'm' + L, q: 'Trouve la même lettre en petit', label: `Petit ${L.toLowerCase()}`, show: L, say: `Voici la lettre ${LN[L]} en majuscule. Trouve la même lettre en minuscule.`, opts: shuffle([L, ...others(K, L)]).map(k => ({ html: k.toLowerCase(), ok: k === L })), explain: `La grande et la petite lettre ${LN[L]}, c'est la même lettre !`, help: `Chaque lettre a une grande et une petite forme. Regarde bien le petit ${LN[L]}.` }; }
-      const L = pick(SOUNDS); const [w, em] = LETTERS[L]; return { key: 's' + L, q: 'Par quelle lettre commence ce mot ?', label: `Par quelle lettre commence « ${w} » ?`, show: em, say: `Par quelle lettre commence le mot ${w} ?`, opts: shuffle([L, ...others(SOUNDS, L)]).map(k => ({ html: k, ok: k === L })), explain: `${w} commence par la lettre ${LN[L]} !`, help: `Écoute le tout début du mot : ${w}. On entend ${LN[L]}.` }; },
-    () => { const sy = pick(SYLL); return { key: sy, q: 'Écoute et touche ce que tu entends', label: `Syllabe « ${sy} »`, say: `Où est écrit : ${SY[sy]} ?`, opts: shuffle([sy, ...others(SYLL, sy)]).map(k => ({ html: `<span style="font-size:.75em">${k}</span>`, ok: k === sy })), explain: `Oui, ${SY[sy]} !`, help: `On met deux lettres ensemble : ${LN[sy[0].toUpperCase()]}, avec ${LN[sy[1].toUpperCase()]}, ça fait ${SY[sy]}.` }; },
+      if (Math.random() < .5) { const L = pick(K); return { key: 'm' + L, q: 'Trouve la même lettre en petit', label: `Petit ${L.toLowerCase()}`, show: L, say: W(`Voici la lettre ${LN[L]} en majuscule. Trouve la même lettre en minuscule.`, `Voici la lettre ${L} en majuscule. Trouve la même lettre en minuscule.`), opts: shuffle([L, ...others(K, L)]).map(k => ({ html: k.toLowerCase(), ok: k === L })), explain: `La grande et la petite lettre ${LN[L]}, c'est la même lettre !`, help: W(`Chaque lettre a une grande et une petite forme. Regarde bien le petit ${LN[L]}.`, `Chaque lettre a une grande et une petite forme. Regarde bien le petit ${L.toLowerCase()}.`) }; }
+      const L = pick(SOUNDS); const [w, em] = LETTERS[L]; return { key: 's' + L, q: 'Par quelle lettre commence ce mot ?', label: `Par quelle lettre commence « ${w} » ?`, show: em, say: `Par quelle lettre commence le mot ${w} ?`, opts: shuffle([L, ...others(SOUNDS, L)]).map(k => ({ html: k, ok: k === L })), explain: `${w} commence par la lettre ${LN[L]} !`, help: W(`Écoute le tout début du mot : ${w}. On entend ${LN[L]}.`, `Écoute le tout début du mot : ${w}. On entend ${L}.`) }; },
+    () => { const sy = pick(SYLL); return { key: sy, q: 'Écoute et touche ce que tu entends', label: `Syllabe « ${sy} »`, say: W(`Où est écrit : ${SY[sy]} ?`, `Où est écrit : ${sy} ?`), opts: shuffle([sy, ...others(SYLL, sy)]).map(k => ({ html: `<span style="font-size:.75em">${k}</span>`, ok: k === sy })), explain: `Oui, ${SY[sy]} !`, help: W(`On met deux lettres ensemble : ${LN[sy[0].toUpperCase()]}, avec ${LN[sy[1].toUpperCase()]}, ça fait ${SY[sy]}.`, `On met deux lettres ensemble : ${sy[0]}, avec ${sy[1]}, ça fait ${sy}.`) }; },
     () => { const [w, em, list] = pick(WORDS); const wrong = shuffle(list.filter(x => x !== w)).slice(0, 2);
       return { key: w, q: 'Lis et trouve le bon mot', label: `Lire « ${w} »`, show: em, say: 'Regarde l\'image. Quel est le bon mot ?', opts: shuffle([w, ...wrong]).map(k => ({ html: `<span style="font-size:.42em">${k}</span>`, ok: k === w })), explain: `C'est bien écrit ${w} !`, help: `Sur l'image, on voit : ${w}. Lis chaque mot doucement, du début jusqu'à la fin.` }; }
   ]},
@@ -832,7 +837,7 @@ const GAMES = {
     () => { const gs = Object.keys(GROUPS), g = pick(gs), good = pick(GROUPS[g]), bad = others(gs, g).map(o => pick(GROUPS[o].filter(x => !AMBIG[g].includes(x) && x !== good)));
       return { key: g + good, q: `Qui ${g} ?`, say: `Trouve celui qui ${g}.`, opts: shuffle([good, ...bad]).map(x => ({ html: x, ok: x === good })), explain: `Oui, ${NAMES[good]} ${g} !`, help: `${bad.map(x => `${cap(NAMES[x])}, non.`).join(' ')} Mais ${NAMES[good]}, oui !` }; },
     () => { if (Math.random() < .5) { const gs = Object.keys(GROUPS), g = pick(gs), three = shuffle(GROUPS[g].filter(x => g !== 'vole dans le ciel' || x !== '✈️')).slice(0, 3), odd = pick(GROUPS[pick(others(gs, g, 1))].filter(x => !AMBIG[g].includes(x)));
-        return { key: 'i' + g + odd, q: 'Trouve l\'intrus', label: `Intrus : ${NAMES[odd]}`, show: '', say: 'Un seul n\'est pas comme les autres. Trouve l\'intrus !', opts: shuffle([...three, odd]).map(x => ({ html: x, ok: x === odd })), explain: `Les autres ${PLURAL[g]}, mais pas ${NAMES[odd]} !`, help: `Regarde : ${three.map(x => NAMES[x]).join(', ')}. Ils ${PLURAL[g]}. Lequel n'est pas comme eux ?` }; }
+        return { key: 'i' + g + odd, q: 'Trouve l\'intrus', label: `Intrus : ${NAMES[odd]}`, show: '', say: 'Un seul n\'est pas comme les autres. Trouve l\'intrus !', opts: shuffle([...three, odd]).map(x => ({ html: x, ok: x === odd })), explain: `Les autres ${PLURAL[g]}, mais pas ${NAMES[odd]} !`, help: `Regarde : ${three.map(x => NAMES[x]).join(', ')}. ${PLURAL[g].startsWith('sont') ? 'Ce' : 'Ils'} ${PLURAL[g]}. Lequel n'est pas comme eux ?` }; }
       const a = pick(COLORS.slice(0, 4)), b = pick(others(COLORS.slice(0, 4), a, 1)), len = 4 + rnd(2), seq = Array.from({ length: len }, (_, i) => i % 2 ? b : a), nx = len % 2 ? b : a;
       return { key: 's' + a[0] + b[0] + len, q: 'Qu\'est-ce qui vient après ?', label: `Suite ${a[0]}, ${b[0]}`, show: seq.map(x => `<span class="sq" style="background:${x[1]}"></span>`).join('') + ' ❓', say: 'Regarde bien la suite. Quelle couleur vient après ?', opts: shuffle([a, b, pick(others(COLORS.slice(0, 7), a, 5).filter(x => x !== b))]).map(x => ({ html: dot(x[1]), ok: x === nx })), explain: `Après, c'est ${nx[0]} !`, help: `Dis les couleurs une par une : ${seq.map(x => x[0]).join(', ')}. Ça recommence toujours pareil, donc après, c'est ${nx[0]}.` }; }
   ]},
@@ -850,7 +855,7 @@ const GAMES = {
   heure: { name: "L'heure", gen: [
     () => { const a = pick(DAY_ACTS), g = MOMENTS.find(x => x[0] === a[2]);
       return { key: a[0], label: a[0], q: `${a[0]} : c'est quand ?`, show: a[1], say: `${a[0]}. C'est quand ?`,
-        opts: shuffle([g, ...others(MOMENTS, g)]).map(x => ({ html: momentHTML(x), ok: x === g })), explain: `${a[0]} ${a[2]} !`, help: MOMENT_HELP[a[2]] }; },
+        opts: shuffle([g, ...others(MOMENTS.filter(x => x[0] !== MOMENT_ALSO[a[0]]), g)]).map(x => ({ html: momentHTML(x), ok: x === g })), explain: `${a[0]} ${a[2]} !`, help: MOMENT_HELP[a[2]] }; },
     () => { const h = pick([12, 3, 6, 9]); return timeQ(h, 0, false, wrongTimes(h, 0, [0])); },
     () => { const h = 1 + rnd(12); return timeQ(h, 0, Math.random() < .5, wrongTimes(h, 0, [0])); },
     () => { const h = 1 + rnd(12), m = pick([0, 30, 30]); return timeQ(h, m, Math.random() < .5, wrongTimes(h, m, [0, 30])); },
@@ -866,7 +871,7 @@ const countTo = (a, b) => { const r = []; for (let i = a; a <= b ? i <= b : i >=
 const digitsHelp = n => `Le nombre ${n} s'écrit avec un ${String(n)[0]}, puis un ${String(n)[1]}. Regarde bien dans quel ordre.`;
 const LETTER_SHAPE = { A:'Elle ressemble à une tente avec une barre au milieu.', B:'Elle a un bâton et deux gros ventres.', C:'Elle ressemble à un croissant ouvert.', D:'Elle a un bâton et un seul gros ventre.', E:'Elle a un bâton et trois barres.', F:'Elle a un bâton et deux barres en haut.', G:'Elle ressemble au C, avec une petite barre dedans.', H:'Elle a deux bâtons reliés par une barre.', I:'C\'est un seul bâton tout droit.', J:'Elle ressemble à un crochet.', K:'Elle a un bâton, et deux jambes qui s\'écartent.', L:'Elle a un bâton et une barre en bas.', M:'Elle ressemble à deux montagnes.', N:'Elle a deux bâtons et un toboggan au milieu.', O:'Elle est toute ronde.', P:'Elle a un bâton et un ventre en haut.', Q:'Elle est ronde, avec une petite queue.', R:'Elle ressemble au P, avec une jambe en plus.', S:'Elle ressemble à un serpent.', T:'Elle a un bâton et un toit tout plat.', U:'Elle ressemble à un verre.', V:'Elle est pointue en bas.', W:'Elle a deux pointes en bas.', X:'Ce sont deux traits qui se croisent.', Y:'Elle ressemble à une fourche.', Z:'Elle ressemble à un éclair.' };
 function letterQ(pool) { const L = pick(pool);
-  return { key: L, q: 'Écoute et trouve la lettre', label: `Où est la lettre ${L} ?`, say: `Où est la lettre ${LN[L]} ?`, opts: shuffle([L, ...others(pool, L)]).map(k => ({ html: k, ok: k === L })), explain: `${LN[L]}, comme ${LETTERS[L][0]} !`, show2: `${L} comme ${LETTERS[L][1]}`, help: `Voici comment reconnaître la lettre ${LN[L]}. ${LETTER_SHAPE[L]}` }; }
+  return { key: L, q: 'Écoute et trouve la lettre', label: `Où est la lettre ${L} ?`, say: W(`Où est la lettre ${LN[L]} ?`, `Où est la lettre ${L} ?`), opts: shuffle([L, ...others(pool, L)]).map(k => ({ html: k, ok: k === L })), explain: `${LN[L]}, comme ${LETTERS[L][0]} !`, show2: `${L} comme ${LETTERS[L][1]}`, help: W(`Voici comment reconnaître la lettre ${LN[L]}. ${LETTER_SHAPE[L]}`, `Voici comment reconnaître la lettre ${L}. ${LETTER_SHAPE[L]}`) }; }
 function countQ(n, max) { const [nm, em, f] = pick(COUNT_ITEMS), d = /^[aeiouéè]/.test(nm) ? `d'${nm}` : `de ${nm}`;
   return Object.assign(numQ(n, numsAround(n, 1, Math.max(5, max)), `Combien ${d} ?`, `Compte les ${nm}. Combien y en a-t-il ?`, em.repeat(n), `Il y en a ${n === 1 && f ? 'une' : NUM_FR[n]} !`, `Touche chaque image avec ton doigt et compte : ${countTo(1, n)}.`), { label: `Compter jusqu'à ${n}` }); }
 const ANIMAL_HELP = { 'le chat':'Il a des moustaches et des oreilles pointues.', 'le chien':'Il a des oreilles qui tombent, et il tire la langue.', 'la vache':'Elle a des petites cornes et un gros museau rose.', 'le lion':'Il a une grande crinière autour de la tête.', 'le cochon':'Il est tout rose, avec un groin rond.', 'le lapin':'Il a de très longues oreilles.', 'la grenouille':'Elle est verte, avec de gros yeux.', 'le singe':'Il est marron, avec des oreilles rondes.', 'le poussin':'Il est petit et tout jaune.', "l'éléphant":'Il est gris, avec une longue trompe.', 'le cheval':'Il a une longue tête et une crinière.', 'le poisson':'Il a des nageoires et vit dans l\'eau.', 'la girafe':'Elle a un très long cou et des taches.', 'le mouton':'Il est couvert de laine toute frisée.', 'la souris':'Elle a de grandes oreilles rondes.', "l'ours":'Il est marron, avec des petites oreilles rondes.', 'le tigre':'Il est orange avec des rayures noires.', 'le canard':'Il a un bec tout plat.', 'le serpent':'Il est long et n\'a pas de pattes.', 'la tortue':'Elle porte une carapace sur son dos.' };
@@ -898,13 +903,14 @@ const COLOR_SHADES = { bleu: ['#a5d0ff', '#2f7bff', '#0b2f7a'], vert: ['#b2f2bb'
 function findColor(pool) { const g = pick(pool);
   return { key: g[0], q: `Trouve ${theC(g[0])}`, say: g[0] === 'orange' ? 'Trouve la couleur orange !' : `Trouve le ${g[0]} !`, opts: shuffle([g, ...others(pool, g)]).map(x => ({ html: dot(x[1]), ok: x === g })), explain: `C'est ${g[0]} !`, help: `${cap(theC(g[0]))}, c'est comme ${COLOR_LIKE[g[0]]}.` }; }
 function colorOfThing() { const [n, e, c] = pick(COLOR_THINGS), wrong = shuffle(farFrom(c)).slice(0, 2);
-  return { key: 'c' + n, q: `De quelle couleur est ${n} ?`, show: e, say: `De quelle couleur est ${n} ?`, opts: shuffle([c, ...wrong]).map(x => ({ html: dot(colorBy(x)[1]), ok: x === c })), explain: `${cap(n)}, c'est ${c} !`, help: `Regarde bien l'image : c'est la même couleur que ${COLOR_LIKE[c]}. C'est ${c}.` }; }
+  return { key: 'c' + n, q: `De quelle couleur est ${n} ?`, show: e, say: `De quelle couleur est ${n} ?`, opts: shuffle([c, ...wrong]).map(x => ({ html: dot(colorBy(x)[1]), ok: x === c })), explain: `${cap(n)}, c'est ${c} !`, help: `Regarde bien l'image : c'est la même couleur ${/^u/.test(COLOR_LIKE[c]) ? "qu'" : 'que '}${COLOR_LIKE[c]}. C'est ${c}.` }; }
 function thingOfColor() { const g = pick(COLOR_THINGS), far = farFrom(g[2]), wrong = shuffle(COLOR_THINGS.filter(t => far.includes(t[2]))).slice(0, 2);
   return { key: 't' + g[0], q: `Trouve ce qui est ${g[2]}`, show: dot(colorBy(g[2])[1]).replace('class="dot" style="', 'class="dot" style="margin:0 auto;'), say: `Trouve ce qui est ${g[2]} !`, opts: shuffle([g, ...wrong]).map(x => ({ html: x[1], ok: x === g })), explain: `${cap(g[0])}, c'est ${g[2]} !`, help: `Pense à ${COLOR_LIKE[g[2]]} : c'est ${g[2]}. Ici, ${g[0]} a cette couleur.` }; }
 function oddColor() { const c = pick(['rouge', 'bleu', 'vert']), same = shuffle(COLOR_THINGS.filter(t => t[2] === c)).slice(0, 3), odd = pick(COLOR_THINGS.filter(t => farFrom(c).includes(t[2])));
   return { key: 'i' + c + odd[0], q: 'Quelle couleur est différente ?', label: `Couleur différente : ${odd[2]} parmi ${c}`, say: 'Trois ont la même couleur. Trouve celui qui a une autre couleur !', opts: shuffle([...same, odd]).map(x => ({ html: x[1], ok: x === odd })), explain: `Les autres sont de couleur ${c}. ${cap(odd[0])}, c'est ${odd[2]} !`, help: `Regarde : ${same.map(x => x[0]).join(', ')}, tout est ${c}. Mais ${odd[0]}, c'est ${odd[2]}.` }; }
+const du = c => c === 'orange' ? "de l'orange" : `du ${c}`;
 function mixColors() { const [a, b, r] = pick(COLOR_MIXES), wrong = shuffle(['vert', 'orange', 'violet', 'rose', 'gris'].filter(x => x !== r)).slice(0, 2);
-  return { key: 'm' + r, q: `${cap(a)} et ${b}, ça donne ?`, show: `<div class="mix">${dot(colorBy(a)[1])}<span>➕</span>${dot(colorBy(b)[1])}</div>`, say: `Si je mélange du ${a} et du ${b}, quelle couleur j'obtiens ?`, opts: shuffle([r, ...wrong]).map(x => ({ html: dot(colorBy(x)[1]), ok: x === r })), explain: `${cap(a)} et ${b}, ça donne ${r} !`, help: `Imagine deux pots de peinture. Si tu mélanges le ${a} et le ${b}, la peinture devient ${r}.` }; }
+  return { key: 'm' + r, q: `${cap(a)} et ${b}, ça donne ?`, show: `<div class="mix">${dot(colorBy(a)[1])}<span>➕</span>${dot(colorBy(b)[1])}</div>`, say: `Si je mélange du ${a} et du ${b}, quelle couleur j'obtiens ?`, opts: shuffle([r, ...wrong]).map(x => ({ html: dot(colorBy(x)[1]), ok: x === r })), explain: `${cap(a)} et ${b}, ça donne ${du(r)} !`, help: `Imagine deux pots de peinture. Si tu mélanges le ${a} et le ${b}, ça donne ${du(r)}.` }; }
 function shadeQ() { const c = pick(Object.keys(COLOR_SHADES)), dark = Math.random() < .5, w = `${c} ${dark ? 'foncé' : 'clair'}`, good = dark ? 2 : 0;
   return { key: 'f' + w, q: `Trouve le ${w}`, say: `Trouve le ${w} !`, opts: shuffle([0, 1, 2]).map(i => ({ html: dot(COLOR_SHADES[c][i]), ok: i === good })), explain: `C'est le ${w} !`, help: dark ? 'Foncé, ça veut dire plus sombre, presque noir.' : 'Clair, ça veut dire plus pâle, presque blanc.' }; }
 
@@ -913,6 +919,8 @@ const MOMENTS = [['le matin', '🌅'], ['le midi', '☀️'], ['le soir', '🌆'
 const DAY_ACTS = [['On se réveille', '⏰', 'le matin'], ['On prend le petit-déjeuner', '🥐', 'le matin'], ['On part à l\'école', '🎒', 'le matin'],
   ['On mange à la cantine', '🍽️', 'le midi'], ['Le soleil est tout en haut', '☀️', 'le midi'], ['On prend le bain', '🛁', 'le soir'],
   ['Le soleil se couche', '🌇', 'le soir'], ['On dort dans son lit', '🛏️', 'la nuit'], ['On voit la lune et les étoiles', '🌠', 'la nuit'], ['Le hibou se réveille', '🦉', 'la nuit']];
+// Moments défendables aussi : jamais proposés comme « mauvaise réponse »
+const MOMENT_ALSO = { 'On prend le bain': 'le matin', 'Le soleil se couche': 'la nuit', 'On dort dans son lit': 'le soir', 'On voit la lune et les étoiles': 'le soir', 'Le hibou se réveille': 'le soir' };
 const momentHTML = ([n, e]) => `<span style="display:flex;flex-direction:column;align-items:center;font-size:58px;line-height:1.05">${e}<small style="font-size:17px;font-weight:700">${n}</small></span>`;
 function clockSVG(h, m) {
   const ha = ((h % 12) + m / 60) * 30, ma = m * 6; let t = '';
@@ -929,7 +937,7 @@ const wrongTimes = (h, m, mins, n = 2) => { const s = new Map(); let g = 0;
   if (mins.length > 1) { const m2 = pick(mins.filter(x => x !== m)); s.set(h + ':' + m2, [h, m2]); }
   while (s.size < n && g++ < 60) { const a = 1 + rnd(12), b = pick(mins); if (a === h && b === m) continue; s.set(a + ':' + b, [a, b]); }
   return [...s.values()].slice(0, n); };
-const clockHelp = (h, m) => `La petite aiguille montre l'heure. ${m ? `Elle vient de passer le ${h}` : `Elle est sur le ${h}`}. La grande montre les minutes : elle est sur le ${m ? m / 5 : 12}. ${m ? '' : 'Ça veut dire pile. '}Il est ${tSay(h, m)}.`;
+const clockHelp = (h, m) => `La petite aiguille montre l'heure. ${!m ? `Elle est sur le ${h}` : m > 30 ? `Elle a dépassé le ${h}, mais elle n'est pas encore sur le ${h % 12 + 1}` : m === 30 ? `Elle est entre le ${h} et le ${h % 12 + 1}` : `Elle vient de passer le ${h}`}. La grande montre les minutes : elle est sur le ${m ? m / 5 : 12}. ${m ? '' : 'Ça veut dire pile. '}Il est ${tSay(h, m)}.`;
 function timeQ(h, m, reverse, wrongs) {
   const all = shuffle([[h, m], ...wrongs]), lab = tLab(h, m), ex = `Il est ${tSay(h, m)} !`, help = clockHelp(h, m);
   if (!reverse) return { key: `t${h}:${m}`, label: `Lire ${lab}`, q: 'Quelle heure est-il ?', show: clockSVG(h, m), say: 'Regarde l\'horloge. Quelle heure est-il ?',
@@ -1124,7 +1132,7 @@ function startPuz() {
 
 /* ---------- COMPLIMENTS ---------- */
 const PRAISE = [n => `Bravo ${n} !`, () => G('Super, tu es trop fort !', 'Super, tu es trop forte !', 'Super, quel talent !'), n => `Génial ${n}, continue comme ça !`, () => G('Waouh, quel champion !', 'Waouh, quelle championne !', 'Waouh, quelle réussite !'), () => 'Excellent !', n => G(`Tu es un vrai mini malin, ${n} !`, `Tu es une vraie mini maline, ${n} !`, `Bien vu, ${n} !`),
-  () => 'Parfait, tu as tout compris !', () => 'Magnifique !', n => `Je suis fière de toi, ${n} !`, () => 'Incroyable, tu apprends vite !', () => 'Tu es une star !', () => 'Trop bien, encore une bonne réponse !'];
+  () => 'Parfait, tu as tout compris !', () => 'Magnifique !', n => `Je suis fier de toi, ${n} !`, () => 'Incroyable, tu apprends vite !', () => 'Tu es une star !', () => 'Trop bien, encore une bonne réponse !'];
 const RETRY = ['Oups ! Essaie encore.', 'Presque ! Regarde bien.', 'Pas grave, tu vas trouver !', 'Encore un petit effort !'];
 
 /* ---------- ÉCRANS ---------- */
@@ -1200,7 +1208,7 @@ const drawDots = q => { $('#count').innerHTML = `<div class="dots" role="img" ar
 function startLevel(n, from, pre) {
   if (isOver(prof)) return timeUp();
   const w0 = prof.now; if (!from && w0 && w0.g === gameId && w0.n === n && !w0.qi && w0.bad) from = w0; // sorti après une erreur à la première question
-  level = n; qi = from ? from.qi : 0; good = from ? from.good : 0; prof.now = { g: gameId, n, qi, good, ...(from && from.bad ? { bad: from.bad } : {}) }; saveKids(); recent = []; cur = null; locked = true; won = null; show('game');
+  P(gameId); level = n; qi = from ? from.qi : 0; good = from ? from.good : 0; prof.now = { g: gameId, n, qi, good, ...(from && from.bad ? { bad: from.bad } : {}) }; saveKids(); recent = []; cur = null; locked = true; won = null; show('game');
   $('#bar').style.width = '0'; drawDots(qi); $('#q').textContent = LEVELS[n - 1].t; $('#show').innerHTML = ''; $('#compl').textContent = ''; $('#choices').innerHTML = '';
   const intro = [[qi ? `On continue, ${kid()} ! Question ${qi + 1}.` : `${pre ? pre + ' ' : ''}Niveau ${ORD[n]}. C'est parti ${kid()} !`, 'fr']];
   if (!prof.tuto) { prof.tuto = true; saveKids(); intro.push(['Écoute bien ma question, puis touche la bonne réponse.', 'fr'], ['Pour réécouter, touche le haut-parleur, en haut.', 'fr', () => glow($('#repeat'))]); }
@@ -1250,7 +1258,7 @@ function next() {
         if (prof.now) prof.now.bad = cur.key; logWrong(gameId, cur.opts, o, !erred); erred = true; first = false; errors++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
         if (errors >= 2) { // deux erreurs : on explique, puis la bonne réponse brille
           const h = typeof cur.help === 'string' ? [[cur.help, 'fr']] : cur.help; box.querySelector('[data-ok]').classList.add('hint');
-          $('#compl').classList.add('help'); $('#compl').textContent = h.map(p => p[0]).join(' ');
+          $('#compl').classList.add('help'); $('#compl').textContent = written(h);
           speak([['Je t\'explique.', 'fr'], ...h, ['Touche la réponse qui brille !', 'fr']]);
         } else speak(pick(RETRY));
       }
@@ -1261,7 +1269,7 @@ function next() {
   // relance : 1) on répète, 2) on aide, 3) la bonne réponse brille
   let calls = 0; const say = asParts(cur.say), q0 = cur;
   setNudge(() => { if (locked || cur !== q0) return; calls++; if (errors >= 2) return speak(`${CALL()} Touche la réponse qui brille !`); if (calls === 1) return speak([[CALL(), 'fr'], ...say]);
-    const h = asParts(cur.help); $('#compl').classList.add('help'); $('#compl').textContent = h.map(p => p[0]).join(' ');
+    const h = asParts(cur.help); $('#compl').classList.add('help'); $('#compl').textContent = written(h);
     if (calls === 2) return speak([[`Je t'aide, ${kid()}.`, 'fr'], ...h, ...say]);
     first = false; errors = 2; box.querySelector('[data-ok]').classList.add('hint'); speak([[CALL(), 'fr'], ['Touche la réponse qui brille !', 'fr']]); });
 }
@@ -1449,7 +1457,7 @@ function armNudge() { clearTimeout(nudT); if (!nud) return;
 function setNudge(f, gap = 0) { nud = f; nudN = 0; nudBusy = 0; nudGap = gap; armNudge(); }
 document.addEventListener('pointerdown', () => { nudN = 0; armNudge(); }, true);
 // L'enfant était parti ailleurs et revient : on lui redit où il en est
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hideT = Date.now(); return; } if (nud && hideT && Date.now() - hideT > 8000 && prof && !newV) { const f = nud; setTimeout(() => { if (nud === f && !document.hidden) { nudN = 1; f(); armNudge(); } }, 700); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hideT = Date.now(); cutOff = HAS_TTS && speechSynthesis.speaking; hush(); return; } const cut = cutOff; cutOff = false; if (nud && hideT && (cut || Date.now() - hideT > 8000) && prof && !newV) { const f = nud; setTimeout(() => { if (nud === f && !document.hidden) { nudN = 1; f(); armNudge(); } }, 700); } });
 const glow = (el, on = true) => { document.querySelectorAll('.say').forEach(x => x.classList.remove('say')); if (el && on) el.classList.add('say'); };
 // La règle de chaque jeu, en une phrase toute simple : dite au moment où le hibou le propose
 const RULES = {
@@ -1659,7 +1667,7 @@ const famData = () => { const few = (o, n, i) => Object.fromEntries(Object.entri
 function mergeKid(a, b) {
   const [n, o] = a.act >= b.act ? [a, b] : [b, a], id = a.upd >= b.upd ? a : b, k = cleanKid(n);
   for (const f of ['name', 'say', 'av', 'hero', 'g', 'guide', 'upd']) k[f] = id[f];
-  k.dev = { ...o.dev }; for (const d in n.dev) if (!k.dev[d] || n.dev[d][1] >= k.dev[d][1]) k.dev[d] = n.dev[d].slice(); k.stars = devSum(k.dev);
+  k.dev = { ...o.dev }; for (const d in n.dev) if (!k.dev[d] || n.dev[d][1] >= k.dev[d][1]) k.dev[d] = n.dev[d].slice(); k.don = Math.max(a.don, b.don, -devRaw(k.dev)); k.stars = devRaw(k.dev) + k.don; // don : dette effacée quand deux téléphones ont dépensé les mêmes étoiles
   k.owned = [...new Set([...a.owned, ...b.owned])];
   for (const f of ['tips', 'tipsP', 'rid', 'mis', 'xp']) k[f] = Math.max(a[f], b[f]); k.tuto = a.tuto || b.tuto; k.misDay = a.misDay > b.misDay ? a.misDay : b.misDay;
   for (const g of ['snake', 'jungle', 'foot']) { const m = Math.max(a.arc[g] || 0, b.arc[g] || 0); if (m) k.arc[g] = m; }
@@ -1886,7 +1894,7 @@ $('#rate').oninput = e => { cfg.rate = +e.target.value; saveCfg(); document.quer
 $('#rate').onchange = () => speak('Voilà ma vitesse !');
 $('#pitch').oninput = e => { cfg.pitch = +e.target.value; saveCfg(); };
 $('#pitch').onchange = () => speak('Et voilà ma voix !');
-$('#testVoice').onclick = () => speak([['Bonjour ! Je suis ta copine Mini Malins.', 'fr'], ['Hello!', 'en']]);
+$('#testVoice').onclick = () => speak([['Bonjour ! C\'est moi, Malin le hibou.', 'fr'], ['Hello!', 'en']]);
 let resetT = 0;
 const disarm = () => { clearTimeout(resetT); resetT = 0; $('#resetProg').textContent = 'Remettre les niveaux à zéro'; $('#resetProg').classList.remove('arm'); };
 $('#resetProg').onclick = () => {
@@ -1945,7 +1953,7 @@ mo.observe(document.body, { childList: true, subtree: true, characterData: true 
 /* ---------- PETITS SONS ---------- */
 let actx = null;
 function tone(freqs, dur = .12, type = 'sine', vol = .18) {
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume(); // aussi après un appel téléphonique sur iPhone
     freqs.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * dur;
       o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur * 1.6);
       o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur * 1.7); }); } catch {}
@@ -1955,7 +1963,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v16'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v17'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
