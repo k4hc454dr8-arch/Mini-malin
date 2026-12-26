@@ -230,6 +230,12 @@
   .face-b .fn { font-size: 25px; font-weight: 700; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; } .face-b .fs { font-size: 16px; font-weight: 600; color: #1c5d99; }
   .face-b.new { background: rgba(255,255,255,.65); } .face-b.new .fa { font-size: 64px; }
   .faces.edit .face-b:not(.new) { outline: 4px dashed #ff9f1c; outline-offset: 3px; } .faces.edit .new { display: none; }
+  .deaf { display: block; margin: 0 auto; font-size: 15px; flex-shrink: 0; }
+  .remind { display: none; width: 100%; max-width: 480px; border: 0; border-left: 6px solid #2f9e44; border-radius: 16px; background: #ebfbee; color: #1b4d2b; font: inherit; text-align: left; padding: 12px 14px; margin: 10px 0 0; flex-shrink: 0; } .remind.on { display: block; } .remind b { display: block; font-size: 17px; } .remind span { font-size: 15px; }
+  #protege, #accord, #confid { overflow-y: auto; -webkit-overflow-scrolling: touch; } #protege > *, #accord > *, #confid > * { flex-shrink: 0; } #protege .form, #accord .form, #confid .form { padding-bottom: 40px; }
+  .facts { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.4; } .facts li { margin: 4px 0; }
+  .agree { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 20px; padding: 14px 16px; margin-top: 14px; font-size: 16px; font-weight: 600; min-height: 48px; } .agree input { width: 26px; height: 26px; flex-shrink: 0; }
+  #acKids label { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 30px; } #acKids input { font-size: 18px; padding: 10px 12px; margin: 0; }
   .plain { border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; color: #1c5d99; text-decoration: underline; min-height: 44px; padding: 0 14px; }
   .more { margin-top: 16px; } .more summary { font-size: 17px; font-weight: 700; color: #1c5d99; text-align: center; min-height: 44px; line-height: 44px; cursor: pointer; }
   .goon { display: none; width: 100%; max-width: 480px; margin: 14px 0 0; border: 0; border-radius: 28px; padding: 13px 16px; font: inherit; font-size: 22px; font-weight: 700; color: #fff; line-height: 1.15; background: linear-gradient(160deg, #7ee08a, #2fb344); box-shadow: 0 7px 0 #1e7b2d; text-shadow: 0 2px 0 rgba(0,0,0,.2); flex: none; }
@@ -349,9 +355,10 @@
   <div class="sub">Comment tu t'appelles ?</div>
   <div class="form">
     <div id="pFamW" style="text-align:center"><button class="btn small" id="pFam">J'ai déjà un code famille</button></div>
-    <input class="text" id="pname" maxlength="14" placeholder="Ton prénom" autocomplete="off">
+    <input class="text" id="pname" maxlength="14" placeholder="Ton prénom ou surnom" autocomplete="off">
+    <p class="note" id="pFamNote" style="font-size:15px">Parents : avec le code famille, ce profil sera aussi gardé sur internet. Un surnom suffit.</p>
     <div class="box"><h3>Choisis ton super-héros</h3><div class="avs" id="avs"></div></div>
-    <div style="text-align:center;margin-top:14px"><button class="btn alt" id="psave">C'est parti !</button></div>
+    <div style="text-align:center;margin-top:14px"><button class="btn alt" id="psave">C'est parti !</button><br><button class="plain confL" style="font-size:15px">Vie privée</button></div>
     <details class="more" id="pMore"><summary>Plus de réglages (parents)</summary>
     <div class="box"><h3>🔊 La voix dit bien ton prénom ?</h3>
       <button class="btn small" id="pListen">Écouter</button>
@@ -369,9 +376,11 @@
   <div class="logo">Mini Malins</div>
   <div class="sub">Qui joue ?</div>
   <div class="warns"></div>
+  <button class="remind" id="remind"><b>Parents : protégez les progrès</b><span>Ils sont seulement sur ce téléphone.</span></button>
   <div class="faces" id="kidList"></div>
   <button class="btn small" id="kidSuivi">Espace parents</button>
   <button class="plain" id="kidEdit">Modifier un profil (parents)</button>
+  <button class="plain confL" style="font-size:15px">Vie privée</button>
 </div>
 
 <!-- ACCUEIL -->
@@ -435,6 +444,49 @@
   </div>
 </div>
 
+<!-- RAPPEL ET ACCORD DU PARENT -->
+<div class="screen" id="protege">
+  <div class="top"><button class="round" id="prBack" aria-label="Retour">⬅️</button><span></span></div>
+  <div class="ltitle">Protéger les progrès</div>
+  <div class="form">
+    <div class="box"><p class="st" style="margin-top:0">Pour l'instant, les étoiles et les niveaux sont gardés seulement sur ce téléphone. S'il est perdu, ou si le navigateur est vidé, ils disparaissent.</p></div>
+    <div class="box"><h3>Code famille</h3><p class="st">Les progrès sont aussi gardés sur internet, et tu les retrouves sur tes autres téléphones.</p><button class="btn small alt" id="prCode">Créer mon code</button></div>
+    <div class="box"><h3>Fichier</h3><p class="st">Le jeu n'envoie rien. À refaire de temps en temps.</p><button class="btn small" id="prFile">Sauvegarder dans un fichier</button><p class="note" id="prNote" role="status"></p></div>
+    <div style="text-align:center;margin-top:10px"><button class="plain" id="prLater">Plus tard</button></div>
+  </div>
+</div>
+<div class="screen" id="accord">
+  <div class="top"><button class="round" id="acBack" aria-label="Retour">⬅️</button><span></span></div>
+  <div class="ltitle">Avant de continuer</div>
+  <div class="form">
+    <div class="box"><h3>Ce qui sera envoyé</h3><ul class="facts"><li>Le prénom ou le surnom, sa prononciation, le héros, et «&nbsp;champion&nbsp;» ou «&nbsp;championne&nbsp;» si tu l'as choisi.</li><li>Les étoiles, les niveaux, les objets et les réglages du jeu.</li><li>Le temps de jeu de chaque jour, les réussites et les erreurs.</li><li>Un numéro au hasard pour chaque enfant et chaque téléphone.</li></ul><p class="st">Pas de photo, pas d'âge, pas d'e-mail.</p></div>
+    <div class="box"><h3>Pourquoi</h3><p class="st">Pour retrouver tes enfants sur tous tes téléphones et ne pas perdre leurs progrès. Rien n'est vendu, rien ne sert à de la publicité.</p></div>
+    <div class="box"><h3>Combien de temps</h3><p class="st">Un an après le dernier envoi du jeu, puis c'est effacé tout seul.</p><p class="st"><b>Les données effacées peuvent rester jusqu'à 7 jours dans les copies de secours, puis elles disparaissent.</b></p></div>
+    <div class="box"><h3>Comment effacer</h3><p class="st">Espace parents, puis ⚙️, puis « Tout effacer d'internet ». C'est immédiat, sauf dans les copies de secours. Pour un seul enfant, supprime son profil : il part d'internet à la prochaine connexion du jeu.</p><button class="plain confL">Tout lire : vie privée</button></div>
+    <div class="box" id="acNames"><h3>Quel nom envoyer ?</h3><p class="st">Un surnom suffit. Il remplacera le prénom dans le jeu, et le hibou le dira.</p><div id="acKids"></div></div>
+    <label class="agree"><input type="checkbox" id="acOk"><span>Je suis le parent ou le responsable de ces enfants, et j'accepte.</span></label>
+    <p class="note" id="acErr" role="status" style="font-size:15px;min-height:22px"></p>
+    <div style="text-align:center"><button class="btn alt" id="acGo">Accepter et continuer</button><button class="plain" id="acNo">Non, ne rien envoyer</button></div>
+  </div>
+</div>
+
+<!-- VIE PRIVÉE -->
+<div class="screen" id="confid">
+  <div class="top"><button class="round" id="cfBack" aria-label="Retour">⬅️</button><span></span></div>
+  <div class="ltitle">Vie privée</div>
+  <div class="form">
+    <div class="box"><h3>Sans code famille</h3><p class="st">Les prénoms, les progrès et le temps de jeu restent sur ce téléphone. Le jeu n'envoie rien sur tes enfants.</p></div>
+    <div class="box"><h3>Avec un code famille</h3><p class="st">Si un parent l'accepte, le jeu envoie :</p><ul class="facts"><li>le prénom ou le surnom, sa prononciation, le héros, et «&nbsp;champion&nbsp;» ou «&nbsp;championne&nbsp;» s'il est choisi ;</li><li>les étoiles, les niveaux, les objets et les réglages du jeu ;</li><li>le temps de jeu de chaque jour, les réussites et les erreurs ;</li><li>un numéro au hasard pour chaque enfant et chaque téléphone.</li></ul><p class="st">Pas de photo, pas d'âge, pas d'e-mail, pas de nom de famille demandé.</p></div>
+    <div class="box"><h3>Pourquoi</h3><p class="st">Pour retrouver les enfants sur tous les téléphones de la famille et ne pas perdre leurs progrès. Rien n'est vendu. Pas de publicité, pas de mesure d'audience, pas de cookie.</p></div>
+    <div class="box"><h3>Où, et qui peut lire</h3><p class="st">Les données sont sur un serveur à Paris, chez Supabase. Ceux qui ont le code famille peuvent les lire : ne le donne qu'à ta famille. Le responsable du jeu peut aussi y accéder pour réparer une panne.</p></div>
+    <div class="box"><h3>Combien de temps</h3><p class="st">Un an après le dernier envoi du jeu, puis c'est effacé tout seul.</p><p class="st"><b>Les données effacées peuvent rester jusqu'à 7 jours dans les copies de secours, puis elles disparaissent.</b></p><p class="st">Seul un numéro au hasard, sans nom, est gardé quelque temps, pour qu'une famille effacée ne revienne jamais d'une copie.</p></div>
+    <div class="box"><h3>Comment effacer</h3><ul class="facts"><li><b>Tout :</b> Espace parents, puis ⚙️, puis « Tout effacer d'internet ». C'est immédiat, sauf dans les copies de secours. Les progrès restent sur chaque téléphone.</li><li><b>Un seul enfant :</b> supprime son profil. Il part d'internet à la prochaine connexion du jeu. Seul son numéro au hasard reste, sans nom.</li><li><b>« Retirer ce téléphone »</b> n'efface rien d'internet.</li></ul></div>
+    <div class="box"><h3>Une question ?</h3><p class="st">Responsable du jeu : Veron Elodie.<br>Écris à <a href="mailto:veronelodie28@gmail.com" style="color:#1c5d99;overflow-wrap:anywhere">veronelodie28@gmail.com</a> pour voir, corriger ou effacer les données de ton enfant.</p></div>
+    <div class="box"><h3>Ta connexion</h3><p class="st">Comme pour tout site, ceux qui l'hébergent (GitHub pour le jeu, Supabase pour le code famille) voient ton adresse internet. Contre les abus, le code famille en garde une empreinte brouillée, deux jours au plus.</p></div>
+    <div class="box"><h3>La voix</h3><p class="st">C'est celle du téléphone. Le jeu n'utilise pas les voix que le navigateur signale comme passant par internet.</p></div>
+  </div>
+</div>
+
 <!-- LE GUIDE -->
 <div class="screen" id="guide">
   <div class="top"><button class="round" id="gBack" aria-label="Retour">⬅️</button><button class="petb" id="gPet" aria-label="Mon animal"></button><button class="round" id="gRepeat" aria-label="Réécouter">🔊</button></div>
@@ -448,6 +500,7 @@
   <div class="top"><button class="round" id="scBack" aria-label="Arrêter">⬅️</button><button class="round" id="scRepeat" aria-label="Réécouter">🔊</button></div>
   <div class="scart" id="scArt"></div>
   <div class="sctext" id="scText"></div>
+  <button class="plain deaf" id="scNoHear">👂 Je n'entends pas</button>
   <div class="gcards" id="scCards"></div>
   <button class="plain" id="scMore" style="display:none">Parents : encore 10 minutes</button>
 </div>
@@ -468,7 +521,7 @@
     <button class="round" id="repeat" aria-label="Réécouter la question">🔊</button>
   </div>
   <div class="score" id="count" style="margin-top:8px"></div>
-  <div class="card"><div class="question" id="q"></div><div class="show" id="show"></div><div class="compl" id="compl"></div></div>
+  <div class="card"><div class="question" id="q"></div><div class="show" id="show"></div><div class="compl" id="compl"></div><button class="plain deaf" id="noHear">👂 Je n'entends pas</button></div>
   <div class="choices" id="choices"></div>
 </div>
 
@@ -487,7 +540,7 @@
     <h2>Parents</h2>
     <div class="box" id="famBox"><h3>🏠 Code famille</h3>
       <div id="famOff"><p class="note">Pour retrouver tes enfants, leurs étoiles et leurs niveaux sur tous tes téléphones. Leurs prénoms, leurs progrès et leur temps de jeu seront alors gardés sur internet, protégés par un code secret. Tu peux tout effacer quand tu veux.</p>
-        <button class="btn small alt" id="famNew">D'accord, créer mon code</button><button class="btn small" id="famHave">J'ai déjà un code</button></div>
+        <button class="btn small alt" id="famNew">Créer mon code</button><button class="btn small" id="famHave">J'ai déjà un code</button></div>
       <div id="famOn" style="display:none"><p class="note">Tape ce code sur ton autre téléphone, une seule fois. Note-le, et ne le donne qu'à ta famille : il ouvre les profils de tes enfants.</p>
         <div class="code" id="famCode"></div><p class="note" id="famState" role="status"></p>
         <button class="btn small" id="famCopy">Copier le code</button><button class="btn small" id="famLeave">Retirer ce téléphone</button><button class="btn small" id="famDel">Tout effacer d'internet</button></div>
@@ -504,6 +557,8 @@
       <button class="btn small" id="testVoice">🔊 Écouter</button>
       <p class="note">Les voix viennent du téléphone : la liste change selon l'appareil. Touche une voix pour l'écouter.</p>
     </div>
+    <div class="box"><h3>👂 Le son</h3><p class="note" style="margin-top:0">Écrire à l'écran tout ce que dit le hibou, pour jouer sans le son avec un adulte.</p>
+      <div class="seg" id="textSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div><button class="btn small" id="testSound">Refaire le test d'écoute</button></div>
     <div class="box"><h3>Flocons qui tombent</h3><div class="seg" id="snowSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="box"><h3>🦉 Malin le hibou guide l'enfant</h3><div class="seg" id="guideSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div>
       <p class="note">Oui : la voix pose des questions et accompagne l'enfant du début à la fin. Non : il choisit seul dans la liste des jeux.</p><button class="btn small" id="allGames">Voir tous les jeux</button></div>
@@ -605,9 +660,12 @@ let voices = [];
 const cfg = Object.assign({ fr: '', en: '', rate: 0.9, pitch: 1.2 }, load('mm_voice', {}));
 for (const [f, a, b, d] of [['rate', .5, 1.4, .9], ['pitch', .6, 2, 1.2]]) if (typeof cfg[f] !== 'number' || !(cfg[f] >= a && cfg[f] <= b)) cfg[f] = d;
 const saveCfg = () => store('mm_voice', cfg);
+let netVoices = []; // voix qui passent par internet : elles recevraient le prénom de l'enfant, on ne les utilise pas
+const getVoices = () => { const l = speechSynthesis.getVoices(); netVoices = l.filter(v => v.localService === false); return l.filter(v => v.localService !== false); };
+const netOnly = lang => !langList(lang).length && netVoices.some(v => v.lang.toLowerCase().startsWith(lang));
 const langList = lang => voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
-function loadVoices() { voices = HAS_TTS ? speechSynthesis.getVoices() : []; if ($('#settings').classList.contains('on')) renderSettings(); if ($('#suivi').classList.contains('on')) drawVoice(); if (prof) drawWarn(); }
-if (HAS_TTS) { voices = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function loadVoices() { voices = HAS_TTS ? getVoices() : []; if ($('#settings').classList.contains('on')) renderSettings(); if ($('#suivi').classList.contains('on')) drawVoice(); if (prof) drawWarn(); }
+if (HAS_TTS) { voices = getVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function findVoice(lang) {
   const list = langList(lang);
   const chosen = list.find(v => v.voiceURI === cfg[lang]); if (chosen) return chosen;
@@ -624,19 +682,23 @@ let cutOff = false; // une phrase a été coupée ou retenue pendant que le jeu 
 let sayTok = 0, saying = [], voiceOK = false, voiceBad = !HAS_TTS, voiceMiss = 0, touched = false;
 document.addEventListener('pointerdown', () => { touched = true; }, true);
 const heard = () => { voiceOK = true; voiceMiss = 0; if (voiceBad) { voiceBad = false; drawWarn(); } };
-const noFrench = () => voices.length > 0 && !langList('fr').length;
+const noFrench = () => voices.length + netVoices.length > 0 && !langList('fr').length;
 // Avertissements pour l'adulte, sur « Qui joue ? » et dans l'espace parents ; texte écrit si la voix ne marche pas
 function warnings() { return [voiceBad ? 'La voix ne marche pas sur ce téléphone. Monte le son, ou installe une voix française dans les réglages du téléphone (« Synthèse vocale »). En attendant, les phrases sont écrites en bas.' : noFrench() ? 'Ce téléphone n\'a pas de voix française : le hibou aura un drôle d\'accent. Ajoute une voix française dans ses réglages (« Synthèse vocale »).' : '', noSave ? 'Ce téléphone n\'arrive pas à enregistrer les progrès : sa mémoire est pleine, ou la page est en navigation privée. Tout sera perdu à la fermeture.' : ''].filter(Boolean); }
-function drawWarn() { const h = warnings().map(t => `<p class="warn">${t}</p>`).join(''); document.querySelectorAll('.warns').forEach(e => { e.innerHTML = h; }); if (!voiceBad) $('#sub').classList.remove('on'); if (cur && $('#game').classList.contains('on')) drawQ(); }
+function drawWarn() { const h = warnings().map(t => `<p class="warn">${t}</p>`).join(''); document.querySelectorAll('.warns').forEach(e => { e.innerHTML = h; }); if (!noVoice()) $('#sub').classList.remove('on'); if (cur && $('#game').classList.contains('on')) drawQ(); }
 const written = parts => parts.map(p => p[3] || p[0]).join(' '); // ce qu'on écrit : « G » et « po », même si la voix lit « jé » et « pot »
-const subtitle = parts => { const b = $('#sub'); if (!voiceBad) return b.classList.remove('on'); b.textContent = written(parts); b.classList.add('on'); };
+let textOn = load('mm_ecrit', 0) === 1; // le parent a choisi d'écrire ce que dit le hibou
+const noVoice = () => voiceBad || textOn;
+const subtitle = parts => { const b = $('#sub'); if (!noVoice()) return b.classList.remove('on'); b.textContent = written(parts); b.classList.add('on'); };
 const hush = () => { sayTok++; $('#sub').classList.remove('on'); glow(); if (HAS_TTS) speechSynthesis.cancel(); };
 // Dit les phrases ; onEnd est appelé quand la voix a fini (pas si on l'a coupée)
 function speak(parts, onEnd) {
   hush(); const my = sayTok; if (typeof parts === 'string') parts = [[parts, 'fr']]; parts = (parts || []).filter(p => p[0]);
   if (document.hidden) { cutOff = true; return; } // le téléphone est rangé, ou une autre appli est ouverte : le hibou se tait
   const fin = () => { if (my === sayTok && onEnd) { const f = onEnd; onEnd = null; f(); } };
-  subtitle(parts); if (!HAS_TTS || !parts.length) return;
+  if (netOnly('fr') && !voiceBad) { voiceBad = true; drawWarn(); }
+  subtitle(parts); if (!HAS_TTS || !parts.length || netOnly('fr')) return;
+  parts = parts.filter(p => !netOnly(p[1])); if (!parts.length) return;
   saying = parts.map(([t, l, at]) => { const u = utter(t, l); if (at) u.onstart = () => { if (my === sayTok) at(); }; return u; }); const lastU = saying[saying.length - 1]; lastU.onend = lastU.onerror = fin;
   const u0 = saying[0], st = u0.onstart; u0.onstart = e => { heard(); if (st) st(e); };
   // la voix n'a pas démarré 4 secondes après la demande : deux fois de suite, on considère qu'elle ne marche pas
@@ -705,6 +767,8 @@ if (!Array.isArray(kids)) { // reprise de l'ancien profil unique
 }
 const MAX_KIDS = 12;
 const GAME_IDS = ['lettres', 'chiffres', 'couleurs', 'monde', 'anglais', 'heure', 'tracer', 'memoire', 'puzzle'];
+// Même objet acheté sur deux téléphones : on rembourse le deuxième achat. buy = { objet: { téléphone: prix } }
+const refund = k => Object.values(k.buy).reduce((n, o) => { const p = Object.values(o); return n + (p.length > 1 ? p.reduce((a, b) => a + b, 0) - Math.max(...p) : 0); }, 0), base = k => devRaw(k.dev) + k.don + refund(k);
 const num = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(+v) || 0));
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
@@ -736,9 +800,10 @@ function cleanKid(o) {
   k.conf = {}; for (const [id, v] of Object.entries(obj(o.conf)).slice(-40)) if (id.length < 80 && id.split('|').length === 3 && Array.isArray(v)) k.conf[id] = [num(v[0]), num(v[1], 9e15)];
   k.log = (Array.isArray(o.log) ? o.log : []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && GAME_IDS.indexOf(x[1]) >= 0 && GAME_IDS.indexOf(x[1]) < 6 && num(x[2]) >= 1).slice(-60).map(x => [x[0], x[1], num(x[2], 5)]);
   // pour réunir plusieurs téléphones : identité, dernière activité, dernière modification du profil, étoiles gagnées par téléphone
-  k.id = typeof o.id === 'string' && /^[a-z0-9]{8,32}$/.test(o.id) ? o.id : newId(); k.act = num(o.act, 9e15); k.upd = num(o.upd, 9e15); k.ep = num(o.ep); k.don = num(o.don); k.dev = {};
+  k.id = typeof o.id === 'string' && /^[a-z0-9]{8,32}$/.test(o.id) ? o.id : newId(); k.act = num(o.act, 9e15); k.upd = num(o.upd, 9e15); k.ep = num(o.ep); k.don = num(o.don); k.buy = {}; k.dev = {};
+  for (const [e, l] of Object.entries(obj(o.buy)).slice(0, 40)) { const x = {}; for (const [d, v] of Object.entries(obj(l)).slice(0, 40)) if (/^[a-z0-9]{8,32}$/.test(d)) x[d] = num(v, 100); if (e.length < 20 && Object.keys(x).length) k.buy[e] = x; }
   for (const [d, v] of Object.entries(obj(o.dev)).slice(0, 40)) if (/^[a-z0-9]{8,32}$/.test(d) && Array.isArray(v)) k.dev[d] = [Math.max(-1e6, Math.min(1e6, Math.floor(+v[0]) || 0)), num(v[1], 9e15)];
-  if (!Object.keys(k.dev).length) k.dev = { [DEV]: [k.stars, 1] }; else if (o.stars == null) k.stars = Math.max(0, devRaw(k.dev) + k.don);
+  if (!Object.keys(k.dev).length) k.dev = { [DEV]: [k.stars, 1] }; else if (o.stars == null) k.stars = Math.max(0, base(k));
   k.xp = o.xp != null ? num(o.xp) : Math.min(6, Object.values(k.prog).reduce((n, p) => n + Object.values(p.best).filter(b => b >= 4).length, 0));
   return k;
 }
@@ -750,7 +815,7 @@ let kidSeen = {}; const kidKey = k => JSON.stringify({ ...k, act: 0, dev: 0 });
 kids.forEach(k => kidSeen[k.id] = kidKey(k));
 function saveKids(quiet) {
   if (prof) prof.stars = stars; let ch = false;
-  for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - devRaw(k.dev) - k.don; if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
+  for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - base(k); if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
   store('mm_kids', kids); if (ch) { if (quiet === true) { if (fam) { fam.dirty = true; saveFam(); } } else famChanged(); }
 }
 const famChanged = () => { if (fam) { fam.dirty = true; saveFam(); plan(4000); } };
@@ -1001,7 +1066,7 @@ $('#shop').onclick = e => { const b = e.target.closest('.item'); if (!b) return;
   const wear = () => { prof.wear.push(em); if (prof.wear.length > MAX_WEAR) prof.wear.shift(); };
   if (prof.owned.includes(em)) { const i = prof.wear.indexOf(em);
     if (i >= 0) { prof.wear.splice(i, 1); speak(`Tu enlèves ${n}.`); } else { wear(); sndGood(); speak(`Trop beau avec ${n} !`); } }
-  else if (stars >= c) { stars -= c; prof.owned.push(em); wear(); sndWin(); cheer(); speak(`Bravo ! Tu as gagné ${n} !`); }
+  else if (stars >= c) { stars -= c; prof.owned.push(em); prof.buy[em] = { [DEV]: c }; wear(); sndWin(); cheer(); speak(`Bravo ! Tu as gagné ${n} !`); }
   else { sndBad(); speak(`Il te faut ${c} étoiles pour ${n}. Encore ${c - stars} à gagner en jouant !`); b.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 300); }
   saveKids(); renderShop(); };
 $('#openShop').onclick = openShop;
@@ -1009,7 +1074,7 @@ $('#shopBack').onclick = () => homeBtn();
 
 /* ---------- VERROU PARENTS ---------- */
 let parentOpen = false, gateCb = null, gateAns = 0, gateBad = load('mm_gateBad', 0), gateWait = Math.min(load('mm_gateWait', 0), Date.now() + 60e3); // ouvert seulement tant que l'adulte reste dans l'espace parents
-const PARENT_SCR = ['suivi', 'settings', 'famille', 'profile'];
+const PARENT_SCR = ['suivi', 'settings', 'famille', 'profile', 'protege', 'accord', 'confid'];
 function parentGate(cb) {
   if (parentOpen) return cb();
   const a = 6 + rnd(4), b = 6 + rnd(4); gateAns = a * b; gateCb = cb; hush();
@@ -1183,7 +1248,7 @@ function openProfile(i = -1) {
   $('#pBack').style.visibility = kids.length ? 'visible' : 'hidden';
   $('#pDel').style.display = i >= 0 ? '' : 'none'; $('#pDel').textContent = 'Supprimer ce profil';
   $('#avs').innerHTML = AVATARS.map(([a, n]) => `<button data-a="${a}" data-h="${n}" class="${a === tmpAv ? 'sel' : ''}">${a}<span class="hn">${n}</span></button>`).join('');
-  $('#pFamW').style.display = i >= 0 || fam ? 'none' : ''; show('profile'); if (i < 0) setNudge(() => speak($('#pname').value.trim() ? 'Choisis ton héros, puis touche le bouton orange !' : 'Demande à un grand d\'écrire ton prénom, tout en haut.'));
+  $('#pFamW').style.display = i >= 0 || fam ? 'none' : ''; $('#pFamNote').style.display = fam ? '' : 'none'; show('profile'); if (i < 0) setNudge(() => speak($('#pname').value.trim() ? 'Choisis ton héros, puis touche le bouton orange !' : 'Demande à un grand d\'écrire ton prénom, tout en haut.'));
 }
 $('#avs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tmpAv = b.dataset.a; tmpHero = b.dataset.h; speak(heroParts(tmpHero)); document.querySelectorAll('#avs button').forEach(x => x.classList.toggle('sel', x === b)); };
 const drawG = () => document.querySelectorAll('#pg button').forEach(b => { b.classList.toggle('sel', b.dataset.g === tmpG); b.setAttribute('aria-pressed', b.dataset.g === tmpG); });
@@ -1205,7 +1270,7 @@ function openKids(quiet) {
 function drawKids() {
   $('#kidList').classList.toggle('edit', editing); $('#kidEdit').textContent = editing ? 'Terminé' : 'Modifier un profil (parents)';
   $('#kidList').innerHTML = kids.map((k, i) => `<button class="face-b" data-i="${i}"><span class="fa">${esc(k.av)}${accHTML(k)}</span><span class="fn">${esc(k.name)}</span><span class="fs">${editing ? 'Modifier' : `⭐ ${num(k.stars)}`}</span></button>`).join('')
-    + (kids.length >= MAX_KIDS ? '' : '<button class="face-b new" id="addKid"><span class="fa">➕</span><span class="fn">Nouveau</span></button>'); drawWarn();
+    + (kids.length >= MAX_KIDS ? '' : '<button class="face-b new" id="addKid"><span class="fa">➕</span><span class="fn">Nouveau</span></button>'); drawWarn(); $('#remind').classList.toggle('on', needRemind());
 }
 $('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) return;
   if (b.id === 'addKid') return parentGate(() => openProfile(-1));
@@ -1252,11 +1317,14 @@ function chooseQ() {
 // Repose la question ratée avant de sortir
 function sameQ(key) { const gen = GAMES[gameId].gen[level - 1]; for (let i = 0; i < 4000; i++) { const c = gen(); if (c.key === key) return c; } return chooseQ(); }
 // Sans voix, la question entière est écrite, sinon personne ne pourrait savoir quoi chercher
-const drawQ = () => { $('#q').textContent = voiceBad && /^(Où est l|Syllabe|Petit)/.test(cur.label || '') ? cur.label : cur.q; };
+let readQ = false; // l'enfant a touché « Je n'entends pas » sur cette question
+const HIDDEN_Q = q => /^(Où est l|Syllabe|Petit)/.test(q.label || ''); // questions où la réponse est seulement dite
+const drawQ = () => { $('#q').textContent = (noVoice() || readQ) && HIDDEN_Q(cur) ? cur.label : cur.q; $('#noHear').style.display = noVoice() || readQ ? 'none' : ''; };
+$('#noHear').onclick = () => { if (!cur || locked) return; readQ = true; drawQ(); const w = written(asParts(cur.say)); $('#compl').classList.add('help'); $('#compl').textContent = HIDDEN_Q(cur) ? 'Monte le son, ou demande à un adulte de lire la question.' : `Monte le son, ou demande à un adulte de lire : ${w}`; speak(cur.say); };
 function next() {
   if (qi >= QUESTIONS_PER_LEVEL) return finishLevel();
   const bad = prof.now && prof.now.g === gameId && prof.now.n === level && prof.now.qi === qi ? prof.now.bad : '';
-  locked = false; cur = bad ? sameQ(bad) : chooseQ(); recent.push(cur.key); if (recent.length > 3) recent.shift();
+  locked = false; cur = bad ? sameQ(bad) : chooseQ(); recent.push(cur.key); if (recent.length > 3) recent.shift(); readQ = false;
   $('#bar').style.width = (qi / QUESTIONS_PER_LEVEL * 100) + '%';
   drawDots(qi);
   drawQ(); $('#show').innerHTML = cur.show || ''; $('#compl').textContent = ''; $('#compl').classList.remove('help'); $('#game').scrollTop = 0;
@@ -1267,7 +1335,7 @@ function next() {
       if (locked) return;
       if (o.ok) {
         locked = true; b.classList.remove('hint'); b.classList.add('good'); sndGood();
-        if (first) { good++; stars += 2; } record(gameId, cur.label || cur.q, first); logAnswer(gameId, cur.label || cur.q, first, erred); noteRedo(cur.key, first);
+        if (first) { good++; stars += 2; } if (!(readQ && HIDDEN_Q(cur))) { record(gameId, cur.label || cur.q, first); logAnswer(gameId, cur.label || cur.q, first, erred); noteRedo(cur.key, first); }
         qi++; if (qi >= QUESTIONS_PER_LEVEL) won = settleLevel();
         // où reprendre la prochaine fois : question suivante, ou niveau suivant
         prof.now = qi < QUESTIONS_PER_LEVEL ? { g: gameId, n: level, qi, good } : won.pass && level < LEVELS.length ? { g: gameId, n: level + 1, qi: 0, good: 0 } : won.pass ? null : { g: gameId, n: level, qi: 0, good: 0 }; // le résultat est gardé tout de suite, pour le bon enfant
@@ -1554,7 +1622,21 @@ function askArc() { const l = arcOpen(); ask('Tu l\'as bien mérité !', l.lengt
 // Au revoir : là, on ne relance plus, l'enfant a le droit de partir
 function guideBye() { const k = kid(), t = tipLife(); saveKids(); openKids(true); setNudge(null); speak(`Bravo ${k} ! Tu as bien travaillé. ${tipSay(t)} Tu peux poser le téléphone. À bientôt !`); }
 // L'enfant vient de toucher son avatar
-function enter(pre) { guided = prof.guide; if (guided) guideMenu(`${pre} Moi, c'est Malin le hibou.`); else { goHome(); if (!isOver(prof)) speak(pre); } }
+// Test d'écoute : une seule fois par téléphone. Deux animaux de suite, pour qu'un enfant ne réussisse pas par hasard
+function soundTest(then) { const pair = shuffle(ANIMALS.slice(0, 6)).slice(0, 2); let i = 0; const go = () => {
+    if (i >= pair.length) { store('mm_son', 1); return speakThen('Super, tu m\'entends bien !', 1200, then); }
+    const g = pair[i++], opts = shuffle([g, ...others(ANIMALS.slice(0, 6), g)]);
+    scene({ bg: 'ciel', test: true, nohow: true, art: ['🦉'], text: 'Écoute bien !', say: `${i === 1 ? 'Coucou ! ' : 'Bravo ! '}Touche ${g[0]}.`, opts: opts.map(x => ({ e: x[1], go: x === g ? go : () => soundHelp(then) })) });
+    $('#scBack').style.display = 'none'; let n = 0; setNudge(() => { if (scLocked) return; if (++n >= 2) soundHelp(then); else sayScene(); }); };
+  go(); }
+function soundHelp(then) {
+  scene({ bg: 'ciel', test: true, nohow: true, art: ['🔊'], text: 'Monte le son du téléphone, et enlève le mode silencieux.', say: 'Monte le son du téléphone. Puis touche la flèche pour réessayer.', opts: [{ e: '🔁', t: 'Réessayer', say: 'la flèche', go: () => soundTest(then) }, { e: '📖', t: 'Jouer sans le son', say: 'le livre', go: () => { store('mm_son', 1); setText(true); then(); } }] });
+  $('#scBack').style.display = 'none'; setNudge(null); }
+function setText(on) { textOn = on; store('mm_ecrit', on ? 1 : 0); if (!noVoice()) $('#sub').classList.remove('on'); }
+$('#textSeg').onclick = e => { const b = e.target.closest('button'); if (b) { setText(b.dataset.v === '1'); drawText(); } };
+const drawText = () => document.querySelectorAll('#textSeg button').forEach(b => { const on = (b.dataset.v === '1') === textOn; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+$('#testSound').onclick = () => { if (setBack) backToPlayer(); setText(false); soundTest(() => openKids(true)); };
+function enter(pre) { if (!load('mm_son', 0) && !voiceBad && !isOver(prof)) return soundTest(() => enter(pre)); guided = prof.guide; if (guided) guideMenu(`${pre} Moi, c'est Malin le hibou.`); else { goHome(); if (!isOver(prof)) speak(pre); } }
 // Fin d'une activité de l'atelier : rejouer, ou autre chose
 function wsEnd(label, again) {
   $('#wsBody').insertAdjacentHTML('beforeend', `<div class="wsbtns"><button class="btn alt" id="wsAgain">${label}</button>${guided ? '<button class="btn" id="wsOther">Autre chose</button>' : ''}</div>`);
@@ -1568,7 +1650,7 @@ const homeBtn = () => guided ? guideNext('D\'accord, on revient.') : goHome();
 let sc = null, scLocked = true, scErr = 0;
 const asParts = v => typeof v === 'string' ? [[v, 'fr']] : v;
 function scene(S) {
-  sc = S; scLocked = false; scErr = 0; show('scene'); $('#scBack').style.display = ''; $('#scMore').style.display = 'none';
+  sc = S; scLocked = false; scErr = 0; show('scene'); $('#scBack').style.display = ''; $('#scNoHear').style.display = noVoice() || S.test ? 'none' : ''; $('#scMore').style.display = 'none';
   $('#scene').dataset.bg = S.bg || 'ciel'; $('#scArt').innerHTML = S.art.map((a, i) => `<span style="--i:${i}">${a}</span>`).join(''); $('#scArt').className = 'scart' + (S.art.length > 4 ? ' many' : S.art.length === 1 ? ' one' : '');
   $('#scText').textContent = S.text; $('#scCards').innerHTML = S.opts.map((o, i) => `<button class="gcard${o.t ? '' : ' solo'}" data-i="${i}"><span class="ge">${o.e}</span>${o.t ? `<span class="gt">${esc(o.t)}</span>` : ''}</button>`).join('');
   $('#scCards').className = 'gcards n' + S.opts.length; sayScene();
@@ -1583,6 +1665,7 @@ function showRight() { const i = sc.opts.findIndex(o => o.ok !== false), c = $('
 $('#scCards').onclick = e => { const b = e.target.closest('.gcard'); if (!b || scLocked || Date.now() - tapT < 350) return; tapT = Date.now(); const o = sc.opts[+b.dataset.i];
   if (o.ok === false) { scErr++; sndBad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); if (scErr >= 2) showRight(); else speak([[pick(RETRY), 'fr'], ...asParts(o.re || sc.clue || 'Regarde encore.')]); return; }
   scLocked = true; glow(); b.classList.add('right'); sndGood(); const g = o.good || sc.good, go = o.go || sc.go; if (g) { cheer(); speakThen(asParts(g), 1500, go); } else later(go, 250); };
+$('#scNoHear').onclick = () => { if (!sc || scLocked) return; $('#scText').textContent = written(asParts(sc.say)); $('#scNoHear').style.display = 'none'; sayScene(); };
 $('#scRepeat').onclick = () => { if (sc && !scLocked) sayScene(); };
 $('#scBack').onclick = () => { const S = sc; ask('', 'Tu veux arrêter ?', [{ em: '▶️', t: 'Je continue', say: 'continuer', c: 1, go: () => scene(S) }, { em: '🏠', t: "J'arrête", say: 'arrêter ici', c: 3, go: () => guideNext('D\'accord. On fait autre chose.') }], () => scene(S)); };
 const right = (e, l) => shuffle([{ e, }, ...l.map(x => ({ e: x, ok: false }))]);
@@ -1693,7 +1776,8 @@ const famData = () => { const few = (o, n, i) => Object.fromEntries(Object.entri
 function mergeKid(a, b) {
   const [n, o] = a.act >= b.act ? [a, b] : [b, a], id = a.upd >= b.upd ? a : b, k = cleanKid(n);
   for (const f of ['name', 'say', 'av', 'hero', 'g', 'guide', 'upd']) k[f] = id[f];
-  k.dev = { ...o.dev }; for (const d in n.dev) if (!k.dev[d] || n.dev[d][1] >= k.dev[d][1]) k.dev[d] = n.dev[d].slice(); k.don = Math.max(a.don, b.don, -devRaw(k.dev)); k.stars = devRaw(k.dev) + k.don; // don : dette effacée quand deux téléphones ont dépensé les mêmes étoiles
+  k.dev = { ...o.dev }; for (const d in n.dev) if (!k.dev[d] || n.dev[d][1] >= k.dev[d][1]) k.dev[d] = n.dev[d].slice(); k.buy = {}; for (const e of new Set([...Object.keys(a.buy), ...Object.keys(b.buy)])) k.buy[e] = { ...a.buy[e], ...b.buy[e] };
+  k.don = Math.max(a.don, b.don, -devRaw(k.dev) - refund(k)); k.stars = base(k); // don : dette effacée quand deux téléphones ont dépensé les mêmes étoiles
   k.owned = [...new Set([...a.owned, ...b.owned])];
   for (const f of ['tips', 'tipsP', 'rid', 'mis', 'xp']) k[f] = Math.max(a[f], b[f]); k.tuto = a.tuto || b.tuto; k.misDay = a.misDay > b.misDay ? a.misDay : b.misDay;
   for (const g of ['snake', 'jungle', 'foot']) { const m = Math.max(a.arc[g] || 0, b.arc[g] || 0); if (m) k.arc[g] = m; }
@@ -1761,15 +1845,36 @@ async function famJoin(same) {
   } catch { say('Il faut internet pour utiliser le code. Vérifie ta connexion et réessaie.'); } finally { $('#famGo').disabled = false; }
 }
 function drawFam() { const b = $('#famBox'); if (!b) return; $('#famOff').style.display = fam ? 'none' : ''; $('#famOn').style.display = fam ? '' : 'none'; if (fam) { $('#famCode').textContent = prettyCode(fam.code); $('#famState').textContent = famState; } }
-$('#famNew').onclick = famCreate; $('#famGo').onclick = () => famJoin(); $('#famSame').onclick = () => famJoin(true); $('#famDiff').onclick = () => famJoin(false); $('#famIn').onkeydown = e => { if (e.key === 'Enter') famJoin(); };
+$('#famNew').onclick = () => openAccord(() => { $('#openSettings').click(); famCreate(); }, () => $('#openSettings').click()); $('#famGo').onclick = () => famJoin(); $('#famSame').onclick = () => famJoin(true); $('#famDiff').onclick = () => famJoin(false); $('#famIn').onkeydown = e => { if (e.key === 'Enter') famJoin(); };
 $('#famIn').oninput = e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); e.target.value = prettyCode(v); $('#famErr').textContent = ''; $('#famTwin').style.display = 'none'; };
+// Rappel au parent : après le premier niveau réussi ; « Plus tard » → 3 jours de jeu, puis une fois par semaine
+const playDays = () => new Set(kids.flatMap(k => Object.keys(k.days)));
+function needRemind() { if (fam || !kids.some(k => Object.values(k.prog).some(p => Object.values(p.best).some(b => b >= TO_PASS)))) return false;
+  const m = obj(load('mm_rappel', null)); if (!m.n) return true; if (m.n > 1) return Date.now() - num(m.t, 9e15) > 7 * 864e5 || num(m.t, 9e15) > Date.now(); return [...playDays()].filter(d => d > String(m.d)).length >= 3; }
+const later1 = () => { const m = obj(load('mm_rappel', null)); store('mm_rappel', { n: num(m.n) + 1, t: Date.now(), d: dayStr() }); };
+$('#remind').onclick = () => parentGate(() => { hush(); $('#prNote').textContent = ''; show('protege'); });
+$('#prBack').onclick = () => openKids(true); $('#prLater').onclick = () => { later1(); openKids(true); };
+$('#prCode').onclick = () => openAccord(() => { $('#openSettings').click(); famCreate(); }, () => show('protege'));
+$('#prFile').onclick = async () => { if (await saveToFile($('#prNote'))) later1(); };
+// Vie privée : lisible par tous, sans calcul ; on revient là où on était, sans perdre ce qui est tapé
+let cfFrom = 'kids'; document.querySelectorAll('.confL').forEach(b => b.onclick = () => { cfFrom = document.querySelector('.screen.on').id; hush(); show('confid'); $('#confid').scrollTop = 0; });
+$('#cfBack').onclick = () => { if (cfFrom === 'kids') openKids(true); else show(cfFrom); };
+// Accord du parent, demandé avant tout envoi : ce qui part, pourquoi, combien de temps, comment effacer
+let acYes = null, acBackTo = null;
+function openAccord(yes, back) { acYes = yes; acBackTo = back; $('#acOk').checked = false; $('#acErr').textContent = ''; $('#acNames').style.display = kids.length ? '' : 'none';
+  $('#acKids').innerHTML = kids.map((k, i) => `<label><span>${esc(k.av)}</span><input class="text" data-i="${i}" data-id="${esc(k.id)}" maxlength="14" autocomplete="off" aria-label="Nom envoyé pour ${esc(k.name)}" value="${esc(k.name)}"></label>`).join(''); show('accord'); }
+$('#acGo').onclick = () => { const l = [...document.querySelectorAll('#acKids input')], err = t => { $('#acErr').textContent = t; };
+  if (l.some(x => !x.value.trim())) return err('Écris un prénom ou un surnom pour chaque enfant.'); if (!$('#acOk').checked) return err('Coche la case pour accepter.');
+  for (const x of l) { const k = kids.find(k => k.id === x.dataset.id), n = x.value.trim().slice(0, 14); if (k && k.name !== n) { k.name = n; k.say = ''; k.upd = Date.now(); } }
+  saveKids(); const f = acYes; acYes = null; if (f) f(); };
+$('#acNo').onclick = $('#acBack').onclick = () => { acYes = null; const f = acBackTo; if (f) f(); };
 let famFrom = 'profile';
 const openFam = from => { famFrom = from; $('#famIn').value = ''; $('#famErr').textContent = ''; $('#famTwin').style.display = 'none'; show('famille'); };
-$('#famHave').onclick = () => openFam('settings'); $('#pFam').onclick = () => openFam('profile');
+$('#famHave').onclick = () => openAccord(() => openFam('settings'), () => $('#openSettings').click()); $('#pFam').onclick = () => openAccord(() => openFam('profile'), () => openProfile(-1));
 $('#famBack').onclick = () => { if (famFrom === 'settings') $('#openSettings').click(); else openProfile(-1); };
 $('#famCopy').onclick = async () => { try { await navigator.clipboard.writeText(prettyCode(fam.code)); $('#famState').textContent = 'Code copié.'; } catch { $('#famState').textContent = 'Recopie le code à la main.'; } };
 const armed = (b, label, sure, fn) => { let t = 0; const off = () => { clearTimeout(t); t = 0; b.textContent = label; b.classList.remove('arm'); }; b.onclick = () => { if (!t) { b.textContent = sure; b.classList.add('arm'); t = setTimeout(off, 8000); return; } off(); fn(); }; };
-armed($('#famLeave'), 'Retirer ce téléphone', 'Oui, retirer ce téléphone', () => { fam = null; clearTimeout(famT); saveFam(); drawFam(); $('#famNote').textContent = 'Téléphone retiré. Les enfants restent ici, mais ne sont plus reliés aux autres téléphones.'; });
+armed($('#famLeave'), 'Retirer ce téléphone', 'Oui, retirer ce téléphone', () => { fam = null; clearTimeout(famT); saveFam(); drawFam(); $('#famNote').textContent = 'Téléphone retiré. Les enfants restent ici, mais ne sont plus reliés aux autres téléphones. Rien n\'est effacé d\'internet.'; });
 armed($('#famDel'), 'Tout effacer d\'internet', 'Oui, effacer d\'internet', async () => { try { const r = await srv('supprimer', { p_code: fam.code }); if (r.ok || r.erreur === 'inconnu') { fam = null; clearTimeout(famT); saveFam(); drawFam(); $('#famNote').textContent = 'C\'est effacé d\'internet. Les progrès restent sur chaque téléphone.'; } else $('#famState').textContent = 'Pas effacé. Réessaie plus tard.'; } catch { $('#famState').textContent = 'Il faut internet pour effacer. Rien n\'a été effacé.'; } });
 // Le jeu est ouvert dans deux fenêtres : on reprend ce que l'autre a gardé, au lieu de l'effacer
 const reread = () => { let s = null; try { s = localStorage.getItem('mm_kids'); } catch { return; } if (!s || noSave || s === lastKids) return; const l = load('mm_kids', null); if (!Array.isArray(l)) return;
@@ -1892,7 +1997,7 @@ let setBack = false;
   addEventListener('resize', go); document.addEventListener('visibilitychange', go); calm.addEventListener?.('change', go); seg(); go(); }
 
 /* ---------- BOUTON RETOUR DU TÉLÉPHONE ---------- */
-const BACK = { guide: '#gBack', scene: '#scBack', game: '#back', map: '#mapBack', ws: '#wsBack', arcade: '#arcQuit', arcMenu: '#arcBack', shopScr: '#shopBack', suivi: '#sClose', settings: '#closeSettings', famille: '#famBack', profile: '#pBack', end: '#toMap', home: '#editProfile' };
+const BACK = { guide: '#gBack', scene: '#scBack', game: '#back', map: '#mapBack', ws: '#wsBack', arcade: '#arcQuit', arcMenu: '#arcBack', shopScr: '#shopBack', suivi: '#sClose', settings: '#closeSettings', famille: '#famBack', profile: '#pBack', protege: '#prBack', accord: '#acBack', confid: '#cfBack', end: '#toMap', home: '#editProfile' };
 let backArmed = false;
 const armBack = () => { if (!backArmed) { try { history.pushState({ mm: 1 }, ''); backArmed = true; } catch {} } };
 document.addEventListener('pointerup', armBack, true);
@@ -1911,7 +2016,7 @@ $('#back').onclick = () => { hush(); if (guided) guideNext('D\'accord, on arrêt
 $('#repeat').onclick = () => { if (cur && !locked) speak(cur.say); };
 $('#again').onclick = () => startLevel(level);
 $('#toMap').onclick = () => { hush(); if (guided) guideNext('D\'accord, on change !'); else openMap(gameId); };
-$('#openSettings').onclick = () => parentGate(() => { show('settings'); setBack = false; renderSettings(); drawGuide(); drawFam(); $('#famNote').textContent = ''; famSync(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
+$('#openSettings').onclick = () => parentGate(() => { show('settings'); setBack = false; renderSettings(); drawGuide(); drawText(); drawFam(); $('#famNote').textContent = ''; famSync(); disarm(); $('#resetNote').textContent = ''; $('#saveNote').textContent = ''; dropLoad(); $('#settings .panel').scrollTop = 0; });
 $('#closeSettings').onclick = () => { if (setBack && kids.length) { show('suivi'); drawVoice(); drawSuivi(); } else homeBtn(); };
 const drawGuide = () => document.querySelectorAll('#guideSeg button').forEach(b => { b.classList.toggle('sel', (b.dataset.v === '1') === prof.guide); b.setAttribute('aria-pressed', (b.dataset.v === '1') === prof.guide); });
 $('#guideSeg').onclick = e => { const b = e.target.closest('button'); if (b) { prof.guide = b.dataset.v === '1'; if (!setBack || prof.id === playId) guided = prof.guide; saveKids(); drawGuide(); } };
@@ -1930,13 +2035,14 @@ $('#resetProg').onclick = () => {
 
 /* Sauvegarde des progrès dans un fichier */
 const keepData = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch {} }; // demande au téléphone de ne pas effacer les progrès
-$('#saveFile').onclick = async () => {
+$('#saveFile').onclick = () => saveToFile($('#saveNote'));
+async function saveToFile(note) {
   saveKids(); const name = `mini-malins-${new Date().toLocaleDateString('fr-CA')}.json`, blob = new Blob([JSON.stringify({ app: 'mini-malins', v: 1, kids })], { type: 'application/json' });
   try { const f = new File([blob], name, { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); $('#saveNote').textContent = 'C\'est bon si tu as choisi « Enregistrer dans Fichiers » ou un envoi.'; return; }
-  } catch (e) { if (e.name === 'AbortError') return; }
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); note.textContent = 'C\'est bon si tu as choisi « Enregistrer dans Fichiers » ou un envoi.'; return true; }
+  } catch (e) { if (e.name === 'AbortError') return false; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  $('#saveNote').textContent = 'Le fichier de sauvegarde est dans tes téléchargements.'; };
+  note.textContent = 'Le fichier de sauvegarde est dans tes téléchargements.'; return true; }
 let toLoad = null;
 const dropLoad = () => { toLoad = null; $('#loadOk').style.display = 'none'; };
 $('#loadFile').onclick = () => { dropLoad(); $('#filePick').value = ''; $('#filePick').click(); };
@@ -1989,7 +2095,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v19'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v20'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
