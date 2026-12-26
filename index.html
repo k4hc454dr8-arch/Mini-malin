@@ -414,6 +414,8 @@
     <details class="box" id="sVoice"><summary><span>🔊 La voix du hibou</span><small id="sVoiceNow"></small></summary>
       <p class="note">Touche une voix pour l'écouter. La dernière touchée est gardée, pour tous les enfants de ce téléphone.</p>
       <div class="vlist" id="sVoices"></div>
+      <h3 style="margin-top:14px">Style</h3><div class="seg" id="sTone"><button data-v="1.2">Adulte</button><button data-v="1.6">Enfant</button><button data-v="1.9">Tout petit</button></div>
+      <p class="note">« Enfant » et « Tout petit » rendent la voix choisie plus aiguë.</p>
       <h3 style="margin-top:14px">Vitesse</h3><div class="seg" id="sSpeed"><button data-v="0.7">Lente</button><button data-v="0.9">Normale</button><button data-v="1.1">Rapide</button></div>
       <p class="note">Ces voix viennent du téléphone : la liste change d'un appareil à l'autre. La voix anglaise se choisit dans les réglages ⚙️.</p></details>
     <div id="sBody"></div>
@@ -498,7 +500,7 @@
       <input type="range" id="rate" min="0.5" max="1.4" step="0.05"><div class="row"><span>Plus lent</span><span>Plus rapide</span></div>
     </div>
     <div class="box"><h3>🎵 Voix plus grave ou plus aiguë</h3>
-      <input type="range" id="pitch" min="0.6" max="1.6" step="0.05"><div class="row"><span>Grave</span><span>Aiguë</span></div>
+      <input type="range" id="pitch" min="0.6" max="2" step="0.05"><div class="row"><span>Grave</span><span>Aiguë</span></div>
       <button class="btn small" id="testVoice">🔊 Écouter</button>
       <p class="note">Les voix viennent du téléphone : la liste change selon l'appareil. Touche une voix pour l'écouter.</p>
     </div>
@@ -601,7 +603,7 @@ const MALE = ['thomas', 'daniel', 'nicolas', 'fred', 'alex', 'paul', 'male'];
 const HAS_TTS = 'speechSynthesis' in window;
 let voices = [];
 const cfg = Object.assign({ fr: '', en: '', rate: 0.9, pitch: 1.2 }, load('mm_voice', {}));
-for (const [f, a, b, d] of [['rate', .5, 1.4, .9], ['pitch', .6, 1.6, 1.2]]) if (typeof cfg[f] !== 'number' || !(cfg[f] >= a && cfg[f] <= b)) cfg[f] = d;
+for (const [f, a, b, d] of [['rate', .5, 1.4, .9], ['pitch', .6, 2, 1.2]]) if (typeof cfg[f] !== 'number' || !(cfg[f] >= a && cfg[f] <= b)) cfg[f] = d;
 const saveCfg = () => store('mm_voice', cfg);
 const langList = lang => voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
 function loadVoices() { voices = HAS_TTS ? speechSynthesis.getVoices() : []; if ($('#settings').classList.contains('on')) renderSettings(); if ($('#suivi').classList.contains('on')) drawVoice(); if (prof) drawWarn(); }
@@ -657,8 +659,9 @@ function speakThen(parts, min, fn) {
 const REGION = { 'fr-fr': 'France', 'fr-ca': 'Canada', 'fr-be': 'Belgique', 'fr-ch': 'Suisse' };
 function drawVoice() {
   const list = langList('fr'), cur = findVoice('fr'), auto = !list.some(v => v.voiceURI === cfg.fr), box = $('#sVoices'); box.innerHTML = '';
-  $('#sVoiceNow').textContent = !list.length ? 'Aucune voix française' : auto ? 'Automatique' : cur.name;
+  $('#sVoiceNow').textContent = !list.length ? 'Aucune voix française' : (auto ? 'Automatique' : cur.name) + (Math.abs(cfg.pitch - 1.6) < .01 ? ' · enfant' : Math.abs(cfg.pitch - 1.9) < .01 ? ' · tout petit' : '');
   document.querySelectorAll('#sSpeed button').forEach(b => { const on = Math.abs(+b.dataset.v - cfg.rate) < .01; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('#sTone button').forEach(b => { const on = Math.abs(+b.dataset.v - cfg.pitch) < .01; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
   if (!list.length) { box.innerHTML = '<p class="st">Ce téléphone ne propose pas de voix française. Il faut en ajouter une dans ses réglages, puis rouvrir le jeu.</p>'; return; }
   const add = (name, small, sel, uri) => { const b = document.createElement('button'); b.className = 'vopt' + (sel ? ' sel' : ''); b.setAttribute('aria-pressed', sel); b.append(name); const s = document.createElement('small'); s.textContent = small; b.append(s);
     b.onclick = () => { cfg.fr = uri; saveCfg(); const y = box.scrollTop; drawVoice(); box.scrollTop = y; sampleVoice(); }; box.append(b); };
@@ -667,6 +670,7 @@ function drawVoice() {
   list.slice().sort((a, b) => fr(b) - fr(a) || isF(b) - isF(a) || a.name.localeCompare(b.name)).forEach(v => add(v.name, REGION[v.lang.replace('_', '-').toLowerCase()] || v.lang, !auto && v.voiceURI === cur.voiceURI, v.voiceURI));
 }
 const sampleVoice = () => { const k = kids[sk]; speak(`Coucou ${k ? k.say || k.name : ''} ! C'est moi, Malin le hibou. Où est la lettre bé ?`); };
+document.querySelectorAll('#sTone button').forEach(b => b.onclick = () => { cfg.pitch = +b.dataset.v; saveCfg(); drawVoice(); sampleVoice(); });
 document.querySelectorAll('#sSpeed button').forEach(b => b.onclick = () => { cfg.rate = +b.dataset.v; saveCfg(); drawVoice(); sampleVoice(); });
 function renderVoiceList(lang, box) {
   const list = langList(lang); const cur = findVoice(lang);
@@ -1985,7 +1989,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v18'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v19'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 async function checkUpdate() {
   if (Date.now() - lastCheck < 5000) return; lastCheck = Date.now();
