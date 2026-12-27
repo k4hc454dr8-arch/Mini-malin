@@ -1,7 +1,7 @@
 // Serveur du code famille de Mini Malin (Cloudflare Workers + D1). Aucun prénom ni code n'est écrit dans les journaux.
 const JOUR = 864e5, HEURE = 36e5, MO = 1024 * 1024;
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 signes, sans I L O 0 1
-const MAX = { demande: 260000, donnees: 120000, enfants: 12, rates: 30, codesParConnexion: 10, codesParBloc: 30, codesParJour: 300, codesSecours: 1000, envoisParJour: 30000, envoisFamille: 3000, envoisMinute: 60, basePourCreer: 300 * MO, basePourGrossir: 420 * MO };
+const MAX = { demande: 260000, donnees: 120000, enfants: 12, rates: 30, codesParConnexion: 10, codesParBloc: 30, codesParJour: 300, codesSecours: 1000, envoisParJour: 14000, envoisSecours: 18000, envoisReserve: 50, envoisConnexion: 2000, envoisBloc: 4000, envoisFamille: 2000, envoisMinute: 60, basePourCreer: 300 * MO, basePourGrossir: 420 * MO };
 const ENTETES = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const rep = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...ENTETES, 'Content-Type': 'application/json' } });
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -34,7 +34,7 @@ const nouveauCode = () => { let c = ''; while (c.length < 12) for (const v of cr
 async function menage(db, t) {
   await db.batch([
     db.prepare('DELETE FROM familles WHERE maj < ? OR (rev = 1 AND maj < ?)').bind(t - 365 * JOUR, t - 7 * JOUR), // un an sans envoi, ou code créé mais jamais utilisé
-    db.prepare('DELETE FROM essais WHERE quand < ?').bind(t - JOUR), db.prepare('DELETE FROM jours WHERE jour < ?').bind(jourDe(t - JOUR))]);
+    db.prepare('DELETE FROM essais WHERE quand < ?').bind(t - JOUR), db.prepare('DELETE FROM jours WHERE jour < ?').bind(jourDe(t - JOUR)), db.prepare('DELETE FROM envois WHERE jour < ?').bind(jourDe(t - JOUR))]);
 }
 
 async function creer(db, c, o, t, J) {
@@ -63,12 +63,15 @@ async function ecriture(db, c, o, t, J) {
   const h = await hacher(o.p_code), n = enc.encode(s).length, m = Math.floor(t / 6e4); let f = await famille(db, h);
   if (!f) return inconnu(db, c, t);
   if (f.rev !== o.p_rev) return { rev: f.rev, data: JSON.parse(f.data), conflit: true };
-  if (J.ecrits >= MAX.envoisParJour || (f.jour === J.j && f.ecrits >= MAX.envoisFamille) || (f.minute === m && f.n_min >= MAX.envoisMinute)) return { erreur: 'trop' };
+  // une seule connexion ne peut pas épuiser les envois de tout le monde, et une réserve reste pour celles qui ont peu envoyé
+  const deja = Object.fromEntries((await db.prepare('SELECT qui, n FROM envois WHERE qui IN (?, ?)').bind(c.qui, c.bloc || c.qui).all()).results.map(x => [x.qui, x.n])), moi = deja[c.qui] || 0, bloc = c.bloc ? deja[c.bloc] || 0 : 0;
+  if (moi >= MAX.envoisConnexion || bloc >= MAX.envoisBloc || J.ecrits >= (moi < MAX.envoisReserve ? MAX.envoisSecours : MAX.envoisParJour) || (f.jour === J.j && f.ecrits >= MAX.envoisFamille) || (f.minute === m && f.n_min >= MAX.envoisMinute)) return { erreur: 'trop' };
   if (J.taille > MAX.basePourGrossir && n > f.octets) return { erreur: 'plein' };
   const [{ meta }] = await db.batch([
     db.prepare(`UPDATE familles SET data = ?1, octets = ?2, rev = rev + 1, maj = ?3, ecrits = CASE WHEN jour = ?4 THEN ecrits + 1 ELSE 1 END, jour = ?4, n_min = CASE WHEN minute = ?5 THEN n_min + 1 ELSE 1 END, minute = ?5
       WHERE code_hash = ?6 AND rev = ?7`).bind(s, n, t, J.j, m, h, o.p_rev),
-    db.prepare('UPDATE jours SET ecrits = ecrits + 1 WHERE jour = ?').bind(J.j)]);
+    db.prepare('UPDATE jours SET ecrits = ecrits + 1 WHERE jour = ?').bind(J.j),
+    ...[c.qui, c.bloc].filter(Boolean).map(q => db.prepare('INSERT INTO envois (qui, jour, n) VALUES (?, ?, 1) ON CONFLICT (qui) DO UPDATE SET n = n + 1').bind(q, J.j))]);
   if (meta.changes) return { rev: o.p_rev + 1 };
   f = await famille(db, h); // un autre téléphone est passé juste avant
   return !f ? { erreur: 'inconnu' } : { rev: f.rev, data: JSON.parse(f.data), conflit: true };

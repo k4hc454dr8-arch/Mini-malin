@@ -276,7 +276,7 @@
   .gcard .ge { font-size: 64px; line-height: 1.1; } .gcard .gt { font-size: 21px; font-weight: 700; line-height: 1.1; text-align: center; } .gcard .gs { font-size: 15px; font-weight: 600; color: #1c5d99; text-align: center; }
   .say { animation: glow 1s ease-in-out infinite !important; background: #fff9db !important; box-shadow: 0 8px 0 #fab005, 0 0 0 6px #ffe066, 0 0 34px #ffd43b !important; color: #2b2150 !important; }
   .gfoot { margin: 14px 0 6px; font-size: 15px; opacity: .75; }
-  .gcards.color .gcard { color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.35); min-height: 168px; } .gcards.color .ge { font-size: 82px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.2)); } .gcards.color .gt { font-size: 24px; }
+  .gcards.color .gcard { color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.35); min-height: 168px; } .gcards.color .ge { font-size: 82px; } .gcards.color .gt { font-size: 24px; }
   .color .c0 { background: linear-gradient(160deg,#ff8fa3,#f03e5e); box-shadow: 0 9px 0 #b3203c; } .color .c1 { background: linear-gradient(160deg,#b197fc,#7048e8); box-shadow: 0 9px 0 #4527a8; } .color .c2 { background: linear-gradient(160deg,#ffc46b,#f08c00); box-shadow: 0 9px 0 #b86200; } .color .c3 { background: linear-gradient(160deg,#69db7c,#2b9a40); box-shadow: 0 9px 0 #1c6b2b; }
   .gcards.color .say { text-shadow: none; }
   .gcards.n1 { grid-template-columns: minmax(0, 260px); justify-content: center; } .gcards.n3 .gcard:last-child { grid-column: 1 / -1; } 
@@ -429,10 +429,12 @@
   .card, .box, .gate .gbox, .owl p, .sctext, .kpi, .remind, .warn, .tip { box-shadow: 0 2px 0 #b9add9, 0 4px 0 #b9add9, 0 6px 0 #b9add9, 0 9px 0 var(--ink), 0 20px 24px rgba(10,5,40,.42), inset 0 3px 0 #fff, inset 0 -6px 12px rgba(74,43,194,.12); }
   .gbox { animation: boite .4s cubic-bezier(.3,1.5,.5,1); } @keyframes boite { from { opacity: 0; transform: perspective(900px) rotateX(-38deg) translateZ(-160px); } }
   /* ce qui est posé sur les pièces sort vers l'enfant et tourne doucement (la pièce, elle, ne bouge pas : facile à toucher) */
-  .tile .em, .gcard .ge, .face-b .fa, .owl .oi, .avs button.sel span, .shopHero, .big#endIcon { animation: tourne 4.2s ease-in-out infinite; filter: drop-shadow(0 9px 6px rgba(10,5,40,.42)); } .face-b.new .fa { animation: none; filter: none; }
+  .tile .em, .gcard .ge, .face-b .fa, .owl .oi, .avs button.sel span, .shopHero, .big#endIcon { animation: tourne 4.2s ease-in-out infinite; filter: none; will-change: transform; } .face-b.new .fa { animation: none; will-change: auto; }
+  /* l'ombre est un simple rond flou posé dessous : une vraie ombre serait recalculée à chaque image et ferait ramer le téléphone */
+  .tile .em, .gcard .ge, .face-b:not(.new) .fa, .owl .oi, .shopHero, .scart > span { position: relative; } .tile .em::after, .gcard .ge::after, .face-b:not(.new) .fa::after, .owl .oi::after, .shopHero::after, .scart > span::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -.1em; width: .95em; height: .24em; margin-left: -.475em; border-radius: 50%; background: radial-gradient(closest-side, rgba(10,5,40,.5), transparent); pointer-events: none; }
   .gcard:nth-child(2) .ge, .tile:nth-child(3n) .em, .face-b:nth-child(2) .fa { animation-delay: -1.4s; } .gcard:nth-child(3) .ge, .tile:nth-child(3n+1) .em, .face-b:nth-child(3) .fa { animation-delay: -2.6s; }
   @keyframes tourne { 0%, 100% { transform: perspective(420px) translateZ(14px) rotateY(-20deg) rotateX(5deg); } 50% { transform: perspective(420px) translateZ(34px) rotateY(20deg) rotateX(-5deg); } }
-  .scart > span { animation: flotte 3.6s ease-in-out calc(var(--i) * -.7s) infinite; filter: drop-shadow(0 14px 9px rgba(0,0,0,.34)); } @keyframes flotte { 0%, 100% { transform: perspective(520px) rotateY(-16deg); } 50% { transform: perspective(520px) translateY(-9px) translateZ(26px) rotateY(16deg); } }
+  .scart > span { animation: flotte 3.6s ease-in-out calc(var(--i) * -.7s) infinite; filter: none; will-change: transform; } @keyframes flotte { 0%, 100% { transform: perspective(520px) rotateY(-16deg); } 50% { transform: perspective(520px) translateY(-9px) translateZ(26px) rotateY(16deg); } }
   .tile::before { opacity: .8; } .gcard { overflow: visible; }
   .d3 .sub, .d3 .parent, .d3 .wsq, .d3 .screen > .plain { text-shadow: 0 1px 2px var(--ink), 0 0 8px rgba(27,16,72,.95), 0 0 3px rgba(27,16,72,.9); }
 
@@ -749,7 +751,7 @@
 </div>
 
 <!-- VERROU PARENTS -->
-<div class="gate" id="gate">
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Réservé aux parents">
   <div class="gbox">
     <h3>👨‍👩‍👧 Réservé aux parents</h3>
     <p>Réponds pour continuer :</p>
@@ -930,6 +932,7 @@ const GAME_IDS = ['lettres', 'chiffres', 'couleurs', 'monde', 'anglais', 'heure'
 const refund = k => Object.values(k.buy).reduce((n, o) => { const p = Object.values(o); return n + (p.length > 1 ? p.reduce((a, b) => a + b, 0) - Math.max(...p) : 0); }, 0), base = k => devRaw(k.dev) + k.don + refund(k);
 const num = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(+v) || 0));
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+const stamp = old => Math.min(9e15, Math.max(Math.round(realNow().getTime()), (old || 0) + 1)); // vraie heure, et toujours après la dernière modification connue
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
 let DEV = load('mm_dev', ''); if (!/^[a-z0-9]{8,32}$/.test(DEV)) { DEV = newId(); store('mm_dev', DEV); }
 const devRaw = d => Object.values(d).reduce((n, v) => n + v[0], 0);
@@ -969,7 +972,8 @@ function cleanKid(o) {
   k.xp = o.xp != null ? num(o.xp) : Math.min(6, Object.values(k.prog).reduce((n, p) => n + Object.values(p.best).filter(b => b >= 4).length, 0));
   return keepNew(k, o);
 }
-kids = kids.map(cleanKid);
+const apart = l => { const s = new Set(); for (const k of l) { if (s.has(k.id)) k.id = newId(); s.add(k.id); } return l; }; // deux enfants n'ont jamais la même identité
+kids = apart(kids.map(cleanKid));
 let prof = null, stars = 0, prog = {}; // prog = { lettres: { open: 1, best: { 1: 18 } } }
 function useKid(i) { prof = kids[i]; stars = prof.stars; prog = prof.prog; store('mm_cur', i); }
 // Note ce qui a changé : ce téléphone tient son propre compte d'étoiles, pour additionner celles de tous les téléphones
@@ -977,7 +981,7 @@ let kidSeen = {}; const kidKey = k => JSON.stringify({ ...k, act: 0, dev: 0 });
 kids.forEach(k => kidSeen[k.id] = kidKey(k));
 function saveKids(quiet) {
   if (prof) prof.stars = stars; let ch = false;
-  for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - base(k); if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
+  for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = stamp(k.act); const d = k.stars - base(k); if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
   store('mm_kids', kids); if (ch) { if (quiet === true) { if (fam) { fam.dirty = true; saveFam(); } } else famChanged(); }
 }
 const famChanged = () => { if (fam) { fam.dirty = true; saveFam(); plan(15000); } };
@@ -1235,17 +1239,21 @@ $('#openShop').onclick = openShop;
 $('#shopBack').onclick = () => homeBtn();
 
 /* ---------- VERROU PARENTS ---------- */
-let parentOpen = false, gateCb = null, gateAns = 0, gateBad = load('mm_gateBad', 0), gateWait = Math.min(load('mm_gateWait', 0), Date.now() + 60e3); // ouvert seulement tant que l'adulte reste dans l'espace parents
+const GATE_MIN = [1, 3, 5, 10]; // minutes d'attente, de plus en plus longues
+let parentOpen = false, gateCb = null, gateAns = 0, gateBad = num(load('mm_gateBad', 0), 9), gateN = num(load('mm_gateN', 0), 3), gateWait = Math.min(num(load('mm_gateWait', 0), 9e15), Date.now() + 600e3); // ouvert seulement tant que l'adulte reste dans l'espace parents
 const PARENT_SCR = ['suivi', 'settings', 'famille', 'profile', 'protege', 'accord', 'confid', 'deco'];
+const gateLeft = () => { const m = Math.ceil((gateWait - Date.now()) / 6e4); return m > 1 ? `Trop d'erreurs. Attends ${m} minutes.` : m === 1 ? 'Trop d\'erreurs. Attends une minute.' : ''; };
+function gateAsk() { const old = gateAns; let a, b; do { a = 6 + rnd(4); b = 6 + rnd(4); } while (a * b === old); gateAns = a * b; $('#gateQ').textContent = `${a} × ${b} = ?`; $('#gateIn').value = ''; }
 function parentGate(cb) {
   if (parentOpen) return cb();
-  const a = 6 + rnd(4), b = 6 + rnd(4); gateAns = a * b; gateCb = cb; hush();
-  $('#gateQ').textContent = `${a} × ${b} = ?`; $('#gateIn').value = ''; $('#gateErr').textContent = Date.now() < gateWait ? 'Trop d\'erreurs. Attends une minute.' : '';
+  gateCb = cb; hush(); gateAsk(); $('#gateErr').textContent = gateLeft();
   $('#gate').classList.add('on'); setTimeout(() => $('#gateIn').focus(), 120);
 }
-$('#gateOk').onclick = () => { if (Date.now() < gateWait) { $('#gateErr').textContent = 'Trop d\'erreurs. Attends une minute.'; return; }
-  if (+$('#gateIn').value === gateAns) { parentOpen = true; gateBad = 0; store('mm_gateBad', 0); $('#gate').classList.remove('on'); const c = gateCb; gateCb = null; if (c) c(); }
-  else { if (++gateBad >= 3) { gateBad = 0; gateWait = Date.now() + 60e3; store('mm_gateWait', gateWait); } store('mm_gateBad', gateBad); $('#gateErr').textContent = Date.now() < gateWait ? 'Trop d\'erreurs. Attends une minute.' : 'Ce n\'est pas ça. Demande à un adulte !'; $('#gateIn').value = ''; } };
+// avec un clavier branché, on ne passe pas derrière le verrou
+document.addEventListener('focusin', e => { if ($('#gate').classList.contains('on') && !e.target.closest('#gate')) $('#gateIn').focus(); });
+$('#gateOk').onclick = () => { if (Date.now() < gateWait) { $('#gateErr').textContent = gateLeft(); return; }
+  if (+$('#gateIn').value === gateAns) { parentOpen = true; gateBad = gateN = 0; store('mm_gateBad', 0); store('mm_gateN', 0); $('#gate').classList.remove('on'); const c = gateCb; gateCb = null; if (c) c(); }
+  else { if (++gateBad >= 3) { gateBad = 0; gateWait = Date.now() + GATE_MIN[gateN] * 6e4; gateN = Math.min(3, gateN + 1); store('mm_gateWait', gateWait); store('mm_gateN', gateN); } store('mm_gateBad', gateBad); gateAsk(); $('#gateErr').textContent = gateLeft() || 'Ce n\'est pas ça. Demande à un adulte !'; } };
 $('#gateNo').onclick = () => { $('#gate').classList.remove('on'); gateCb = null; };
 $('#gateIn').onkeydown = e => { if (e.key === 'Enter') $('#gateOk').click(); };
 
@@ -1419,8 +1427,8 @@ $('#pListen').onclick = () => { const t = $('#psay').value.trim() || $('#pname')
 $('#psave').onclick = () => {
   const n = $('#pname').value.trim().slice(0, 14); if (!n) { $('#pname').focus(); speak('Écris ton prénom !'); return; }
   const data = { name: n, say: $('#psay').value.trim().slice(0, 24), av: tmpAv, hero: tmpHero, g: tmpG };
-  if (editIdx >= 0) { Object.assign(kids[editIdx], data, { upd: Date.now() }); useKid(editIdx); }
-  else { kids.push(cleanKid({ ...data, upd: Date.now() })); useKid(kids.length - 1); }
+  if (editIdx >= 0) { Object.assign(kids[editIdx], data, { upd: stamp(kids[editIdx].upd) }); useKid(editIdx); }
+  else { kids.push(cleanKid({ ...data, upd: stamp() })); useKid(kids.length - 1); }
   saveKids(); keepData(); if (editIdx >= 0) { openKids(); return; } enter(`Bienvenue ${kid()} !`);
 };
 
@@ -2003,7 +2011,7 @@ function mergeKid(a, b) {
 const sameName = (a, b) => a.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() === b.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 // join : première liaison, on réunit aussi les enfants inscrits deux fois avec le même prénom
 function mergeAll(local, remote, join) {
-  const R = (Array.isArray(remote.kids) ? remote.kids : []).map(cleanKid).filter(k => k.name); gone = [...new Set([...gone, ...(Array.isArray(remote.gone) ? remote.gone : [])])].filter(x => typeof x === 'string').slice(-100);
+  const R = apart((Array.isArray(remote.kids) ? remote.kids : []).map(cleanKid).filter(k => k.name)); gone = [...new Set([...gone, ...(Array.isArray(remote.gone) ? remote.gone : [])])].filter(x => typeof x === 'string').slice(-100);
   const out = R.filter(k => !gone.includes(k.id));
   for (const l of local) { if (gone.includes(l.id)) continue; let i = out.findIndex(r => r.id === l.id); if (i < 0 && join) i = out.findIndex(r => sameName(r, l));
     if (i >= 0) { const id = out[i].id; out[i] = mergeKid(out[i], l); out[i].id = id; } else if (out.length < MAX_KIDS) out.push(l); }
@@ -2027,7 +2035,7 @@ async function famSync(keep) {
       if (r.erreur) { famState = r.erreur === 'inconnu' ? 'Ce code famille n\'existe plus. Les progrès restent sur ce téléphone.' : 'Pas encore envoyé. Je réessaierai tout seul.'; if (r.erreur === 'inconnu') { fam.dead = true; saveFam(); } else if (r.erreur === 'donnees') famState = `Impossible d'envoyer : il y a trop de profils (${MAX_KIDS} au plus). Supprimes-en un, l'envoi repartira tout seul.`; else if (r.erreur === 'plein') { famState = 'Le service est complet pour l\'instant. Les progrès restent sur ce téléphone.'; plan(3600000); } else plan(300000); return; }
       if (r.data) { const mine = editIdx < 0 || !$('#profile').classList.contains('on'); if (prof) prof.stars = stars; const l = mergeAll(kids, r.data); fam.rev = r.rev; if (mine) adopt(l); else { fam.rev = 0; saveFam(); plan(8000); return; } push = push || r.conflit; if (push) { fam.dirty = true; saveFam(); continue; } }
       else fam.rev = r.rev;
-      fam.dirty = push && sent !== JSON.stringify(famData()); saveFam(); famRetry = 0; famState = 'Tout est à jour.'; if (fam.dirty) plan(3000); break;
+      fam.dirty = push ? sent !== JSON.stringify(famData()) : fam.dirty !== false; /* changé pendant la lecture : reste à envoyer */ saveFam(); famRetry = 0; famState = 'Tout est à jour.'; if (fam.dirty) plan(3000); break;
     }
   } catch { famState = 'Pas d\'internet pour l\'instant. Les progrès sont gardés ici et partiront tout seuls.'; plan(Math.min(300000, 15000 * 2 ** famRetry++)); }
   finally { famBusy = false; drawFam(); if (famAgain) { famAgain = false; plan(1500); } }
@@ -2073,7 +2081,7 @@ function openAccord(yes, back) { acYes = yes; acBackTo = back; $('#acOk').checke
   $('#acKids').innerHTML = kids.map((k, i) => `<label><span>${esc(k.av)}</span><input class="text" data-i="${i}" data-id="${esc(k.id)}" maxlength="14" autocomplete="off" aria-label="Nom envoyé pour ${esc(k.name)}" value="${esc(k.name)}"></label>`).join(''); show('accord'); }
 $('#acGo').onclick = () => { const l = [...document.querySelectorAll('#acKids input')], err = t => { $('#acErr').textContent = t; };
   if (l.some(x => !x.value.trim())) return err('Écris un prénom ou un surnom pour chaque enfant.'); if (!$('#acOk').checked) return err('Coche la case pour accepter.');
-  for (const x of l) { const k = kids.find(k => k.id === x.dataset.id), n = x.value.trim().slice(0, 14); if (k && k.name !== n) { k.name = n; k.say = ''; k.upd = Date.now(); } }
+  for (const x of l) { const k = kids.find(k => k.id === x.dataset.id), n = x.value.trim().slice(0, 14); if (k && k.name !== n) { k.name = n; k.say = ''; k.upd = stamp(k.upd); } }
   saveKids(); const f = acYes; acYes = null; if (f) f(); };
 $('#acNo').onclick = $('#acBack').onclick = () => { acYes = null; const f = acBackTo; if (f) f(); };
 let famFrom = 'profile';
@@ -2122,9 +2130,11 @@ const limSecs = k => k.lim ? (k.lim + (k.ext[0] === dayStr() ? k.ext[1] : 0)) * 
    et qui se retrouve « un autre jour » sans que ce soit confirmé : on vérifie d'abord, au lieu de lui redonner tout son temps. */
 const zone = () => new Date().getTimezoneOffset(), sameZone = o => typeof o.z !== 'number' || Math.abs(o.z - zone()) <= 120; // 2 h : changement d'heure compris
 const dayOK = () => { const o = obj(load('mm_jourok', null)); return o.j === dayStr() && sameZone(o); };
-const setDayOK = () => store('mm_jourok', { j: dayStr(), z: zone() });
+const setDayOK = () => { store('mm_jourok', { j: dayStr(), z: zone() }); store('mm_nonsur', {}); };
 const lastDay = k => { const d = obj(load('mm_der', null))[k.id]; return typeof d === 'string' ? d : Object.keys(k.days).sort().pop() || ''; };
-const doubt = k => { if (!k.lim || dayOK()) return false; const d = lastDay(k); return !!d && d !== dayStr() && daySecs(k, d) >= k.lim * 30; };
+const unsure = k => num(obj(load('mm_nonsur', null))[k.id], 1e6); // secondes jouées depuis la dernière confirmation : tant que le jour n'est pas sûr, tous ces jours comptent comme un seul
+const doubt = k => { if (!k.lim || dayOK()) return false; const d = lastDay(k), s = unsure(k); return (!!d && d !== dayStr() && daySecs(k, d) >= k.lim * 30) || (s > daySecs(k) + 5 && s >= limSecs(k)); };
+const countUnsure = dt => { if (!prof.lim || dayOK()) return; const o = obj(load('mm_nonsur', null)), n = {}; for (const k of kids) if (typeof o[k.id] === 'number') n[k.id] = o[k.id]; n[prof.id] = Math.round((n[prof.id] || 0) + dt); store('mm_nonsur', n); };
 const playedToday = () => { const o = obj(load('mm_der', null)), d = dayStr(); if (o[prof.id] === d) return; const n = {}; for (const k of kids) if (typeof o[k.id] === 'string') n[k.id] = o[k.id]; n[prof.id] = d; store('mm_der', n); };
 let asking = null; // demande la vraie heure : au site du jeu, ou au serveur quand c'est l'appli. Rien n'est envoyé sur l'enfant.
 const askTime = () => asking = asking || (async () => { const c = new AbortController(), t = setTimeout(() => c.abort(), 5000);
@@ -2133,7 +2143,7 @@ const isOver = (k, more = 0) => limSecs(k) > 0 && (daySecs(k) >= limSecs(k) + mo
 setInterval(() => { const now = Date.now(), dt = Math.min(10, (now - lastTick) / 1000); lastTick = now; const on = document.querySelector('.screen.on');
   if (!prof || ended || document.hidden || !on || !PLAY_SCR.includes(on.id) || $('#gate').classList.contains('on') || (now - lastTouch > 60000 && !(HAS_TTS && speechSynthesis.speaking))) return;
   if (doubt(prof)) { if (!asking) askTime().then(() => { if (prof && !ended && doubt(prof)) timeUp(); }); return; }
-  playedToday(); const D = dayLog(); D.t = Math.round(D.t + dt); if (++tickN % 6 === 0) saveKids(true);
+  playedToday(); countUnsure(dt); const D = dayLog(); D.t = Math.round(D.t + dt); if (++tickN % 6 === 0) saveKids(true);
   // on laisse finir ce qui est commencé, mais pas sans fin
   if (isOver(prof, ['game', 'scene', 'ws', 'arcade'].includes(on.id) ? 300 : on.id === 'guide' ? 0 : 90)) timeUp();
 }, 5000);
@@ -2197,7 +2207,7 @@ $('#sKids').onclick = e => { const b = e.target.closest('button'); if (b) { sk =
 $('#sPer').onclick = e => { const b = e.target.closest('button'); if (b) { sPer = +b.dataset.v; drawSuivi(); } };
 $('#sBody').onclick = e => { const b = e.target.closest('[data-b]'), l = e.target.closest('#sLim button');
   if (b) { const [d, t] = sBars[+b.dataset.b]; document.querySelectorAll('.bars button').forEach(x => x.classList.toggle('sel', x === b)); $('#sTip').textContent = `${cap(niceDay(d))} : ${t ? fmtT(t) : 'pas joué'}.`; }
-  if (l) { const y = $('#suivi').scrollTop; kids[sk].lim = +l.dataset.v; kids[sk].upd = Date.now(); saveKids(); drawSuivi(); $('#suivi').scrollTop = y; } };
+  if (l) { const y = $('#suivi').scrollTop; kids[sk].lim = +l.dataset.v; kids[sk].upd = stamp(kids[sk].upd); saveKids(); drawSuivi(); $('#suivi').scrollTop = y; } };
 const backToPlayer = () => { saveKids(); const i = kids.findIndex(k => k.id === playId); if (i >= 0) useKid(i); };
 $('#sClose').onclick = () => { hush(); backToPlayer(); if (sFrom === 'kids' || !prof) openKids(); else homeBtn(); };
 $('#sSet').onclick = () => { saveKids(); useKid(sk); $('#openSettings').click(); setBack = true; };
@@ -2348,7 +2358,7 @@ let toLoad = null;
 const dropLoad = () => { toLoad = null; $('#loadOk').style.display = 'none'; };
 $('#loadFile').onclick = () => { dropLoad(); $('#filePick').value = ''; $('#filePick').click(); };
 $('#filePick').onchange = async e => { const f = e.target.files[0]; if (!f) return;
-  try { if (f.size > 2e6) throw 0; const d = JSON.parse(await f.text()); if (d.app !== 'mini-malins' || !Array.isArray(d.kids)) throw 0; const l = d.kids.slice(0, MAX_KIDS).map(cleanKid).filter(k => k.name); if (!l.length) throw 0;
+  try { if (f.size > 2e6) throw 0; const d = JSON.parse(await f.text()); if (d.app !== 'mini-malins' || !Array.isArray(d.kids)) throw 0; const l = apart(d.kids.slice(0, MAX_KIDS).map(cleanKid).filter(k => k.name)); if (!l.length) throw 0;
     toLoad = l; $('#saveNote').textContent = `Sauvegarde trouvée : ${l.map(k => `${k.name} (${k.stars} étoiles)`).join(', ')}. ${fam ? 'Elle va être réunie avec les profils de ta famille.' : 'Elle va remplacer tous les profils de ce téléphone.'}`; $('#loadOk').style.display = '';
   } catch { $('#saveNote').textContent = 'Ce fichier n\'est pas une sauvegarde de Mini\'s Malins. Rien n\'a changé.'; } };
 $('#loadOk').onclick = () => { if (!toLoad) return; for (const k of toLoad) if (!kids.some(c => c.id === k.id)) k.id = newId(); // un enfant repris n'est plus « supprimé »
@@ -2397,7 +2407,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v27'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v28'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
