@@ -437,8 +437,8 @@
   .d3 .sub, .d3 .parent, .d3 .wsq, .d3 .screen > .plain { text-shadow: 0 1px 2px var(--ink), 0 0 8px rgba(27,16,72,.95), 0 0 3px rgba(27,16,72,.9); }
 
   /* ===== Le son et les paroles : toujours là, sur le côté ===== */
-  #son { position: fixed; right: 0; top: 44%; z-index: 40; display: flex; align-items: center; transform: translateX(calc(100% - 30px)); transition: transform .25s cubic-bezier(.2,.9,.3,1); } #son.ouvert { transform: none; } .arc-on #son { top: 12%; }
-  #sonB { width: 30px; height: 58px; border: 3px solid var(--ink); border-right: 0; border-radius: 16px 0 0 16px; background: linear-gradient(#fff, #d9ccff); padding: 0; font-size: 17px; line-height: 1; box-shadow: 0 4px 0 var(--ink), 0 8px 10px rgba(10,5,40,.4), inset 0 3px 0 #fff; flex: none; opacity: .92; }
+  #son { position: fixed; right: 0; top: 44%; z-index: 40; display: flex; align-items: center; transform: translateX(calc(100% - 30px)); transition: transform .25s cubic-bezier(.2,.9,.3,1); } #son.ouvert { transform: none; } .arc-on #son:not(.place) { top: 12%; } #son.tenu { transition: none; } #son.tenu #sonB { background: linear-gradient(#fff3b8, #ffc933); opacity: 1; }
+  #sonB { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; width: 30px; height: 58px; border: 3px solid var(--ink); border-right: 0; border-radius: 16px 0 0 16px; background: linear-gradient(#fff, #d9ccff); padding: 0; font-size: 17px; line-height: 1; box-shadow: 0 4px 0 var(--ink), 0 8px 10px rgba(10,5,40,.4), inset 0 3px 0 #fff; flex: none; opacity: .92; }
   #sonP { background: #fff; border: 3px solid var(--ink); border-right: 0; border-radius: 20px 0 0 20px; padding: 8px 12px; box-shadow: 0 6px 0 var(--ink), 0 14px 18px rgba(10,5,40,.45); visibility: hidden; } #son.ouvert #sonP { visibility: visible; }
   #sonP label { display: flex; align-items: center; gap: 10px; min-height: 46px; font-size: 18px; font-weight: 700; color: var(--ink); white-space: nowrap; } #sonP input { width: 28px; height: 28px; margin: 0; accent-color: #2f9e44; flex: none; }
 
@@ -1813,7 +1813,15 @@ function setText(on) { textOn = on; store('mm_ecrit', on ? 1 : 0); if (!noVoice(
 function setMute(on) { mute = on; store('mm_muet', on ? 1 : 0); if (HAS_TTS && on) speechSynthesis.cancel(); if (!noVoice()) $('#sub').classList.remove('on'); drawSon(); }
 function drawSon() { $('#sonV').checked = !mute; $('#sonT').checked = textOn || mute; $('#sonT').disabled = mute; $('#sonB').textContent = mute ? '🔇' : '🔊'; drawText(); }
 let sonT = 0; const openSon = on => { clearTimeout(sonT); $('#son').classList.toggle('ouvert', on); $('#sonB').setAttribute('aria-expanded', on); if (on) sonT = setTimeout(() => openSon(false), 7000); };
-$('#sonB').onclick = () => openSon(!$('#son').classList.contains('ouvert'));
+/* On le glisse du doigt le long du côté droit : sa place est gardée sur ce téléphone, en part de la hauteur (bonne aussi téléphone couché) */
+let sonY = load('mm_sony', null), sonG = null, sonM = 0; if (typeof sonY !== 'number' || !(sonY >= 0 && sonY <= 1)) sonY = null;
+const sonRoom = () => { const h = $('#son').offsetHeight || 110; return [8, Math.max(8, innerHeight - h - 12)]; }; // jamais hors de l'écran, même ouvert
+const placeSon = () => { if (sonY === null) return; const [a, b] = sonRoom(); $('#son').classList.add('place'); $('#son').style.top = a + (b - a) * sonY + 'px'; };
+$('#sonB').addEventListener('pointerdown', e => { if (sonG || e.button > 0) return; sonG = { id: e.pointerId, y: e.clientY, top: $('#son').getBoundingClientRect().top, on: false }; try { $('#sonB').setPointerCapture(e.pointerId); } catch {} });
+$('#sonB').addEventListener('pointermove', e => { if (!sonG || e.pointerId !== sonG.id) return; const d = e.clientY - sonG.y; if (!sonG.on && Math.abs(d) < 8) return; if (!sonG.on) { sonG.on = true; openSon(false); $('#son').classList.add('tenu'); } const [a, b] = sonRoom(); sonY = b > a ? Math.min(1, Math.max(0, (sonG.top + d - a) / (b - a))) : 0; placeSon(); });
+for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) $('#sonB').addEventListener(n, e => { if (!sonG || e.pointerId !== sonG.id) return; if (sonG.on) { store('mm_sony', sonY); sonM = Date.now(); } sonG = null; $('#son').classList.remove('tenu'); });
+addEventListener('resize', placeSon); placeSon();
+$('#sonB').onclick = () => { if (Date.now() - sonM < 350) return; openSon(!$('#son').classList.contains('ouvert')); }; // relâcher après un glissement n'ouvre pas
 $('#sonV').onchange = e => { setMute(!e.target.checked); openSon(true); if (cur && $('#game').classList.contains('on')) drawQ(); if (nud) nud(); else speak(mute ? 'Le son est coupé.' : 'Le son est là !'); };
 $('#sonT').onchange = e => { setText(e.target.checked); openSon(true); if (cur && $('#game').classList.contains('on')) drawQ(); if (textOn && nud) nud(); };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#son')) openSon(false); }, true);
@@ -2377,7 +2385,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v25'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v26'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
