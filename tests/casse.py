@@ -1,4 +1,4 @@
-"""Essais de Mini Malins. À lancer avant chaque mise à jour : python3 tests/casse.py [dossier du jeu]
+"""Essais de Mini's Malins. À lancer avant chaque mise à jour : python3 tests/casse.py [dossier du jeu]
 Tout doit être OK, sinon on ne publie pas. Une erreur trouvée = un essai ajouté ici. Rien n'est envoyé au vrai serveur."""
 import sys, os, re, json, threading, functools, http.server
 from playwright.sync_api import sync_playwright
@@ -289,7 +289,7 @@ with sync_playwright() as p:
         for v in ('pas du json', '{"mm_kids":"[{}]"}', '{"mm_kids":"5"}', '[]'): g = appli(); g.evaluate("v=>{mirror=()=>{};localStorage.clear();window.name=JSON.stringify({copie:v})}", v); g.reload(); g.wait_for_timeout(700); ok(f'  copie abîmée ({v}) : pas de boucle', g.evaluate(scr) == 'profile' and not g.errs, g.errs)
     def appli_reste():
         S = "()=>{parentOpen=true;$('#openSettings').click();$('#saveFile').click()}"
-        g = appli([{'name': 'Zoé', 'stars': 9}]); g.evaluate(S); g.wait_for_timeout(300); f = g.evaluate('vu.fichier'); ok('appli : la sauvegarde donne un vrai fichier', json.loads(f['data'])['kids'][0]['name'] == 'Zoé' and len(g.evaluate('vu.partage')) == 1, f); ok('  texte du jeu installé, sans Safari ni bouton', 'Version 23' in g.inner_text('#installHelp') and not g.query_selector('#installBtn'))
+        g = appli([{'name': 'Zoé', 'stars': 9}]); g.evaluate(S); g.wait_for_timeout(300); f = g.evaluate('vu.fichier'); ok('appli : la sauvegarde donne un vrai fichier', json.loads(f['data'])['kids'][0]['name'] == 'Zoé' and len(g.evaluate('vu.partage')) == 1, f); ok('  texte du jeu installé, sans Safari ni bouton', 'Version 24' in g.inner_text('#installHelp') and not g.query_selector('#installBtn'))
         for o in ({'disque': 1}, {'sans': ['Share']}, {'annule': 1}): g = appli(A1, **o); r = g.evaluate("async()=>saveToFile($('#prNote'))"); t = g.evaluate("$('#prNote').textContent"); ok(f'  sauvegarde ratée {o} : on ne dit pas que c\'est fait', r is False and 'bon' not in t and 'téléchargements' not in t, t)
         g = appli(A1); g.evaluate("()=>{useKid(0);guided=false;openMap('lettres')}"); g.evaluate('retourTel()'); a = g.evaluate(scr); g.evaluate('retourTel()'); b = g.evaluate(scr); g.evaluate('retourTel()'); ok('appli : bouton retour, un écran à la fois, puis on quitte', a == 'home' and b == 'kids' and g.evaluate('vu.quitte') == 1, [a, b, g.evaluate('vu.quitte')])
         g = appli(A1, android=False); g.evaluate("()=>{parentOpen=true;openSuivi(0,'kids')}"); ok('appli iPhone : pas de conseil « Safari »', 'Safari' not in g.inner_text('#sBody'))

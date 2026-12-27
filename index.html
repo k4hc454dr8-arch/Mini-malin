@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1f1466">
-<meta name="apple-mobile-web-app-title" content="Mini Malins">
+<meta name="apple-mobile-web-app-title" content="Mini's Malins">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<title>Mini Malins</title>
+<title>Mini's Malins</title>
 <link rel="manifest" href="manifest.json">
 <style>
   @font-face { font-family: "Fredoka"; font-weight: 500; font-display: swap; src: url(fonts/fredoka-500.woff2) format("woff2"); }
@@ -415,7 +415,7 @@
 <!-- PROFIL -->
 <div class="screen" id="profile">
   <div class="top"><button class="round" id="pBack" aria-label="Retour">⬅️</button><span></span></div>
-  <div class="logo" style="margin-top:0">Mini Malins</div>
+  <div class="logo" style="margin-top:0">Mini's Malins</div>
   <div class="sub">Comment tu t'appelles ?</div>
   <div class="form">
     <div id="pFamW" style="text-align:center"><button class="btn small" id="pFam">J'ai déjà un code famille</button></div>
@@ -438,7 +438,7 @@
 <!-- QUI JOUE ? -->
 <div class="screen" id="kids">
   <div class="hud"><button class="hbtn" id="kidSuivi">👨‍👩‍👧 Espace parents</button><button class="hbtn" id="kidOff">🚪 Déconnecter</button></div>
-  <div class="logo">Mini Malins</div>
+  <div class="logo">Mini's Malins</div>
   <div class="sub">Qui joue ?</div>
   <div class="warns"></div>
   <button class="remind" id="remind"><b>Parents : protégez les progrès</b><span>Ils sont seulement sur ce téléphone.</span></button>
@@ -450,7 +450,7 @@
 
 <!-- ACCUEIL -->
 <div class="screen" id="home">
-  <div class="logo">Mini Malins</div>
+  <div class="logo">Mini's Malins</div>
   <div class="sub">J'apprends en m'amusant !</div>
   <div class="bar-top">
     <button class="who" id="editProfile"><span class="av" id="hAv">🦁</span><span id="hName">Champion</span></button>
@@ -640,7 +640,7 @@
       <p class="note">Oui : la voix pose des questions et accompagne l'enfant du début à la fin. Non : il choisit seul dans la liste des jeux.</p><button class="btn small" id="allGames">Voir tous les jeux</button></div>
     <div class="box"><h3>📲 Installer le jeu</h3>
       <p class="note" style="opacity:.85;font-size:15px;margin-top:0" id="installHelp">Sur iPhone : dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil ». Le jeu aura son icône et marchera sans internet. Les progrès ne suivent pas tout seuls : sauvegarde-les avant, puis reprends la sauvegarde dans le jeu installé.</p>
-      <button class="btn small alt install" id="installBtn">📲 Installer Mini Malins</button>
+      <button class="btn small alt install" id="installBtn">📲 Installer Mini's Malins</button>
     </div>
     <div class="box"><h3>👨‍👩‍👧 Espace parents</h3>
       <p class="note" style="opacity:.85;font-size:15px;margin-top:0">Sans code famille, les progrès sont gardés seulement sur ce téléphone. Tu peux aussi les garder dans un fichier.</p>
@@ -2172,7 +2172,7 @@ $('#loadFile').onclick = () => { dropLoad(); $('#filePick').value = ''; $('#file
 $('#filePick').onchange = async e => { const f = e.target.files[0]; if (!f) return;
   try { if (f.size > 2e6) throw 0; const d = JSON.parse(await f.text()); if (d.app !== 'mini-malins' || !Array.isArray(d.kids)) throw 0; const l = d.kids.slice(0, MAX_KIDS).map(cleanKid).filter(k => k.name); if (!l.length) throw 0;
     toLoad = l; $('#saveNote').textContent = `Sauvegarde trouvée : ${l.map(k => `${k.name} (${k.stars} étoiles)`).join(', ')}. ${fam ? 'Elle va être réunie avec les profils de ta famille.' : 'Elle va remplacer tous les profils de ce téléphone.'}`; $('#loadOk').style.display = '';
-  } catch { $('#saveNote').textContent = 'Ce fichier n\'est pas une sauvegarde de Mini Malins. Rien n\'a changé.'; } };
+  } catch { $('#saveNote').textContent = 'Ce fichier n\'est pas une sauvegarde de Mini\'s Malins. Rien n\'a changé.'; } };
 $('#loadOk').onclick = () => { if (!toLoad) return; for (const k of toLoad) if (!kids.some(c => c.id === k.id)) k.id = newId(); // un enfant repris n'est plus « supprimé »
   if (fam) { const l = mergeAll(toLoad, famData(), true); dropLoad(); adopt(l, l[0].id); famChanged(); } else { kids = toLoad; dropLoad(); useKid(0); saveKids(); } openKids(); };
 
@@ -2218,7 +2218,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v23'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v24'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); skew = Math.abs(d) > 18e5 ? d : 0; }
