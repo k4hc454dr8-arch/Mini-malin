@@ -1,11 +1,12 @@
 // Mini's Malins : garde le jeu sur le téléphone pour qu'il marche sans internet.
 // Change le numéro de VERSION (ici ET dans index.html, même numéro) à chaque mise à jour du jeu pour que les téléphones la récupèrent.
-const VERSION = 'mini-malins-v24';
+const VERSION = 'mini-malins-v25';
 const FILES = [
 "./",
 "index.html",
 "manifest.json",
 "icon.png",
+"img/demarrage.webp",
 "icon-192.png",
 "fonts/fredoka-500.woff2",
 "fonts/fredoka-600.woff2",

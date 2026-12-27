@@ -2,7 +2,7 @@
 const JOUR = 864e5, HEURE = 36e5, MO = 1024 * 1024;
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 signes, sans I L O 0 1
 const MAX = { demande: 260000, donnees: 120000, enfants: 12, rates: 30, codesParConnexion: 10, codesParBloc: 30, codesParJour: 300, codesSecours: 1000, envoisParJour: 30000, envoisFamille: 3000, envoisMinute: 60, basePourCreer: 300 * MO, basePourGrossir: 420 * MO };
-const ENTETES = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+const ENTETES = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const rep = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...ENTETES, 'Content-Type': 'application/json' } });
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const enc = new TextEncoder(), sha = async t => hex(await crypto.subtle.digest('SHA-256', enc.encode(t)));
@@ -82,6 +82,7 @@ const ROUTES = { '/creer': creer, '/lire': lecture, '/ecrire': ecriture, '/suppr
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: ENTETES });
+    if (req.method === 'GET' && new URL(req.url).pathname === '/heure') return rep({ t: Date.now() }); // l'heure, pour la limite de temps : rien n'est lu ni gardé
     const f = ROUTES[new URL(req.url).pathname]; if (!f || req.method !== 'POST') return rep({ erreur: 'adresse' }, 404);
     try {
       const o = await lire(req); if (!o) return rep({ erreur: 'donnees' });

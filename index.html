@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1f1466">
+<meta name="theme-color" content="#050310">
+<link rel="preload" as="image" href="img/demarrage.webp" type="image/webp">
 <meta name="apple-mobile-web-app-title" content="Mini's Malins">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
@@ -396,10 +397,58 @@
   .face-b.new { background: rgba(27,16,72,.5); } .form > .note { background: rgba(27,16,72,.55); border-radius: 18px; padding: 8px 14px; } .form > .note:empty { display: none; }
   .who { gap: 6px; } .who .av { white-space: nowrap; font-size: 28px; flex-shrink: 0; } .stars { white-space: nowrap; } #end * , .stage .hmsg, .ws-t { text-wrap: balance; }
 
+  /* ===== Écran de démarrage : le fond sombre s'affiche avant tout le reste, jamais d'écran blanc ===== */
+  html { background: #050310; }
+  #demar { position: fixed; inset: 0; z-index: 100; background: #050310 url(img/demarrage.webp) center / cover no-repeat; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(7vh, env(safe-area-inset-top)) 24px max(6vh, env(safe-area-inset-bottom)); text-align: center; animation: demarFin 0s 15s forwards; transition: opacity .45s, transform .45s; }
+  #demar::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(5,3,16,.55), transparent 26%, transparent 66%, rgba(5,3,16,.8)); }
+  #demar > * { position: relative; } #demar.fin { opacity: 0; transform: scale(1.12); pointer-events: none; } @keyframes demarFin { to { visibility: hidden; } }
+  #demar .logo { margin: 0; } .dmb { width: min(320px, 82vw); }
+  .dmr { width: 104px; height: 104px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #0b0726 0 58%, transparent 59%), conic-gradient(#2fd3f0, #ff4f9a calc(var(--p, 0) * 1%), rgba(255,255,255,.14) 0); box-shadow: 0 0 34px rgba(80,120,255,.55); font: 700 46px "Fredoka", system-ui, sans-serif; }
+  .dmr b { display: block; line-height: 1; } .dmr b.pop { animation: dmPop .5s cubic-bezier(.3,1.7,.5,1); } @keyframes dmPop { from { transform: perspective(300px) translateZ(160px) rotateY(-60deg); opacity: 0; } }
+  .dmj { height: 18px; border-radius: 12px; background: rgba(10,6,34,.85); border: 2px solid rgba(255,255,255,.35); overflow: hidden; } .dmj i { display: block; height: 100%; width: calc(var(--p, 0) * 1%); border-radius: 9px; background: linear-gradient(90deg, #2fd3f0, #7a5cff 55%, #ff4f9a); box-shadow: inset 0 3px 0 rgba(255,255,255,.4); }
+  .dmt { margin: 10px 0 0; font-size: 20px; font-weight: 700; text-shadow: 0 2px 6px #000; }
+  @media (max-height: 520px) { #demar { background-size: contain; padding: 14px 24px; } #demar .logo { font-size: 34px; } .dmr { width: 66px; height: 66px; font-size: 30px; margin-bottom: 8px; } }
+
+  /* ===== Interface en relief ===== */
+  #monde { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: none; }
+  .d3 #monde { display: block; } .d3 .sky { display: none; } .d3 #scene { background: none; }
+  .screen.on { animation: enter3 .42s cubic-bezier(.2,.9,.3,1); } @keyframes enter3 { from { opacity: 0; transform: perspective(1100px) translateZ(-220px) rotateX(9deg); } }
+  .logo { filter: none; text-shadow: 0 1px 0 #e93f88, 0 2px 0 #dd3880, 0 3px 0 #d13178, 0 4px 0 #c42a70, 0 5px 0 #b62367, 0 6px 0 #a71d5e, 0 7px 0 #981755, 0 8px 0 #88124b, 0 16px 16px rgba(0,0,0,.45); padding-bottom: 14px; }
+  .ltitle, .panel h2 { text-shadow: 0 1px 0 #3a2391, 0 2px 0 #342083, 0 3px 0 #2e1c75, 0 4px 0 #281867, 0 5px 0 #221459, 0 6px 0 #1b1048, 0 12px 12px rgba(0,0,0,.35); }
+  /* faces, tranche et ombre au sol : la tranche (--s) a la couleur de la pièce, en plus foncé */
+  .tile, .gcard, .face-b, .choice, .item, .lvl, .avs button, .card2 { --s: #a99bd8; border-color: rgba(27,16,72,.9); box-shadow: 0 2px 0 var(--s), 0 4px 0 var(--s), 0 6px 0 var(--s), 0 8px 0 var(--s), 0 11px 0 var(--ink), 0 20px 22px rgba(10,5,40,.5), inset 0 4px 0 rgba(255,255,255,.65), inset 0 -7px 10px rgba(27,16,72,.16), inset 5px 0 8px rgba(255,255,255,.18) !important; transition: transform .1s, box-shadow .1s; }
+  .item, .avs button, .lvl { box-shadow: 0 2px 0 var(--s), 0 4px 0 var(--s), 0 6px 0 var(--s), 0 9px 0 var(--ink), 0 15px 16px rgba(10,5,40,.42), inset 0 3px 0 rgba(255,255,255,.75), inset 0 -5px 8px rgba(27,16,72,.12) !important; }
+  .tile:active, .gcard:active, .face-b:active, .choice:active, .item:active, .lvl:active, .avs button:active { transform: translateY(8px); box-shadow: 0 1px 0 var(--s), 0 3px 0 var(--ink), 0 6px 8px rgba(10,5,40,.5), inset 0 4px 0 rgba(255,255,255,.5) !important; }
+  .t1, .color .c0 { --s: #a3163f; } .t2, .color .c2 { --s: #b45a06; } .t3 { --s: #176a28; } .t4 { --s: #1b3fae; } .t5, .color .c1 { --s: #4a2aa8; } .t6 { --s: #a11c62; } .t7 { --s: #0c6f5a; } .t8 { --s: #8a4b10; } .t9 { --s: #5b2a86; } .t10, .card2 { --s: #2a1d86; } .color .c3 { --s: #1a6f86; }
+  .face-b { --s: #9c1450; } .face-b.h1 { --s: #0b4b8c; } .face-b.h2 { --s: #a34f06; } .face-b.h3 { --s: #0c5d31; } .face-b.h4 { --s: #45209a; } .face-b.h5 { --s: #982222; } .face-b.new { --s: transparent; box-shadow: none !important; }
+  .choice.good, .gcard.right { --s: #1e7b2d; } .lvl.done { --s: #6fb57f; } .lvl.cur { --s: #c98a10; } .lvl.locked, .item.poor { --s: #7a68b8; } .avs button.sel, .item.on { --s: #c98a10; }
+  .btn, .hbtn, .goon, .seg button, .chips button, .pad button, .vopt { box-shadow: 0 2px 0 var(--s, #0f6f9e), 0 4px 0 var(--s, #0f6f9e), 0 7px 0 var(--ink), 0 13px 14px rgba(10,5,40,.4), inset 0 3px 0 rgba(255,255,255,.6), inset 0 -4px 6px rgba(27,16,72,.18) !important; }
+  .btn.alt { --s: #b8740a; } .goon { --s: #a81d63; } .hbtn, .seg button, .chips button, .pad button, .vopt { --s: #a99bd8; } .seg button.sel, .chips button.sel, .vopt.sel { --s: #b8740a; } .arm, #pDel, .btn[style*="fa5252"] { --s: #8f1d1d; } .btn[style*="adb5bd"], #trClear { --s: #6b737a; }
+  .btn:active, .hbtn:active, .goon:active, .seg button:active, .chips button:active, .pad button:active, .vopt:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--s, #0f6f9e), 0 2px 0 var(--ink), 0 5px 6px rgba(10,5,40,.4), inset 0 3px 0 rgba(255,255,255,.5) !important; }
+  .round, .petb, .stars, .who { box-shadow: 0 2px 0 #a99bd8, 0 4px 0 #a99bd8, 0 7px 0 var(--ink), 0 13px 14px rgba(10,5,40,.4), inset 0 3px 0 #fff, inset 0 -6px 8px rgba(74,43,194,.22) !important; } .round:active, .petb:active, .stars:active, .who:active { transform: translateY(5px); box-shadow: 0 1px 0 #a99bd8, 0 2px 0 var(--ink), 0 5px 6px rgba(10,5,40,.4), inset 0 3px 0 #fff !important; } .stars { box-shadow: 0 2px 0 #b8740a, 0 4px 0 #b8740a, 0 7px 0 var(--ink), 0 13px 14px rgba(10,5,40,.4), inset 0 3px 0 rgba(255,255,255,.75) !important; }
+  .card, .box, .gate .gbox, .owl p, .sctext, .kpi, .remind, .warn, .tip { box-shadow: 0 2px 0 #b9add9, 0 4px 0 #b9add9, 0 6px 0 #b9add9, 0 9px 0 var(--ink), 0 20px 24px rgba(10,5,40,.42), inset 0 3px 0 #fff, inset 0 -6px 12px rgba(74,43,194,.12); }
+  .gbox { animation: boite .4s cubic-bezier(.3,1.5,.5,1); } @keyframes boite { from { opacity: 0; transform: perspective(900px) rotateX(-38deg) translateZ(-160px); } }
+  /* ce qui est posé sur les pièces sort vers l'enfant et tourne doucement (la pièce, elle, ne bouge pas : facile à toucher) */
+  .tile .em, .gcard .ge, .face-b .fa, .owl .oi, .avs button.sel span, .shopHero, .big#endIcon { animation: tourne 4.2s ease-in-out infinite; filter: drop-shadow(0 9px 6px rgba(10,5,40,.42)); } .face-b.new .fa { animation: none; filter: none; }
+  .gcard:nth-child(2) .ge, .tile:nth-child(3n) .em, .face-b:nth-child(2) .fa { animation-delay: -1.4s; } .gcard:nth-child(3) .ge, .tile:nth-child(3n+1) .em, .face-b:nth-child(3) .fa { animation-delay: -2.6s; }
+  @keyframes tourne { 0%, 100% { transform: perspective(420px) translateZ(14px) rotateY(-20deg) rotateX(5deg); } 50% { transform: perspective(420px) translateZ(34px) rotateY(20deg) rotateX(-5deg); } }
+  .scart > span { animation: flotte 3.6s ease-in-out calc(var(--i) * -.7s) infinite; filter: drop-shadow(0 14px 9px rgba(0,0,0,.34)); } @keyframes flotte { 0%, 100% { transform: perspective(520px) rotateY(-16deg); } 50% { transform: perspective(520px) translateY(-9px) translateZ(26px) rotateY(16deg); } }
+  .tile::before { opacity: .8; } .gcard { overflow: visible; }
+  .d3 .sub, .d3 .parent, .d3 .wsq, .d3 .screen > .plain { text-shadow: 0 1px 2px var(--ink), 0 0 8px rgba(27,16,72,.95), 0 0 3px rgba(27,16,72,.9); }
+
+  /* ===== Le son et les paroles : toujours là, sur le côté ===== */
+  #son { position: fixed; right: 0; top: 44%; z-index: 40; display: flex; align-items: center; transform: translateX(calc(100% - 30px)); transition: transform .25s cubic-bezier(.2,.9,.3,1); } #son.ouvert { transform: none; } .arc-on #son { top: 12%; }
+  #sonB { width: 30px; height: 58px; border: 3px solid var(--ink); border-right: 0; border-radius: 16px 0 0 16px; background: linear-gradient(#fff, #d9ccff); padding: 0; font-size: 17px; line-height: 1; box-shadow: 0 4px 0 var(--ink), 0 8px 10px rgba(10,5,40,.4), inset 0 3px 0 #fff; flex: none; opacity: .92; }
+  #sonP { background: #fff; border: 3px solid var(--ink); border-right: 0; border-radius: 20px 0 0 20px; padding: 8px 12px; box-shadow: 0 6px 0 var(--ink), 0 14px 18px rgba(10,5,40,.45); visibility: hidden; } #son.ouvert #sonP { visibility: visible; }
+  #sonP label { display: flex; align-items: center; gap: 10px; min-height: 46px; font-size: 18px; font-weight: 700; color: var(--ink); white-space: nowrap; } #sonP input { width: 28px; height: 28px; margin: 0; accent-color: #2f9e44; flex: none; }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
 </head>
 <body>
+<!-- DÉMARRAGE -->
+<div id="demar" role="status"><div class="logo">Mini's Malins</div><div class="dmb"><div class="dmr"><b id="dmN">3</b></div><div class="dmj"><i></i></div><p class="dmt"><span id="dmP">0</span> %</p></div></div>
+<canvas id="monde" aria-hidden="true"></canvas>
 <div class="sky">
   <div class="sun"></div>
   <div class="cloud" style="top:9%;width:120px;height:38px;animation-duration:60s;animation-delay:-20s"></div>
@@ -474,6 +523,8 @@
   <div class="parent" id="privTxt">Pour les parents : pas de pub, pas de compte, rien n'est envoyé. Les progrès restent sur ce téléphone, et le jeu marche sans internet. Monte le son 🔊</div>
 </div>
 
+<!-- SON ET PAROLES -->
+<div id="son"><button id="sonB" aria-expanded="false" aria-controls="sonP" aria-label="Son et paroles">🔊</button><div id="sonP"><label><input type="checkbox" id="sonV"> Le son</label><label><input type="checkbox" id="sonT"> Les paroles écrites</label></div></div>
 <canvas id="neige" aria-hidden="true"></canvas>
 <div id="sub" role="status"></div>
 
@@ -558,7 +609,7 @@
     <div class="box"><h3>Combien de temps</h3><p class="st">Un an après le dernier envoi du jeu, puis c'est effacé tout seul.</p><p class="st"><b>Les données effacées peuvent rester jusqu'à 7 jours dans les copies de secours, puis elles disparaissent.</b></p></div>
     <div class="box"><h3>Comment effacer</h3><ul class="facts"><li><b>Tout :</b> Espace parents, puis ⚙️, puis « Tout effacer d'internet ». C'est immédiat, sauf dans les copies de secours. Les progrès restent sur chaque téléphone.</li><li><b>Un seul enfant :</b> supprime son profil. Il part d'internet à la prochaine connexion du jeu. Seul son numéro au hasard reste, sans nom.</li><li><b>« Retirer ce téléphone »</b> n'efface rien d'internet.</li></ul></div>
     <div class="box"><h3>Une question ?</h3><p class="st">Responsable du jeu : Veron Elodie.<br>Écris à <a href="mailto:veronelodie28@gmail.com" style="color:#1c5d99;overflow-wrap:anywhere">veronelodie28@gmail.com</a> pour voir, corriger ou effacer les données de ton enfant.</p></div>
-    <div class="box"><h3>Ta connexion</h3><p class="st">Comme pour tout site, ceux qui l'hébergent (GitHub pour le jeu, Cloudflare pour le code famille) voient ton adresse internet. Contre les abus, le code famille en garde une empreinte brouillée, deux jours au plus.</p></div>
+    <div class="box"><h3>Ta connexion</h3><p class="st">Comme pour tout site, ceux qui l'hébergent (GitHub pour le jeu, Cloudflare pour le code famille) voient ton adresse internet. Contre les abus, le code famille en garde une empreinte brouillée, deux jours au plus.</p><p class="st">Si un enfant a une limite de temps, le jeu demande l'heure à internet, sans rien envoyer sur lui.</p></div>
     <div class="box"><h3>La voix</h3><p class="st">C'est celle du téléphone. Le jeu n'utilise pas les voix que le navigateur signale comme passant par internet.</p></div>
   </div>
 </div>
@@ -635,6 +686,7 @@
     </div>
     <div class="box"><h3>👂 Le son</h3><p class="note" style="margin-top:0">Écrire à l'écran tout ce que dit le hibou, pour jouer sans le son avec un adulte.</p>
       <div class="seg" id="textSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div><button class="btn small" id="testSound">Refaire le test d'écoute</button></div>
+    <div class="box"><h3>Décor en 3D</h3><div class="seg" id="d3Seg"><button data-v="1">Oui</button><button data-v="0">Non</button></div><p class="note">Si le téléphone est ancien ou chauffe, choisis « Non ».</p></div>
     <div class="box"><h3>Flocons qui tombent</h3><div class="seg" id="snowSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="box"><h3>🦉 Malin le hibou guide l'enfant</h3><div class="seg" id="guideSeg"><button data-v="1">Oui</button><button data-v="0">Non</button></div>
       <p class="note">Oui : la voix pose des questions et accompagne l'enfant du début à la fin. Non : il choisit seul dans la liste des jeux.</p><button class="btn small" id="allGames">Voir tous les jeux</button></div>
@@ -785,16 +837,19 @@ function warnings() { return [voiceBad ? 'La voix ne marche pas sur ce télépho
 function drawWarn() { const h = warnings().map(t => `<p class="warn">${t}</p>`).join(''); document.querySelectorAll('.warns').forEach(e => { e.innerHTML = h; }); if (!noVoice()) $('#sub').classList.remove('on'); if (cur && $('#game').classList.contains('on')) drawQ(); }
 const written = parts => parts.map(p => p[3] || p[0]).join(' '); // ce qu'on écrit : « G » et « po », même si la voix lit « jé » et « pot »
 let textOn = load('mm_ecrit', 0) === 1; // le parent a choisi d'écrire ce que dit le hibou
-const noVoice = () => voiceBad || textOn;
+let mute = load('mm_muet', 0) === 1; // le son est coupé avec le bouton du côté : tout s'écrit
+const noVoice = () => voiceBad || textOn || mute;
 const subtitle = parts => { const b = $('#sub'); if (!noVoice()) return b.classList.remove('on'); b.textContent = written(parts); b.classList.add('on'); };
-const hush = () => { sayTok++; $('#sub').classList.remove('on'); glow(); if (HAS_TTS) speechSynthesis.cancel(); };
+let held = null, starting = false; // pendant l'écran de démarrage, le hibou attend pour parler
+const hush = () => { held = null; sayTok++; $('#sub').classList.remove('on'); glow(); if (HAS_TTS) speechSynthesis.cancel(); };
 // Dit les phrases ; onEnd est appelé quand la voix a fini (pas si on l'a coupée)
 function speak(parts, onEnd) {
   hush(); const my = sayTok; if (typeof parts === 'string') parts = [[parts, 'fr']]; parts = (parts || []).filter(p => p[0]);
   if (document.hidden) { cutOff = true; return; } // le téléphone est rangé, ou une autre appli est ouverte : le hibou se tait
   const fin = () => { if (my === sayTok && onEnd) { const f = onEnd; onEnd = null; f(); } };
   if (netOnly('fr') && !voiceBad) { voiceBad = true; drawWarn(); }
-  subtitle(parts); if (!HAS_TTS || !parts.length || netOnly('fr')) return;
+  if (starting) { held = [parts, onEnd]; return; }
+  subtitle(parts); if (!HAS_TTS || mute || !parts.length || netOnly('fr')) return;
   parts = parts.filter(p => !netOnly(p[1])); if (!parts.length) return;
   saying = parts.map(([t, l, at]) => { const u = utter(t, l); if (at) u.onstart = () => { if (my === sayTok) at(); }; return u; }); const lastU = saying[saying.length - 1]; lastU.onend = lastU.onerror = fin;
   const u0 = saying[0], st = u0.onstart; u0.onstart = e => { heard(); if (st) st(e); };
@@ -811,7 +866,7 @@ function speakThen(parts, min, fn) {
   if (typeof parts === 'string') parts = [[parts, 'fr']]; const t0 = Date.now(); let done = false; const go = () => { if (!done) { done = true; fn(); } };
   const chars = parts.reduce((n, p) => n + p[0].length, 0);
   speak(parts, () => { if (!done) later(go, Math.max(200, min - (Date.now() - t0))); });
-  later(go, HAS_TTS ? Math.max(min, 2000 + chars * 105 / cfg.rate) : Math.max(min, 1200 + chars * 45));
+  later(go, HAS_TTS && !mute ? Math.max(min, 2000 + chars * 105 / cfg.rate) : Math.max(min, 1200 + chars * 45));
 }
 
 // Espace parents : le choix de la voix, sans passer par les réglages
@@ -1387,10 +1442,16 @@ function drawKids() {
 $('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) return;
   if (b.id === 'addKid') return parentGate(() => openProfile(-1));
   if (editing) return openProfile(+b.dataset.i);
-  const k = kids[+b.dataset.i], go = () => { useKid(kids.indexOf(k)); enter(`Bonjour ${kid()} !`); }, f = obj(load('mm_fini', null)), okd = Array.isArray(f.ok) ? f.ok : [];
-  // un enfant vient d'atteindre sa limite : un adulte confirme, une fois par jour, que c'est bien un autre enfant qui joue
-  if (f.d === dayStr() && f.id !== k.id && !okd.includes(k.id) && !isOver(k) && kids.some(x => x.id === f.id && isOver(x))) { parentGate(() => { store('mm_fini', { d: f.d, id: f.id, ok: [...okd, k.id] }); go(); }); return speak('Demande à un adulte pour changer de joueur.'); }
-  go(); };
+  chooseKid(kids[+b.dataset.i]); };
+// Le premier enfant du jour entre librement. Ensuite, s'il a une limite de temps, un adulte confirme une fois par jour chaque autre enfant : sinon il suffirait de changer d'avatar.
+const players = () => { const f = obj(load('mm_joueurs', null)); return Array.isArray(f.ok) && (f.d === dayStr() || !dayOK()) ? f.ok : []; };
+const addPlayer = id => { const l = players(); if (!l.includes(id)) store('mm_joueurs', { d: dayStr(), ok: [...l, id].slice(-MAX_KIDS) }); };
+const needAdult = k => { const l = players(); return !l.includes(k.id) && kids.some(x => l.includes(x.id) && x.lim && (daySecs(x) >= 60 || doubt(x))); };
+async function chooseKid(k) {
+  if (doubt(k)) { hush(); await askTime(); if (!kids.includes(k) || !$('#kids').classList.contains('on')) return; }
+  const go = () => { useKid(kids.indexOf(k)); enter(`Bonjour ${kid()} !`); };
+  if (needAdult(k)) { parentGate(go); return speak('Demande à un adulte pour changer de joueur.'); }
+  go(); }
 $('#kidEdit').onclick = () => { if (editing) { editing = false; parentOpen = false; drawKids(); } else parentGate(() => { editing = true; drawKids(); }); };
 $('#pBack').onclick = () => { if (kids.length) openKids(); };
 $('#pDel').onclick = () => { if (!delArmed) { parentGate(() => { delArmed = true; $('#pDel').textContent = 'Touche encore pour confirmer'; }); return; }
@@ -1747,11 +1808,19 @@ function soundTest(then) { const pair = shuffle(ANIMALS.slice(0, 6)).slice(0, 2)
 function soundHelp(then) {
   scene({ bg: 'ciel', test: true, nohow: true, art: ['🔊'], text: 'Monte le son du téléphone, et enlève le mode silencieux.', say: 'Monte le son du téléphone. Puis touche la flèche pour réessayer.', opts: [{ e: '🔁', t: 'Réessayer', say: 'la flèche', go: () => soundTest(then) }, { e: '📖', t: 'Jouer sans le son', say: 'le livre', go: () => { store('mm_son', 1); setText(true); then(); } }] });
   $('#scBack').style.display = 'none'; setNudge(null); }
-function setText(on) { textOn = on; store('mm_ecrit', on ? 1 : 0); if (!noVoice()) $('#sub').classList.remove('on'); }
+function setText(on) { textOn = on; store('mm_ecrit', on ? 1 : 0); if (!noVoice()) $('#sub').classList.remove('on'); drawSon(); }
+/* Le petit bouton du côté : le son et les paroles, sur tous les écrans */
+function setMute(on) { mute = on; store('mm_muet', on ? 1 : 0); if (HAS_TTS && on) speechSynthesis.cancel(); if (!noVoice()) $('#sub').classList.remove('on'); drawSon(); }
+function drawSon() { $('#sonV').checked = !mute; $('#sonT').checked = textOn || mute; $('#sonT').disabled = mute; $('#sonB').textContent = mute ? '🔇' : '🔊'; drawText(); }
+let sonT = 0; const openSon = on => { clearTimeout(sonT); $('#son').classList.toggle('ouvert', on); $('#sonB').setAttribute('aria-expanded', on); if (on) sonT = setTimeout(() => openSon(false), 7000); };
+$('#sonB').onclick = () => openSon(!$('#son').classList.contains('ouvert'));
+$('#sonV').onchange = e => { setMute(!e.target.checked); openSon(true); if (cur && $('#game').classList.contains('on')) drawQ(); if (nud) nud(); else speak(mute ? 'Le son est coupé.' : 'Le son est là !'); };
+$('#sonT').onchange = e => { setText(e.target.checked); openSon(true); if (cur && $('#game').classList.contains('on')) drawQ(); if (textOn && nud) nud(); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#son')) openSon(false); }, true);
 $('#textSeg').onclick = e => { const b = e.target.closest('button'); if (b) { setText(b.dataset.v === '1'); drawText(); } };
 const drawText = () => document.querySelectorAll('#textSeg button').forEach(b => { const on = (b.dataset.v === '1') === textOn; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
-$('#testSound').onclick = () => { if (setBack) backToPlayer(); setText(false); soundTest(() => openKids(true)); };
-function enter(pre) { if (!load('mm_son', 0) && !voiceBad && !isOver(prof)) return soundTest(() => enter(pre)); guided = prof.guide; if (guided) guideMenu(`${pre} Moi, c'est Malin le hibou.`); else { goHome(); if (!isOver(prof)) speak(pre); } }
+$('#testSound').onclick = () => { if (setBack) backToPlayer(); setMute(false); setText(false); soundTest(() => openKids(true)); };
+function enter(pre) { addPlayer(prof.id); if (!load('mm_son', 0) && !voiceBad && !mute && !isOver(prof)) return soundTest(() => enter(pre)); guided = prof.guide; if (guided) guideMenu(`${pre} Moi, c'est Malin le hibou.`); else { goHome(); if (!isOver(prof)) speak(pre); } }
 // Fin d'une activité de l'atelier : rejouer, ou autre chose
 function wsEnd(label, again) {
   $('#wsBody').insertAdjacentHTML('beforeend', `<div class="wsbtns"><button class="btn alt" id="wsAgain">${label}</button>${guided ? '<button class="btn" id="wsOther">Autre chose</button>' : ''}</div>`);
@@ -2029,18 +2098,32 @@ document.addEventListener('pointerdown', () => { lastTouch = Date.now(); }, true
 const PLAY_SCR = ['guide', 'scene', 'game', 'map', 'ws', 'arcade', 'arcMenu', 'shopScr', 'home', 'end'];
 const daySecs = (k, d = dayStr()) => Object.values(k.days[d] || {}).reduce((n, D) => n + D.t, 0);
 const limSecs = k => k.lim ? (k.lim + (k.ext[0] === dayStr() ? k.ext[1] : 0)) * 60 : 0;
-const isOver = (k, more = 0) => limSecs(k) > 0 && daySecs(k) >= limSecs(k) + more;
+/* La date du jour est-elle sûre ? Elle l'est quand internet l'a confirmée, ou un adulte. Un enfant qui a déjà bien joué (la moitié de sa limite)
+   et qui se retrouve « un autre jour » sans que ce soit confirmé : on vérifie d'abord, au lieu de lui redonner tout son temps. */
+const zone = () => new Date().getTimezoneOffset(), sameZone = o => typeof o.z !== 'number' || Math.abs(o.z - zone()) <= 120; // 2 h : changement d'heure compris
+const dayOK = () => { const o = obj(load('mm_jourok', null)); return o.j === dayStr() && sameZone(o); };
+const setDayOK = () => store('mm_jourok', { j: dayStr(), z: zone() });
+const lastDay = k => { const d = obj(load('mm_der', null))[k.id]; return typeof d === 'string' ? d : Object.keys(k.days).sort().pop() || ''; };
+const doubt = k => { if (!k.lim || dayOK()) return false; const d = lastDay(k); return !!d && d !== dayStr() && daySecs(k, d) >= k.lim * 30; };
+const playedToday = () => { const o = obj(load('mm_der', null)), d = dayStr(); if (o[prof.id] === d) return; const n = {}; for (const k of kids) if (typeof o[k.id] === 'string') n[k.id] = o[k.id]; n[prof.id] = d; store('mm_der', n); };
+let asking = null; // demande la vraie heure : au site du jeu, ou au serveur quand c'est l'appli. Rien n'est envoyé sur l'enfant.
+const askTime = () => asking = asking || (async () => { const c = new AbortController(), t = setTimeout(() => c.abort(), 5000);
+  try { if (CAP) { const r = await fetch(SRV + 'heure', { cache: 'no-store', signal: c.signal }); if (r.ok) setTime(num((await r.json()).t, 9e15)); } else { const r = await fetch('sw.js?t=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: c.signal }); if (r.ok) trueTime(r); } } catch {} finally { clearTimeout(t); asking = null; } })();
+const isOver = (k, more = 0) => limSecs(k) > 0 && (daySecs(k) >= limSecs(k) + more || doubt(k));
 setInterval(() => { const now = Date.now(), dt = Math.min(10, (now - lastTick) / 1000); lastTick = now; const on = document.querySelector('.screen.on');
   if (!prof || ended || document.hidden || !on || !PLAY_SCR.includes(on.id) || $('#gate').classList.contains('on') || (now - lastTouch > 60000 && !(HAS_TTS && speechSynthesis.speaking))) return;
-  const D = dayLog(); D.t = Math.round(D.t + dt); if (++tickN % 6 === 0) saveKids(true);
+  if (doubt(prof)) { if (!asking) askTime().then(() => { if (prof && !ended && doubt(prof)) timeUp(); }); return; }
+  playedToday(); const D = dayLog(); D.t = Math.round(D.t + dt); if (++tickN % 6 === 0) saveKids(true);
   // on laisse finir ce qui est commencé, mais pas sans fin
   if (isOver(prof, ['game', 'scene', 'ws', 'arcade'].includes(on.id) ? 300 : on.id === 'guide' ? 0 : 90)) timeUp();
 }, 5000);
 // Fin du temps choisi par le parent : au revoir en douceur, sans relance
-function timeUp() { $('#stage').classList.remove('on'); saveKids(); const K = kid(); { const f = obj(load('mm_fini', null)), same = f.d === dayStr() && Array.isArray(f.ok); store('mm_fini', { d: dayStr(), id: prof.id, ok: same ? f.ok : [] }); }
-  scene({ bg: 'nuit', art: ['🦉', '🌙'], text: 'C\'est fini pour aujourd\'hui', say: `Bravo ${K} ! Tu as très bien joué. C'est fini pour aujourd'hui, tes yeux ont besoin de repos. Va raconter à ta famille ce que tu as appris. À demain !`, opts: [{ e: '👋', t: 'Au revoir', say: 'la main pour me dire au revoir', go: () => { openKids(true); setNudge(null); } }] });
-  setNudge(null); ended = true; $('#scBack').style.display = 'none'; $('#scMore').style.display = ''; }
-$('#scMore').onclick = () => parentGate(() => { const d = dayStr(); prof.ext = [d, (prof.ext[0] === d ? prof.ext[1] : 0) + Math.max(10, Math.ceil((daySecs(prof) - limSecs(prof)) / 60) + 10)]; saveKids(); lastTouch = Date.now(); if (guided) guideNext(`D'accord ${kid()}, encore dix minutes !`); else goHome(); });
+function timeUp() { $('#stage').classList.remove('on'); saveKids(); const K = kid(), D = doubt(prof); addPlayer(prof.id);
+  scene({ bg: 'nuit', art: ['🦉', '🌙'], text: D ? 'Demande à un adulte' : 'C\'est fini pour aujourd\'hui', say: D ? `${K}, je ne suis pas sûr du jour qu'on est. Demande à un adulte de m'aider !` : `Bravo ${K} ! Tu as très bien joué. C'est fini pour aujourd'hui, tes yeux ont besoin de repos. Va raconter à ta famille ce que tu as appris. À demain !`, opts: [{ e: '👋', t: 'Au revoir', say: 'la main pour me dire au revoir', go: () => { openKids(true); setNudge(null); } }] });
+  setNudge(null); ended = true; $('#scBack').style.display = 'none'; $('#scMore').style.display = ''; $('#scMore').textContent = D ? MORE_DAY : MORE;
+  if (D) askTime().then(() => { if (ended && prof && !isOver(prof)) openKids(); }); }
+const MORE = $('#scMore').textContent, MORE_DAY = 'Parents : c\'est bien un nouveau jour';
+$('#scMore').onclick = () => parentGate(() => { if (doubt(prof)) { setDayOK(); lastTouch = Date.now(); if (isOver(prof)) return timeUp(); if (guided) guideNext(`Merci ! On joue, ${kid()} !`); else goHome(); return; } const d = dayStr(); prof.ext = [d, (prof.ext[0] === d ? prof.ext[1] : 0) + Math.max(10, Math.ceil((daySecs(prof) - limSecs(prof)) / 60) + 10)]; saveKids(); lastTouch = Date.now(); if (guided) guideNext(`D'accord ${kid()}, encore dix minutes !`); else goHome(); });
 
 /* Calculs */
 function agg(k, from, to) { // du plus récent (from) au plus ancien (to), en jours
@@ -2114,6 +2197,81 @@ let setBack = false;
   const seg = () => document.querySelectorAll('#snowSeg button').forEach(b => { const v = (b.dataset.v === '1') === on; b.classList.toggle('sel', v); b.setAttribute('aria-pressed', v); });
   $('#snowSeg').onclick = e => { const b = e.target.closest('button'); if (b) { on = b.dataset.v === '1'; store('mm_neige', on ? 1 : 0); seg(); go(); } };
   addEventListener('resize', go); document.addEventListener('visibilitychange', go); calm.addEventListener?.('change', go); seg(); go(); }
+
+/* ---------- DÉCOR EN 3D : montagnes, îles et nuages dessinés par la carte graphique, sans rien télécharger ---------- */
+{ const C = $('#monde'), calm3 = matchMedia('(prefers-reduced-motion: reduce)'); let on3 = load('mm_3d', 1) !== 0, gl = null, R3 = null;
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  // haut du ciel, milieu, horizon, soleil · montagnes loin, près, neige, sol, sol 2, sapins, tronc, nuages, roche, herbe des îles, cristal, eau · étoiles, sapins, eau, hauteur du soleil
+  const PAL = {
+    soir: ['#160d52 #5a34d0 #ff8a9e #ffc26e', '#7a49d8 #5530b8 #ffd9f0 #35208c #2a1874 #2c7f8f #4a2a6a #c6a4ff #6a4bb0 #58d6a0 #45e3ff #3b7be0', [1, 1, 0, .43]],
+    ciel: ['#2f7fe0 #7cc4ff #e3f5ff #fff3b8', '#8fb8f0 #6a9be0 #ffffff #6cc46f #4fae5a #2f9455 #8a5a34 #ffffff #a98d74 #7bdc6f #ffd84d #4aa8f0', [0, 1, 0, .62]],
+    foret: ['#3aa6b8 #a5e6c4 #f1ffd6 #fff2a8', '#6cc2a0 #45a382 #f4fff0 #3f9a4c #338541 #1f7a3e #7a4a28 #f6fff4 #8d7a5c #6fd65f #ffe066 #4aa8f0', [0, 1, 0, .6]],
+    nuit: ['#070524 #1d1650 #4b3fa8 #e8e4ff', '#3b3288 #2a2370 #cfd0ff #1a1450 #140f42 #1f4f63 #2b1f45 #7f78c8 #3d3580 #3f9c8c #8ab8ff #274a9c', [1.4, 1, 0, .66]],
+    eau: ['#2b8be0 #8fd6ff #e6faff #fff3b8', '#8ac6ee #64aee2 #ffffff #1f7fd0 #1a6fbc #2f9455 #8a5a34 #ffffff #b09a7c #7bdc6f #ffd84d #2f95e6', [0, 0, 1, .6]],
+    plage: ['#2b9be8 #9fe0ff #fff1cf #fff0a0', '#86cbd8 #5cb0c4 #ffffff #f3d596 #e8c37c #3aa66a #9a6a3a #ffffff #cda87a #7bdc6f #ff9f6b #35b6e0', [0, .7, .8, .6]],
+    pre: ['#3f97ea #a5dcff #f0fbe0 #fff3b0', '#8cc79a #63b07a #ffffff #62bf52 #50ad45 #2f9148 #7a4a28 #ffffff #9c8464 #86e070 #ffd84d #4aa8f0', [0, 1, 0, .62]],
+    fete: ['#3a0f6e #a52fc0 #ffb25e #fff0a8', '#b04bd0 #8a34b8 #ffe6fa #6a2aa0 #58208c #d0408c #5a2a6a #ffc4ea #8a4bb0 #ffd84d #5ff0ff #d05ae0', [1, 1, 0, .5]] };
+  const pal = k => { const [a, b, x] = PAL[k] || PAL.soir; return [...a.split(' ').flatMap(hex), ...b.split(' ').flatMap(hex), ...x]; };
+  function mesh() { // une seule grande forme : position, normale, matière, mouvement (genre, phase, centre x, centre z)
+    const V = []; let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const tri = (a, b, c, m, k = [0, 0, 0, 0]) => { const u = [0, 1, 2].map(i => b[i] - a[i]), v = [0, 1, 2].map(i => c[i] - a[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1; for (const p of [a, b, c]) V.push(...p, n[0] / l, n[1] / l, n[2] / l, m, ...k); };
+    const cone = (x, y, z, r, h, m, k, seg = 6, j = 0) => { const P = Array.from({ length: seg }, (_, i) => { const a = i / seg * 6.283 + j, q = r * (.85 + rn() * .3); return [x + Math.cos(a) * q, y, z + Math.sin(a) * q]; }); for (let i = 0; i < seg; i++) tri(P[(i + 1) % seg], P[i], [x, y + h, z], m, k); return P; };
+    const mount = (x, z, r, h, m) => { const n = 7, P = [], Q = [], f = .66, top = [x + (rn() - .5) * r * .2, h, z]; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rn() * .5, q = r * (.75 + rn() * .5), b = [x + Math.cos(a) * q, -2, z + Math.sin(a) * q * .7], g = f - .08 + rn() * .14; P.push(b); Q.push([0, 1, 2].map(k => b[k] + (top[k] - b[k]) * g)); }
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(P[j], P[i], Q[i], m); tri(P[j], Q[i], Q[j], m); tri(Q[j], Q[i], top, 2); } };
+    for (let i = -7; i <= 7; i++) mount(i * 9 + rn() * 4, -58 - rn() * 8, 9 + rn() * 4, 13 + rn() * 9 + (i % 2 ? 4 : 0), 0);
+    for (let i = -7; i <= 7; i++) mount(i * 7.4 + rn() * 3, -38 - rn() * 5, 6 + rn() * 3, 6 + rn() * 5 + (Math.abs(i) === 1 ? 3 : 0), 1);
+    const gy = (x, z) => Math.sin(x * .33 + 1) * .55 + Math.sin(z * .28 + x * .1) * .75 - .4, st = 3; // sol en collines
+    for (let x = -45; x < 45; x += st) for (let z = -39; z < 12; z += st) { const a = [x, gy(x, z), z], b = [x + st, gy(x + st, z), z], c = [x + st, gy(x + st, z + st), z + st], d = [x, gy(x, z + st), z + st], m = (Math.round(x / st) + Math.round(z / st)) & 1 ? 3 : 4; tri(a, d, c, m); tri(a, c, b, m); }
+    for (let i = 0; i < 70; i++) { const z = -34 + rn() * 38, x = (rn() - .5) * (22 + (12 - z) * 1.1); if (Math.abs(x) < 2.6 && z > -14) continue; const y = gy(x, z), s = .8 + rn() * .8, k = [3, y, x, z]; cone(x, y - .1, z, .16 * s, .8 * s, 6, k, 4); cone(x, y + .45 * s, z, .95 * s, 1.5 * s, 5, k); cone(x, y + 1.2 * s, z, .72 * s, 1.3 * s, 5, k); cone(x, y + 1.9 * s, z, .48 * s, 1.1 * s, 5, k); }
+    for (let i = 0; i < 26; i++) { const z = -30 + rn() * 34, x = (i % 2 ? 1 : -1) * (2.6 + rn() * (4 - z * .16)), y = gy(x, z) - .15, h = .5 + rn() * .9; cone(x, y, z, .2 + h * .1, h, 10, [0, 0, 0, 0], 4, rn()); cone(x + .28, y, z + .1, .13, h * .55, 10, [0, 0, 0, 0], 4, rn()); }
+    const ball = (x, y, z, r, m, k, sq = .7) => { const n = 7, L = [-1, -.45, .35, 1], P = L.map((h, a) => a % 3 ? Array.from({ length: n }, (_, i) => { const t = i / n * 6.283 + a, q = Math.sqrt(1 - h * h) * r; return [x + Math.cos(t) * q, y + h * r * sq, z + Math.sin(t) * q]; }) : [[x, y + h * r * sq, z]]); for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(P[1][i], P[1][j], P[0][0], m, k); tri(P[1][j], P[1][i], P[2][i], m, k); tri(P[1][j], P[2][i], P[2][j], m, k); tri(P[2][j], P[2][i], P[3][0], m, k); } };
+    for (let i = 0; i < 11; i++) { const x = -44 + i * 8, y = 9 + rn() * 15, z = -20 - rn() * 16, s = .8 + rn() * .8, k = [1, rn() * 6.28, x, z]; ball(x, y, z, 1.7 * s, 7, k); ball(x - 1.7 * s, y - .3 * s, z + .2, 1.15 * s, 7, k); ball(x + 1.8 * s, y - .25 * s, z, 1.3 * s, 7, k); ball(x + .7 * s, y + .7 * s, z - .4, 1.1 * s, 7, k); }
+    for (const [x, y, z, s] of [[-5.4, 8.6, -10, .9], [6.2, 12.6, -14, 1.1], [-8.5, 17, -20, 1.3], [12, 9, -14, 1.4], [-15, 11, -16, 1.5], [21, 14, -20, 1.7]]) { const k = [2, rn() * 6.28, x, z], n = 8, P = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, q = 1.5 * s * (.85 + rn() * .3); return [x + Math.cos(a) * q, y, z + Math.sin(a) * q]; });
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(P[j], P[i], [x, y + .32 * s, z], 9, k); tri(P[i], P[j], [x + .1, y - 2.1 * s, z], 8, k); }
+      cone(x - .5 * s, y + .15 * s, z, .1 * s, .5 * s, 6, k, 4); cone(x - .5 * s, y + .45 * s, z, .55 * s, 1.1 * s, 5, k); const h = 1.25 * s, r = .28 * s, cx = x + .55 * s, cy = y + .7 * s; for (let i = 0; i < 4; i++) { const a = i * 1.571, b = a + 1.571, p = [cx + Math.cos(a) * r, cy, z + Math.sin(a) * r], q = [cx + Math.cos(b) * r, cy, z + Math.sin(b) * r]; tri(q, p, [cx, cy + h * .6, z], 10, k); tri(p, q, [cx, cy - h * .4, z], 10, k); } }
+    for (let x = -60; x < 60; x += 4) for (let z = -52; z < 12; z += 4) { const k = [4, 0, 0, 0], a = [x, 0, z], b = [x + 4, 0, z], c = [x + 4, 0, z + 4], d = [x, 0, z + 4]; tri(a, d, c, 11, k); tri(a, c, b, 11, k); }
+    return new Float32Array(V); }
+  const VS = `attribute vec3 p,n;attribute float m;attribute vec4 k;uniform mat4 M;uniform float t,sap,eau;uniform vec3 col[12];varying vec3 c;varying float d;
+    vec3 mat(float i){for(int j=0;j<12;j++)if(float(j)==i)return col[j];return col[0];}
+    void main(){vec3 q=p,N=n;
+      if(k.x==1.){q.x+=mod(k.z+t*.35+48.,96.)-48.-k.z;q.y+=sin(t*.5+k.y)*.35;}
+      else if(k.x==2.){float a=sin(t*.25+k.y)*.7,s=sin(a),o=cos(a);vec2 r=q.xz-k.zw;q.xz=k.zw+vec2(r.x*o-r.y*s,r.x*s+r.y*o);N.xz=vec2(N.x*o-N.z*s,N.x*s+N.z*o);q.y+=sin(t*.8+k.y)*.45;}
+      else if(k.x==3.){q=vec3(k.z,k.y-.3,k.w)+(q-vec3(k.z,k.y-.3,k.w))*sap;q.x+=sin(t*1.1+k.z)*.05*(p.y-k.y);}
+      else if(k.x==4.){float h=sin(q.x*.5+t*1.2)*.16+sin(q.z*.7-t)*.16;N=normalize(vec3(-cos(q.x*.5+t*1.2)*.35,1.,-cos(q.z*.7-t)*.45));q.y=mix(-5.,1.25,eau)+h;}
+      vec4 e=M*vec4(q,1.);d=clamp((e.w-16.)/62.,0.,1.);float l=max(dot(N,normalize(vec3(-.45,.75,.5))),0.);
+      c=mat(m)*(.5+.62*l)+vec3(.10,.06,.12)*max(N.y,0.);gl_Position=e;}`;
+  const FS = `precision mediump float;varying vec3 c;varying float d;uniform vec3 fog;void main(){gl_FragColor=vec4(mix(c,fog,d*d*.72),1.);}`;
+  const VC = `attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,.9999,1.);}`;
+  const FC = `precision mediump float;varying vec2 u;uniform vec3 a,b,h,s;uniform vec3 sun;uniform vec2 r;uniform float t,et;
+    float H(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+    void main(){float y=u.y;vec3 c=mix(h,b,smoothstep(.24,.56,y));c=mix(c,a,smoothstep(.5,1.,y));
+      vec2 q=(u-sun.xy)*vec2(r.x/r.y,1.);float D=length(q);c=mix(c,s,smoothstep(.105,.098,D));c+=s*.42*exp(-D*5.5);
+      vec2 g=u*vec2(r.x/r.y,1.)*26.,i=floor(g);float z=H(i);vec2 o=fract(g)-.5-(vec2(H(i+7.),H(i+3.))-.5)*.7;c+=vec3(1.,.95,1.)*step(.78,z)*smoothstep(.09,.0,length(o))*(.55+.45*sin(t*1.6+z*60.))*et*smoothstep(.42,.75,y);
+      gl_FragColor=vec4(c,1.);}`;
+  function make() { gl = C.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'low-power' }); if (!gl) return null;
+    const prog = (v, f) => { const P = gl.createProgram(); for (const [T, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(T); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(P, o); } gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(P)); return { P, u: n => gl.getUniformLocation(P, n), a: n => gl.getAttribLocation(P, n) }; };
+    const A = prog(VS, FS), B = prog(VC, FC), D = mesh(), b1 = gl.createBuffer(), b2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, D, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const U = {}; for (const n of ['M', 't', 'sap', 'eau', 'col', 'fog']) U[n] = A.u(n); const S = {}; for (const n of ['a', 'b', 'h', 's', 'sun', 'r', 't', 'et']) S[n] = B.u(n);
+    return { A, B, U, S, b1, b2, at: [['p', 3, 0], ['n', 3, 3], ['m', 1, 6], ['k', 4, 7]].map(([n, z, o]) => [A.a(n), z, o * 4]), bp: B.a('p'), count: D.length / 11 }; }
+  let P0 = pal('soir'), cx = 0, cy = 0, q3 = Math.min(1.5, devicePixelRatio || 1), slow = 0, raf3 = 0, last3 = 0, T3 = 0, still = false;
+  const VIEW = { kids: 0, profile: .5, guide: -.5, home: .6, map: 1.1, game: -1, scene: .2, shopScr: 1.6, ws: -1.5, arcMenu: 1.3, arcade: 1.3, suivi: -1.8, settings: -2, end: .9 };
+  function draw3(dt) { const w = Math.round(innerWidth * q3), h = Math.round(innerHeight * q3); if (C.width !== w || C.height !== h) { C.width = w; C.height = h; } const sc = document.querySelector('.screen.on'), id = sc ? sc.id : 'kids', G = pal(id === 'scene' ? sc.dataset.bg : 'soir'), f = dt > 1 ? 1 : 1 - Math.exp(-dt * 3.2); P0 = P0.map((v, i) => v + (G[i] - v) * f); cx += ((VIEW[id] || 0) * 1.5 - cx) * f; T3 += Math.min(dt, .1);
+    const c = i => P0.slice(i, i + 3), [et, sap, eau, hy] = P0.slice(48), { A, B, U, S } = R3, as = w / h, ex = cx + Math.sin(T3 * .17) * .7, ey = 4.6 + Math.sin(T3 * .23) * .25, ya = -ex * .02, F = 1 / Math.tan(as < 1 ? .56 : .42), n = .3, z = 140, co = Math.cos(ya), si = Math.sin(ya), pi = as < 1 ? -.2 : -.1, cp = Math.cos(pi), sp = Math.sin(pi);
+    const V = [co, sp * si, -cp * si, 0, 0, cp, sp, 0, si, -sp * co, cp * co, 0], tx = -(V[0] * ex + V[4] * ey + V[8] * 13), ty = -(V[1] * ex + V[5] * ey + V[9] * 13), tz = -(V[2] * ex + V[6] * ey + V[10] * 13), a = F / as, k1 = (z + n) / (n - z), k2 = 2 * z * n / (n - z);
+    const m = []; for (const [x, y, q, o] of [[V[0], V[1], V[2], 0], [V[4], V[5], V[6], 0], [V[8], V[9], V[10], 0], [tx, ty, tz, 1]]) m.push(x * a, y * F, q * k1 + o * k2, -q);
+    gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.useProgram(B.P); gl.bindBuffer(gl.ARRAY_BUFFER, R3.b2); for (const [l] of R3.at) gl.disableVertexAttribArray(l); gl.enableVertexAttribArray(R3.bp); gl.vertexAttribPointer(R3.bp, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform3fv(S.a, c(0)); gl.uniform3fv(S.b, c(3)); gl.uniform3fv(S.h, c(6)); gl.uniform3fv(S.s, c(9)); gl.uniform3f(S.sun, .7 - ex * .012, hy, 0); gl.uniform2f(S.r, w, h); gl.uniform1f(S.t, T3); gl.uniform1f(S.et, et); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(R3.bp);
+    gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(A.P); gl.bindBuffer(gl.ARRAY_BUFFER, R3.b1); for (const [l, s2, o] of R3.at) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s2, gl.FLOAT, false, 44, o); }
+    gl.uniformMatrix4fv(U.M, false, m); gl.uniform1f(U.t, T3); gl.uniform1f(U.sap, sap); gl.uniform1f(U.eau, eau); gl.uniform3fv(U.col, P0.slice(12, 48)); gl.uniform3fv(U.fog, c(6)); gl.drawArrays(gl.TRIANGLES, 0, R3.count); }
+  // 30 images par seconde au plus ; arrêté quand on ne voit pas le décor, ou pendant un jeu bonus et le tracé ; image fixe si le téléphone est lent
+  const loop3 = ts => { raf3 = 0; if (!R3 || !on3 || document.hidden) return; raf3 = requestAnimationFrame(loop3); const dt = (ts - last3) / 1000; if (dt < .031) return; last3 = ts; const id = (document.querySelector('.screen.on') || {}).id; if (id === 'arcade' || $('#stage').classList.contains('on')) return;
+    if (dt < .5 && !starting) { slow = slow * .96 + dt * .04; if (slow > .062) { slow = 0; if (q3 > .8) q3 = Math.max(.75, q3 * .72); else still = true; } } if (still && T3 - (loop3.t || 0) < 9e9 && loop3.id === id + (sc3() || '')) return; loop3.id = id + (sc3() || ''); draw3(still || calm3.matches ? 9 : Math.max(0, dt)); if (calm3.matches) still = true; };
+  const sc3 = () => $('#scene').dataset.bg;
+  const go3 = () => { cancelAnimationFrame(raf3); raf3 = 0; if (on3 && !R3) { try { R3 = make(); } catch (e) { R3 = null; } } document.documentElement.classList.toggle('d3', on3 && !!R3); if (on3 && R3 && !document.hidden) { last3 = performance.now(); loop3.id = ''; draw3(9); raf3 = requestAnimationFrame(loop3); } };
+  C.addEventListener('webglcontextlost', e => { e.preventDefault(); R3 = null; document.documentElement.classList.remove('d3'); }); C.addEventListener('webglcontextrestored', go3); // sinon, l'ancien décor reste
+  const seg3 = () => document.querySelectorAll('#d3Seg button').forEach(b => { const v = (b.dataset.v === '1') === on3; b.classList.toggle('sel', v); b.setAttribute('aria-pressed', v); });
+  $('#d3Seg').onclick = e => { const b = e.target.closest('button'); if (b) { on3 = b.dataset.v === '1'; still = false; store('mm_3d', on3 ? 1 : 0); seg3(); go3(); } };
+  addEventListener('resize', () => { loop3.id = ''; if (R3 && on3) go3(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) go3(); }); seg3(); go3(); }
 
 /* ---------- BOUTON RETOUR DU TÉLÉPHONE ---------- */
 const BACK = { guide: '#gBack', scene: '#scBack', game: '#back', map: '#mapBack', ws: '#wsBack', arcade: '#arcQuit', arcMenu: '#arcBack', shopScr: '#shopBack', suivi: '#sClose', settings: '#closeSettings', famille: '#famBack', profile: '#pBack', protege: '#prBack', accord: '#acBack', confid: '#cfBack', deco: '#dcBack', end: '#toMap', home: '#editProfile' };
@@ -2208,6 +2366,7 @@ mo.observe(document.body, { childList: true, subtree: true, characterData: true 
 /* ---------- PETITS SONS ---------- */
 let actx = null;
 function tone(freqs, dur = .12, type = 'sine', vol = .18) {
+  if (mute) return;
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume(); // aussi après un appel téléphonique sur iPhone
     freqs.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * dur;
       o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur * 1.6);
@@ -2218,10 +2377,12 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v24'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v25'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
-function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); skew = Math.abs(d) > 18e5 ? d : 0; }
+function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
+// Un fuseau horaire changé de plus de 2 h décale aussi le jour : là, seul un adulte peut confirmer
+function setTime(t) { if (!t) return; const d = t - Date.now(); skew = Math.abs(d) > 18e5 ? d : 0; if (sameZone(obj(load('mm_jourok', null)))) setDayOK(); }
 async function checkUpdate() {
   if (Math.abs(Date.now() - lastCheck) < 5000) return; lastCheck = Date.now();
   try { const r = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; trueTime(r); const m = (await r.text()).match(/VERSION = '(mini-malins-v\d+)'/);
@@ -2243,6 +2404,7 @@ $('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.pro
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('#installHelp').textContent = 'Le jeu est installé sur ce téléphone. Il marche même sans internet. 👍';
 else if (/android/i.test(navigator.userAgent)) $('#installHelp').textContent = 'Sur Android : dans Chrome, touche le menu ⋮ puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».';
 if (CAP) { const b = $('#installHelp').closest('.box'); b.querySelector('h3').textContent = '📲 Le jeu'; $('#installBtn').remove(); $('#installHelp').textContent = `Version ${VERSION.split('-v')[1]}. Le jeu est dans ce téléphone et marche sans internet.`; }
+if (CAP) { const f = () => { if (!document.hidden && !dayOK() && kids.some(k => k.lim)) askTime(); }; f(); document.addEventListener('visibilitychange', f); } // l'appli demande l'heure une fois par jour, seulement si un enfant a une limite
 if (!CAP && 'serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   checkUpdate(); // à l'ouverture, puis chaque fois qu'on revient dans le jeu
@@ -2260,7 +2422,16 @@ if (plug('Preferences')) { const R = plug('Preferences'), K = 'mm_copie'; let t 
   }).catch(() => {}); } // copie illisible : on ne l'écrase pas
 
 /* Démarrage */
-famSync();
+drawSon(); famSync();
+// Écran de démarrage : le pourcentage suit le vrai chargement (images, écriture), et le compte à rebours dure 3 secondes. Au retour d'une mise à jour, il est court.
+{ const D = $('#demar'); let seen = false; try { seen = !!sessionStorage.getItem('mm_vu'); sessionStorage.setItem('mm_vu', '1'); } catch {}
+  if (D) { starting = true; const T = seen ? 600 : 3000, t0 = performance.now(); let fonts = !document.fonts, n0 = '';
+    if (document.fonts) document.fonts.ready.then(() => { fonts = true; });
+    const end = () => { if (!starting) return; starting = false; D.classList.add('fin'); setTimeout(() => D.remove(), 500); const h = held; held = null; if (h && !document.hidden) speak(...h); };
+    const step = () => { if (!starting) return; const t = performance.now() - t0, l = [...document.images], ok = l.filter(i => i.complete).length + (fonts ? 1 : 0), real = 100 * ok / (l.length + 1), p = Math.floor(Math.min(real, 100 * t / T));
+      D.style.setProperty('--p', p); $('#dmP').textContent = p; const n = seen ? '' : String(Math.max(1, Math.ceil(3 - 3 * p / 100))); if (n !== n0) { n0 = n; const b = $('#dmN'); b.textContent = n; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+      if (seen) $('#dmN').textContent = ''; if (p >= 100 || t > 9000) { D.style.setProperty('--p', 100); $('#dmP').textContent = 100; return setTimeout(end, 120); } setTimeout(step, 40); }; // une image qui n'arrive pas ne bloque jamais le jeu
+    step(); } }
 let back = false; try { back = !!sessionStorage.getItem('mm_retour'); sessionStorage.removeItem('mm_retour'); } catch {} // après une mise à jour, le même enfant continue
 if (!kids.length) openProfile(-1); else if (back) { guided = prof.guide; if (guided) guideMenu(`Bonjour ${kid()} !`); else goHome(); } else openKids();
 }
