@@ -1,0 +1,7 @@
+-- Base du code famille de Mini Malin (Cloudflare D1, données gardées en Europe)
+CREATE TABLE IF NOT EXISTS familles (code_hash TEXT PRIMARY KEY, data TEXT NOT NULL, octets INTEGER NOT NULL, rev INTEGER NOT NULL DEFAULT 1, maj INTEGER NOT NULL, jour TEXT NOT NULL DEFAULT '', ecrits INTEGER NOT NULL DEFAULT 0, minute INTEGER NOT NULL DEFAULT 0, n_min INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS familles_maj ON familles (maj);
+CREATE TABLE IF NOT EXISTS essais (qui TEXT NOT NULL, quoi TEXT NOT NULL, bloc TEXT, quand INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS essais_qui ON essais (quoi, qui, quand);
+CREATE INDEX IF NOT EXISTS essais_bloc ON essais (quoi, bloc, quand);
+CREATE TABLE IF NOT EXISTS jours (jour TEXT PRIMARY KEY, sel TEXT NOT NULL, ecrits INTEGER NOT NULL DEFAULT 0, codes INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;

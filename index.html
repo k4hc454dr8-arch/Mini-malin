@@ -554,11 +554,11 @@
     <div class="box"><h3>Sans code famille</h3><p class="st">Les prénoms, les progrès et le temps de jeu restent sur ce téléphone. Le jeu n'envoie rien sur tes enfants.</p></div>
     <div class="box"><h3>Avec un code famille</h3><p class="st">Si un parent l'accepte, le jeu envoie :</p><ul class="facts"><li>le prénom ou le surnom, sa prononciation, le héros, et «&nbsp;champion&nbsp;» ou «&nbsp;championne&nbsp;» s'il est choisi ;</li><li>les étoiles, les niveaux, les objets et les réglages du jeu ;</li><li>le temps de jeu de chaque jour, les réussites et les erreurs ;</li><li>un numéro au hasard pour chaque enfant et chaque téléphone.</li></ul><p class="st">Pas de photo, pas d'âge, pas d'e-mail, pas de nom de famille demandé.</p></div>
     <div class="box"><h3>Pourquoi</h3><p class="st">Pour retrouver les enfants sur tous les téléphones de la famille et ne pas perdre leurs progrès. Rien n'est vendu. Pas de publicité, pas de mesure d'audience, pas de cookie.</p></div>
-    <div class="box"><h3>Où, et qui peut lire</h3><p class="st">Les données sont sur un serveur à Paris, chez Supabase. Ceux qui ont le code famille peuvent les lire : ne le donne qu'à ta famille. Le responsable du jeu peut aussi y accéder pour réparer une panne.</p></div>
-    <div class="box"><h3>Combien de temps</h3><p class="st">Un an après le dernier envoi du jeu, puis c'est effacé tout seul.</p><p class="st"><b>Les données effacées peuvent rester jusqu'à 7 jours dans les copies de secours, puis elles disparaissent.</b></p><p class="st">Seul un numéro au hasard, sans nom, est gardé quelque temps, pour qu'une famille effacée ne revienne jamais d'une copie.</p></div>
+    <div class="box"><h3>Où, et qui peut lire</h3><p class="st">Les données sont gardées en Europe, chez Cloudflare. Ceux qui ont le code famille peuvent les lire : ne le donne qu'à ta famille. Le responsable du jeu peut aussi y accéder pour réparer une panne.</p></div>
+    <div class="box"><h3>Combien de temps</h3><p class="st">Un an après le dernier envoi du jeu, puis c'est effacé tout seul.</p><p class="st"><b>Les données effacées peuvent rester jusqu'à 7 jours dans les copies de secours, puis elles disparaissent.</b></p></div>
     <div class="box"><h3>Comment effacer</h3><ul class="facts"><li><b>Tout :</b> Espace parents, puis ⚙️, puis « Tout effacer d'internet ». C'est immédiat, sauf dans les copies de secours. Les progrès restent sur chaque téléphone.</li><li><b>Un seul enfant :</b> supprime son profil. Il part d'internet à la prochaine connexion du jeu. Seul son numéro au hasard reste, sans nom.</li><li><b>« Retirer ce téléphone »</b> n'efface rien d'internet.</li></ul></div>
     <div class="box"><h3>Une question ?</h3><p class="st">Responsable du jeu : Veron Elodie.<br>Écris à <a href="mailto:veronelodie28@gmail.com" style="color:#1c5d99;overflow-wrap:anywhere">veronelodie28@gmail.com</a> pour voir, corriger ou effacer les données de ton enfant.</p></div>
-    <div class="box"><h3>Ta connexion</h3><p class="st">Comme pour tout site, ceux qui l'hébergent (GitHub pour le jeu, Supabase pour le code famille) voient ton adresse internet. Contre les abus, le code famille en garde une empreinte brouillée, deux jours au plus.</p></div>
+    <div class="box"><h3>Ta connexion</h3><p class="st">Comme pour tout site, ceux qui l'hébergent (GitHub pour le jeu, Cloudflare pour le code famille) voient ton adresse internet. Contre les abus, le code famille en garde une empreinte brouillée, deux jours au plus.</p></div>
     <div class="box"><h3>La voix</h3><p class="st">C'est celle du téléphone. Le jeu n'utilise pas les voix que le navigateur signale comme passant par internet.</p></div>
   </div>
 </div>
@@ -918,7 +918,7 @@ function saveKids(quiet) {
   for (const k of kids) { const key = kidKey(k); if (kidSeen[k.id] === key) continue; ch = true; k.act = Date.now(); const d = k.stars - base(k); if (d) { const v = k.dev[DEV] || [0, 0]; k.dev[DEV] = [v[0] + d, v[1] + 1]; } kidSeen[k.id] = kidKey(k); }
   store('mm_kids', kids); if (ch) { if (quiet === true) { if (fam) { fam.dirty = true; saveFam(); } } else famChanged(); }
 }
-const famChanged = () => { if (fam) { fam.dirty = true; saveFam(); plan(4000); } };
+const famChanged = () => { if (fam) { fam.dirty = true; saveFam(); plan(15000); } };
 store('mm_kids', kids);
 if (kids.length) useKid(Math.min(num(load('mm_cur', 0)), kids.length - 1));
 const P = g => (prog[g] = prog[g] || { open: 1, best: {}, v3: 1 });
@@ -1877,14 +1877,14 @@ function playMission() { const [e, m] = MISSIONS[prof.mis % MISSIONS.length], K 
   setNudge(() => speak(`${K}, n'oublie pas ta mission : ${m} Quand c'est fait, touche le pouce.`), 45000); }
 
 /* ---------- CODE FAMILLE : les mêmes enfants sur tous les téléphones ---------- */
-const SRV = 'https://ojvtvkfuhqxzgktinoli.supabase.co/rest/v1/rpc/minimalin_', SRV_KEY = 'sb_publishable_QK7Xh8EgtnUyjiJqwzS9jw_XnE5MDIl'; // clé publique : elle ne donne accès qu'aux fonctions ouvertes
+const SRV = 'https://mini-malin.imagine-521945ed.workers.dev/'; // serveur du code famille (dossier serveur/)
 let fam = load('mm_fam', null), gone = load('mm_gone', []), famBusy = false, famAgain = false, famT = 0, famState = '', famRetry = 0;
 if (!fam || typeof fam.code !== 'string') fam = null; if (!Array.isArray(gone)) gone = [];
 if (kids.some(k => gone.includes(k.id))) { for (const k of kids) if (gone.includes(k.id)) k.id = newId(); saveKids(true); } // enfants repris avec une ancienne version
 const saveFam = () => { store('mm_fam', fam); store('mm_gone', gone); };
 async function srv(f, body, keep) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
-  try { const r = await fetch(SRV + f, { method: 'POST', headers: { apikey: SRV_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal, keepalive: !!keep, cache: 'no-store' });
+  try { const r = await fetch(SRV + f, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal, keepalive: !!keep, cache: 'no-store' });
     if (!r.ok) throw new Error('serveur'); return await r.json(); } finally { clearTimeout(t); }
 }
 const weight = o => { const s = JSON.stringify(o); return new Blob([s]).size + (s.match(/[:,]/g) || []).length; }; // le serveur compte en octets et ajoute des espaces
@@ -2218,7 +2218,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v22'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v23'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); skew = Math.abs(d) > 18e5 ? d : 0; }

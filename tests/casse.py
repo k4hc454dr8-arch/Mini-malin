@@ -23,7 +23,7 @@ def essai(f):
 with sync_playwright() as p:
     B = p.webkit.launch() if os.environ.get('SAFARI') else p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
     def new(kids=[], store={}, ua=None, vp=(390, 844)):
-        c = B.new_context(viewport={'width': vp[0], 'height': vp[1]}, has_touch=True, service_workers='block', **({'user_agent': ua} if ua else {})); c.route('**/*supabase.co/**', lambda r: r.abort())
+        c = B.new_context(viewport={'width': vp[0], 'height': vp[1]}, has_touch=True, service_workers='block', **({'user_agent': ua} if ua else {})); c.route('**/*workers.dev/**', lambda r: r.abort())
         g = c.new_page(); g.errs = []; g.on('pageerror', lambda e: g.errs.append(str(e))); g.add_init_script(VOIX); g.goto(URL)
         g.evaluate("([k,s])=>{localStorage.clear();if(!('mm_son' in s))localStorage.setItem('mm_son','1');if(k.length)localStorage.setItem('mm_kids',JSON.stringify(k));for(const f in s)localStorage.setItem(f,JSON.stringify(s[f]))}", [kids, store]); g.reload(); g.wait_for_timeout(250); return g
     scr = "document.querySelector('.screen.on').id"; noms = "kids.map(k=>k.name+':'+k.stars).sort().join(' ')"
@@ -81,7 +81,7 @@ with sync_playwright() as p:
     def seul():
         g = new([{'name': 'Adam'}]); g.evaluate("()=>{parentOpen=true;openProfile(0);$('#pMore').open=true}"); g.click('#pDel', timeout=15000); g.click('#pDel'); g.wait_for_timeout(300); a = g.evaluate("[kids.length," + scr + "]"); g.reload(); g.wait_for_timeout(250); b = g.evaluate('kids.length'); g.fill('#pname', 'Zoé'); g.click('#psave'); g.wait_for_timeout(300); ok('le seul enfant peut être supprimé, puis un autre inscrit', a == [0, 'profile'] and b == 0 and g.evaluate(noms) == 'Zoé:0' and not g.errs, [a, b, g.errs])
     def horsligne():
-        c = B.new_context(); c.route('**/*supabase.co/**', lambda r: r.abort()); g = c.new_page(); g.goto(URL); g.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)"); g.wait_for_timeout(2500); g.reload(); g.goto(URL + 'icon.png'); g.wait_for_timeout(600); c.set_offline(True); g.goto(URL); g.wait_for_timeout(400); ok('hors ligne : le jeu s\'ouvre, même après une image', g.evaluate("!!document.querySelector('#profile')"))
+        c = B.new_context(); c.route('**/*workers.dev/**', lambda r: r.abort()); g = c.new_page(); g.goto(URL); g.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)"); g.wait_for_timeout(2500); g.reload(); g.goto(URL + 'icon.png'); g.wait_for_timeout(600); c.set_offline(True); g.goto(URL); g.wait_for_timeout(400); ok('hors ligne : le jeu s\'ouvre, même après une image', g.evaluate("!!document.querySelector('#profile')"))
         v = [re.search(r"VERSION = '([^']+)'", open(f'{ROOT}/{f}', encoding='utf8').read()).group(1) for f in ('index.html', 'sw.js')]; ok('même version dans les 2 fichiers', v[0] == v[1], v)
         l = re.findall(r'"((?:img|fonts)/[^"]+)"', open(ROOT + '/sw.js', encoding='utf8').read()); ok('toutes les images existent', all(os.path.exists(f'{ROOT}/{x}') for x in l) and len(l) > 150)
     def niveau():
@@ -95,7 +95,7 @@ with sync_playwright() as p:
     def abime():
         for v in ('x', -3, 99, {}): g = new([{'name': 'Adam'}], {'mm_cur': v}); ok(f'réglage « dernier enfant » abîmé ({v})', not g.errs and g.evaluate(scr) == 'kids', g.errs)
     def fenetres():
-        c = B.new_context(service_workers='block'); c.route('**/*supabase.co/**', lambda r: r.abort()); a = c.new_page(); a.add_init_script(VOIX); a.goto(URL); a.evaluate("localStorage.setItem('mm_kids',JSON.stringify([{name:'Adam',stars:10}]))"); a.reload(); a.wait_for_timeout(200)
+        c = B.new_context(service_workers='block'); c.route('**/*workers.dev/**', lambda r: r.abort()); a = c.new_page(); a.add_init_script(VOIX); a.goto(URL); a.evaluate("localStorage.setItem('mm_kids',JSON.stringify([{name:'Adam',stars:10}]))"); a.reload(); a.wait_for_timeout(200)
         b = c.new_page(); b.add_init_script(VOIX); b.goto(URL); b.evaluate("()=>{useKid(0);stars+=50;prof.prog.lettres={open:4,best:{1:5,2:5,3:5},v3:1};saveKids()}"); a.wait_for_timeout(300)
         a.evaluate("()=>{useKid(0);stars+=2;saveKids()}"); b.wait_for_timeout(300); b.evaluate("()=>{useKid(0);stars+=3;saveKids()}"); a.wait_for_timeout(300)
         v = [x.evaluate("[kids[0].stars,(kids[0].prog.lettres||{}).open]") for x in (a, b)]; ok('jeu ouvert dans 2 fenêtres : rien d\'effacé', v == [[65, 4], [65, 4]], v)
@@ -267,7 +267,7 @@ with sync_playwright() as p:
         Filesystem:{writeFile:x=>{if(o.disque)return Promise.reject(new Error('No space'));vu.fichier=x;return Promise.resolve({uri:'file:///cache/'+x.path})}},Share:{share:x=>{if(o.annule)return Promise.reject(new Error('Share canceled'));vu.partage.push(x);return Promise.resolve({})}}};
       window.retourTel=()=>L.backButton({});const no=o.sans||[];for(const n of no)delete P[n];window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>o.android?'android':'ios',Plugins:P,PluginHeaders:Object.keys(P).map(name=>({name}))}})"""
     def appli(kids=[], store={}, **o):
-        o.setdefault('android', True); c = B.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, service_workers='block', accept_downloads=False); c.route('**/*supabase.co/**', lambda r: r.abort()); g = c.new_page(); g.errs = []; g.on('pageerror', lambda e: g.errs.append(str(e)))
+        o.setdefault('android', True); c = B.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, service_workers='block', accept_downloads=False); c.route('**/*workers.dev/**', lambda r: r.abort()); g = c.new_page(); g.errs = []; g.on('pageerror', lambda e: g.errs.append(str(e)))
         if not o['android']: g.add_init_script(VOIX)
         g.add_init_script(APPLI + '(' + json.dumps(o) + ')'); g.goto(URL); g.evaluate("([k,s])=>{window.name='';mirror=()=>{};localStorage.clear();sessionStorage.clear();localStorage.setItem('mm_son','1');if(k.length)localStorage.setItem('mm_kids',JSON.stringify(k));for(const f in s)localStorage.setItem(f,JSON.stringify(s[f]))}", [kids, store]); g.reload(); g.wait_for_timeout(350); return g
     A1 = [{'name': 'Adam', 'tuto': True}]
@@ -289,7 +289,7 @@ with sync_playwright() as p:
         for v in ('pas du json', '{"mm_kids":"[{}]"}', '{"mm_kids":"5"}', '[]'): g = appli(); g.evaluate("v=>{mirror=()=>{};localStorage.clear();window.name=JSON.stringify({copie:v})}", v); g.reload(); g.wait_for_timeout(700); ok(f'  copie abîmée ({v}) : pas de boucle', g.evaluate(scr) == 'profile' and not g.errs, g.errs)
     def appli_reste():
         S = "()=>{parentOpen=true;$('#openSettings').click();$('#saveFile').click()}"
-        g = appli([{'name': 'Zoé', 'stars': 9}]); g.evaluate(S); g.wait_for_timeout(300); f = g.evaluate('vu.fichier'); ok('appli : la sauvegarde donne un vrai fichier', json.loads(f['data'])['kids'][0]['name'] == 'Zoé' and len(g.evaluate('vu.partage')) == 1, f); ok('  texte du jeu installé, sans Safari ni bouton', 'Version 22' in g.inner_text('#installHelp') and not g.query_selector('#installBtn'))
+        g = appli([{'name': 'Zoé', 'stars': 9}]); g.evaluate(S); g.wait_for_timeout(300); f = g.evaluate('vu.fichier'); ok('appli : la sauvegarde donne un vrai fichier', json.loads(f['data'])['kids'][0]['name'] == 'Zoé' and len(g.evaluate('vu.partage')) == 1, f); ok('  texte du jeu installé, sans Safari ni bouton', 'Version 23' in g.inner_text('#installHelp') and not g.query_selector('#installBtn'))
         for o in ({'disque': 1}, {'sans': ['Share']}, {'annule': 1}): g = appli(A1, **o); r = g.evaluate("async()=>saveToFile($('#prNote'))"); t = g.evaluate("$('#prNote').textContent"); ok(f'  sauvegarde ratée {o} : on ne dit pas que c\'est fait', r is False and 'bon' not in t and 'téléchargements' not in t, t)
         g = appli(A1); g.evaluate("()=>{useKid(0);guided=false;openMap('lettres')}"); g.evaluate('retourTel()'); a = g.evaluate(scr); g.evaluate('retourTel()'); b = g.evaluate(scr); g.evaluate('retourTel()'); ok('appli : bouton retour, un écran à la fois, puis on quitte', a == 'home' and b == 'kids' and g.evaluate('vu.quitte') == 1, [a, b, g.evaluate('vu.quitte')])
         g = appli(A1, android=False); g.evaluate("()=>{parentOpen=true;openSuivi(0,'kids')}"); ok('appli iPhone : pas de conseil « Safari »', 'Safari' not in g.inner_text('#sBody'))
