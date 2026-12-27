@@ -436,6 +436,13 @@
   .tile::before { opacity: .8; } .gcard { overflow: visible; }
   .d3 .sub, .d3 .parent, .d3 .wsq, .d3 .screen > .plain { text-shadow: 0 1px 2px var(--ink), 0 0 8px rgba(27,16,72,.95), 0 0 3px rgba(27,16,72,.9); }
 
+  /* ===== « Qui joue ? » : les joueurs sur une seule rangée, qui glisse de gauche à droite ===== */
+  .faces { display: block; margin: 0 0 14px; max-width: min(760px, 88vw); } .faces .new { max-width: 440px; margin: 0 auto; } @media (max-width: 519px) { .faces { max-width: 440px; } }
+  .facerow { display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; margin: 0 -14px; padding: 14px 14px 36px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; } .facerow::-webkit-scrollbar { display: none; }
+  .facerow .face-b { flex: 0 0 min(calc(50% - 8px), 212px); min-width: 0; scroll-snap-align: center; } .facerow .face-b:first-child { margin-left: auto; } .facerow .face-b:last-child { margin-right: auto; }
+  .facerow.many .face-b { flex-basis: min(41%, 190px); } /* le troisième dépasse : on voit qu'il y en a d'autres */
+  .fdots { display: flex; justify-content: center; gap: 8px; margin: -12px 0 16px; } .fdots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.45); border: 2px solid var(--ink); transition: transform .2s, background .2s; } .fdots i.on { background: var(--gold); transform: scale(1.35); } .fdots.non { display: none; }
+
   /* ===== Le son et les paroles : toujours là, sur le côté ===== */
   #son { position: fixed; right: 0; top: 44%; z-index: 40; display: flex; align-items: center; transform: translateX(calc(100% - 30px)); transition: transform .25s cubic-bezier(.2,.9,.3,1); } #son.ouvert { transform: none; } .arc-on #son:not(.place) { top: 12%; } #son.tenu { transition: none; } #son.tenu #sonB { background: linear-gradient(#fff3b8, #ffc933); opacity: 1; }
   #sonB { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; width: 30px; height: 58px; border: 3px solid var(--ink); border-right: 0; border-radius: 16px 0 0 16px; background: linear-gradient(#fff, #d9ccff); padding: 0; font-size: 17px; line-height: 1; box-shadow: 0 4px 0 var(--ink), 0 8px 10px rgba(10,5,40,.4), inset 0 3px 0 #fff; flex: none; opacity: .92; }
@@ -1436,9 +1443,14 @@ $('#kidOff').onclick = () => parentGate(() => { hush(); editing = false; drawDec
 function drawKids() {
   const off = offIds(); $('#kidOff').innerHTML = off.length ? '🔑 Connexion' : '🚪 Déconnecter'; $('#allOff').classList.toggle('on', kids.length > 0 && off.length === kids.length);
   $('#kidList').classList.toggle('edit', editing); $('#kidEdit').textContent = editing ? 'Terminé' : 'Modifier un profil (parents)';
-  $('#kidList').innerHTML = kids.map((k, i) => off.includes(k.id) ? '' : `<button class="face-b h${i % 6}" data-i="${i}"><span class="flv">Niv. ${kidLevel(k)}</span><span class="fa">${esc(k.av)}${accHTML(k)}</span><span class="fn">${esc(k.name)}</span><span class="fs">${editing ? 'Modifier' : `⭐ ${num(k.stars)}`}</span></button>`).join('')
+  const seen = kids.filter(k => !off.includes(k.id)).length, many = seen > 2;
+  $('#kidList').innerHTML = (seen ? `<div class="facerow${many ? ' many' : ''}">` : '') + kids.map((k, i) => off.includes(k.id) ? '' : `<button class="face-b h${i % 6}" data-i="${i}"><span class="flv">Niv. ${kidLevel(k)}</span><span class="fa">${esc(k.av)}${accHTML(k)}</span><span class="fn">${esc(k.name)}</span><span class="fs">${editing ? 'Modifier' : `⭐ ${num(k.stars)}`}</span></button>`).join('') + (seen ? '</div>' : '') + (many ? `<div class="fdots" aria-hidden="true">${'<i></i>'.repeat(seen)}</div>` : '')
     + (kids.length >= MAX_KIDS ? '' : '<button class="face-b new" id="addKid"><span class="fa">➕</span><span class="fn">Nouveau</span></button>'); drawWarn(); $('#remind').classList.toggle('on', needRemind());
+  const R = $('#kidList .facerow'); if (R && many) { const put = () => { if (R.clientWidth) { R.scrollLeft = rowX; kidDots(); } }; R.onscroll = () => { if (R.clientWidth) { rowX = R.scrollLeft; kidDots(); } }; put(); if (window.ResizeObserver) new ResizeObserver(put).observe(R); } // l'écran peut être dessiné avant d'être montré
 }
+// Le point allumé suit le joueur affiché au milieu ; aux deux bouts, c'est le premier ou le dernier
+let rowX = 0;
+function kidDots() { const R = $('#kidList .facerow'), D = document.querySelectorAll('#kidList .fdots i'); if (!R || !D.length) return; const m = R.scrollWidth - R.clientWidth, n = m > 1 ? Math.round(R.scrollLeft / m * (D.length - 1)) : 0; D[0].parentNode.classList.toggle('non', m <= 1); D.forEach((d, i) => d.classList.toggle('on', i === n)); }
 $('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) return;
   if (b.id === 'addKid') return parentGate(() => openProfile(-1));
   if (editing) return openProfile(+b.dataset.i);
@@ -2385,7 +2397,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v26'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v27'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
