@@ -17,7 +17,8 @@
   @font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url(fonts/fredoka-700.woff2) format("woff2"); }
   /* VOICE tendre et joyeuse · IDEA un livre d'images pop-up · PICTURE ciel, collines, gros personnages · COLOUR ciel bleu, herbe, accents bonbon · TYPE Fredoka arrondie */
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; min-width: 0; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; height: 100%; touch-action: pan-x pan-y; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* comme une vraie appli : on fait défiler, mais on ne zoome pas et la page ne s'étire pas */
+  * { -webkit-touch-callout: none; } img { -webkit-user-drag: none; }
   body { font-family: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif; color: #2b2150; overflow: hidden;
     background: linear-gradient(180deg, #7fd3ff 0%, #bfe9ff 55%, #e9f9ff 100%); }
   .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
@@ -839,6 +840,10 @@ function utter(text, lang) {
 let cutOff = false; // une phrase a été coupée ou retenue pendant que le jeu était caché
 let sayTok = 0, saying = [], voiceOK = false, voiceBad = !HAS_TTS, voiceMiss = 0, touched = false;
 document.addEventListener('pointerdown', () => { touched = true; }, true);
+/* Comme une vraie appli : ni zoom à deux doigts, ni zoom au double appui, ni menu en appuyant longtemps (iPhone ignore le réglage de la page, il faut le bloquer ici). Le zoom des réglages du téléphone, lui, marche toujours. */
+for (const n of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input, .code')) e.preventDefault(); });
 const heard = () => { voiceOK = true; voiceMiss = 0; if (voiceBad) { voiceBad = false; drawWarn(); } };
 const noFrench = () => voices.length + netVoices.length > 0 && !langList('fr').length;
 // Avertissements pour l'adulte, sur « Qui joue ? » et dans l'espace parents ; texte écrit si la voix ne marche pas
@@ -2409,7 +2414,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v29'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v30'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
