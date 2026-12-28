@@ -842,7 +842,8 @@ document.addEventListener('pointerdown', () => { touched = true; }, true);
 const heard = () => { voiceOK = true; voiceMiss = 0; if (voiceBad) { voiceBad = false; drawWarn(); } };
 const noFrench = () => voices.length + netVoices.length > 0 && !langList('fr').length;
 // Avertissements pour l'adulte, sur « Qui joue ? » et dans l'espace parents ; texte écrit si la voix ne marche pas
-function warnings() { return [voiceBad ? 'La voix ne marche pas sur ce téléphone. Monte le son, ou installe une voix française dans les réglages du téléphone (« Synthèse vocale »). En attendant, les phrases sont écrites en bas.' : noFrench() ? 'Ce téléphone n\'a pas de voix française : le hibou aura un drôle d\'accent. Ajoute une voix française dans ses réglages (« Synthèse vocale »).' : '', noSave ? 'Ce téléphone n\'arrive pas à enregistrer les progrès : sa mémoire est pleine, ou la page est en navigation privée. Tout sera perdu à la fermeture.' : ''].filter(Boolean); }
+let famPlein = ''; // plus de 12 enfants dans la famille : écrit par « Qui joue ? »
+function warnings() { return [famPlein, voiceBad ? 'La voix ne marche pas sur ce téléphone. Monte le son, ou installe une voix française dans les réglages du téléphone (« Synthèse vocale »). En attendant, les phrases sont écrites en bas.' : noFrench() ? 'Ce téléphone n\'a pas de voix française : le hibou aura un drôle d\'accent. Ajoute une voix française dans ses réglages (« Synthèse vocale »).' : '', noSave ? 'Ce téléphone n\'arrive pas à enregistrer les progrès : sa mémoire est pleine, ou la page est en navigation privée. Tout sera perdu à la fermeture.' : ''].filter(Boolean); }
 function drawWarn() { const h = warnings().map(t => `<p class="warn">${t}</p>`).join(''); document.querySelectorAll('.warns').forEach(e => { e.innerHTML = h; }); if (!noVoice()) $('#sub').classList.remove('on'); if (cur && $('#game').classList.contains('on')) drawQ(); }
 const written = parts => parts.map(p => p[3] || p[0]).join(' '); // ce qu'on écrit : « G » et « po », même si la voix lit « jé » et « pot »
 let textOn = load('mm_ecrit', 0) === 1; // le parent a choisi d'écrire ce que dit le hibou
@@ -926,7 +927,7 @@ if (!Array.isArray(kids)) { // reprise de l'ancien profil unique
   const old = load('mm_profile', {});
   kids = old.name ? [Object.assign(old, { stars: load('mm_stars', 0), prog: load('mm_prog', {}) })] : [];
 }
-const MAX_KIDS = 12;
+const MAX_KIDS = 12; // au plus dans une famille ; au-delà (deux téléphones réunis), les enfants en trop restent sur leur téléphone, jamais effacés
 const GAME_IDS = ['lettres', 'chiffres', 'couleurs', 'monde', 'anglais', 'heure', 'tracer', 'memoire', 'puzzle'];
 // Même objet acheté sur deux téléphones : on rembourse le deuxième achat. buy = { objet: { téléphone: prix } }
 const refund = k => Object.values(k.buy).reduce((n, o) => { const p = Object.values(o); return n + (p.length > 1 ? p.reduce((a, b) => a + b, 0) - Math.max(...p) : 0); }, 0), base = k => devRaw(k.dev) + k.don + refund(k);
@@ -1453,7 +1454,7 @@ function drawKids() {
   $('#kidList').classList.toggle('edit', editing); $('#kidEdit').textContent = editing ? 'Terminé' : 'Modifier un profil (parents)';
   const seen = kids.filter(k => !off.includes(k.id)).length, many = seen > 2;
   $('#kidList').innerHTML = (seen ? `<div class="facerow${many ? ' many' : ''}">` : '') + kids.map((k, i) => off.includes(k.id) ? '' : `<button class="face-b h${i % 6}" data-i="${i}"><span class="flv">Niv. ${kidLevel(k)}</span><span class="fa">${esc(k.av)}${accHTML(k)}</span><span class="fn">${esc(k.name)}</span><span class="fs">${editing ? 'Modifier' : `⭐ ${num(k.stars)}`}</span></button>`).join('') + (seen ? '</div>' : '') + (many ? `<div class="fdots" aria-hidden="true">${'<i></i>'.repeat(seen)}</div>` : '')
-    + (kids.length >= MAX_KIDS ? '' : '<button class="face-b new" id="addKid"><span class="fa">➕</span><span class="fn">Nouveau</span></button>'); drawWarn(); $('#remind').classList.toggle('on', needRemind());
+    + (kids.length >= MAX_KIDS ? '' : '<button class="face-b new" id="addKid"><span class="fa">➕</span><span class="fn">Nouveau</span></button>'); famPlein = fam && kids.length > MAX_KIDS ? esc(famOk()) : ''; drawWarn(); $('#remind').classList.toggle('on', needRemind());
   const R = $('#kidList .facerow'); if (R && many) { const put = () => { if (R.clientWidth) { R.scrollLeft = rowX; kidDots(); } }; R.onscroll = () => { if (R.clientWidth) { rowX = R.scrollLeft; kidDots(); } }; put(); if (window.ResizeObserver) new ResizeObserver(put).observe(R); } // l'écran peut être dessiné avant d'être montré
 }
 // Le point allumé suit le joueur affiché au milieu ; aux deux bouts, c'est le premier ou le dernier
@@ -1465,7 +1466,7 @@ $('#kidList').onclick = e => { const b = e.target.closest('.face-b'); if (!b) re
   chooseKid(kids[+b.dataset.i]); };
 // Le premier enfant du jour entre librement. Ensuite, s'il a une limite de temps, un adulte confirme une fois par jour chaque autre enfant : sinon il suffirait de changer d'avatar.
 const players = () => { const f = obj(load('mm_joueurs', null)); return Array.isArray(f.ok) && (f.d === dayStr() || !dayOK()) ? f.ok : []; };
-const addPlayer = id => { const l = players(); if (!l.includes(id)) store('mm_joueurs', { d: dayStr(), ok: [...l, id].slice(-MAX_KIDS) }); };
+const addPlayer = id => { const l = players(); if (!l.includes(id)) store('mm_joueurs', { d: dayStr(), ok: [...l, id].slice(-60) }); };
 const needAdult = k => { const l = players(); return !l.includes(k.id) && kids.some(x => l.includes(x.id) && x.lim && (daySecs(x) >= 60 || doubt(x))); };
 async function chooseKid(k) {
   if (doubt(k)) { hush(); await askTime(); if (!kids.includes(k) || !$('#kids').classList.contains('on')) return; }
@@ -1985,9 +1986,9 @@ async function srv(f, body, keep) {
     if (!r.ok) throw new Error('serveur'); return await r.json(); } finally { clearTimeout(t); }
 }
 const weight = o => { const s = JSON.stringify(o); return new Blob([s]).size + (s.match(/[:,]/g) || []).length; }; // le serveur compte en octets et ajoute des espaces
-const famData = () => { const few = (o, n, i) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1][i] - a[1][i]).slice(0, n)); let D = { v: 1, kids, gone };
+const famData = () => { const few = (o, n, i) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1][i] - a[1][i]).slice(0, n)); const envoi = kids.slice(0, MAX_KIDS); let D = { v: 1, kids: envoi, gone };
   for (const [n, m] of [[35, 60], [14, 40], [7, 20], [7, 8], [3, 4], [2, 0]]) { if (weight(D) < 110000) break;
-    D = { v: 1, gone, kids: kids.map(k => ({ ...k, days: Object.fromEntries(Object.entries(k.days).sort().slice(-n)), hard: few(k.hard, m, 2), conf: few(k.conf, m, 1), log: m ? k.log.slice(-m) : [], redo: m > 20 ? k.redo : {}, stats: Object.fromEntries(Object.entries(k.stats).map(([g, s]) => [g, { ...s, miss: {} }])) })) }; } return D; }; // jamais trop lourd à envoyer : étoiles, objets et niveaux partent toujours
+    D = { v: 1, gone, kids: envoi.map(k => ({ ...k, days: Object.fromEntries(Object.entries(k.days).sort().slice(-n)), hard: few(k.hard, m, 2), conf: few(k.conf, m, 1), log: m ? k.log.slice(-m) : [], redo: m > 20 ? k.redo : {}, stats: Object.fromEntries(Object.entries(k.stats).map(([g, s]) => [g, { ...s, miss: {} }])) })) }; } return D; }; // jamais trop lourd à envoyer : étoiles, objets et niveaux partent toujours
 // Réunit deux versions du même enfant : le meilleur niveau, toutes les étoiles gagnées, rien n'est perdu
 function mergeKid(a, b) {
   const [n, o] = a.act >= b.act ? [a, b] : [b, a], id = a.upd >= b.upd ? a : b, k = cleanKid(n);
@@ -2014,9 +2015,10 @@ function mergeAll(local, remote, join) {
   const R = apart((Array.isArray(remote.kids) ? remote.kids : []).map(cleanKid).filter(k => k.name)); gone = [...new Set([...gone, ...(Array.isArray(remote.gone) ? remote.gone : [])])].filter(x => typeof x === 'string').slice(-100);
   const out = R.filter(k => !gone.includes(k.id));
   for (const l of local) { if (gone.includes(l.id)) continue; let i = out.findIndex(r => r.id === l.id); if (i < 0 && join) i = out.findIndex(r => sameName(r, l));
-    if (i >= 0) { const id = out[i].id; out[i] = mergeKid(out[i], l); out[i].id = id; } else if (out.length < MAX_KIDS) out.push(l); }
+    if (i >= 0) { const id = out[i].id; out[i] = mergeKid(out[i], l); out[i].id = id; } else out.push(l); } // ceux de la famille d'abord ; ceux qui n'ont plus de place restent à la fin, sur ce téléphone
   return out;
 }
+const famOk = () => { const l = kids.slice(MAX_KIDS).map(k => k.name), un = l.length < 2; return l.length ? `La famille est pleine : ${MAX_KIDS} enfants au plus. ${un ? l[0] + ' reste' : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] + ' restent'} seulement sur ce téléphone, rien n'est perdu. Supprime un profil qui ne sert plus, et l'envoi se fera tout seul.` : 'Tout est à jour.'; };
 // Remplace les profils sans gêner l'enfant qui joue : l'enfant en cours garde sa place
 function adopt(list, curId) {
   const on = document.querySelector('.screen.on'), scr = on ? on.id : ''; const id = curId || (prof && prof.id); kids = list; let i = kids.findIndex(k => k.id === id);
@@ -2032,10 +2034,10 @@ async function famSync(keep) {
     for (let n = 0; n < 5; n++) {
       const sent = push ? JSON.stringify(famData()) : '', r = push ? await srv('ecrire', { p_code: fam.code, p_rev: fam.rev || 0, p_data: JSON.parse(sent) }, keep && sent.length < 60000) : await srv('lire', { p_code: fam.code, p_rev: fam.rev || 0 });
       if (!fam) return;
-      if (r.erreur) { famState = r.erreur === 'inconnu' ? 'Ce code famille n\'existe plus. Les progrès restent sur ce téléphone.' : 'Pas encore envoyé. Je réessaierai tout seul.'; if (r.erreur === 'inconnu') { fam.dead = true; saveFam(); } else if (r.erreur === 'donnees') famState = `Impossible d'envoyer : il y a trop de profils (${MAX_KIDS} au plus). Supprimes-en un, l'envoi repartira tout seul.`; else if (r.erreur === 'plein') { famState = 'Le service est complet pour l\'instant. Les progrès restent sur ce téléphone.'; plan(3600000); } else plan(300000); return; }
-      if (r.data) { const mine = editIdx < 0 || !$('#profile').classList.contains('on'); if (prof) prof.stars = stars; const l = mergeAll(kids, r.data); fam.rev = r.rev; if (mine) adopt(l); else { fam.rev = 0; saveFam(); plan(8000); return; } push = push || r.conflit; if (push) { fam.dirty = true; saveFam(); continue; } }
+      if (r.erreur) { famState = r.erreur === 'inconnu' ? 'Ce code famille n\'existe plus. Les progrès restent sur ce téléphone.' : 'Pas encore envoyé. Je réessaierai tout seul.'; if (r.erreur === 'inconnu') { fam.dead = true; saveFam(); } else if (r.erreur === 'donnees') famState = 'Impossible d\'envoyer : les profils prennent trop de place. Les progrès restent sur ce téléphone.'; else if (r.erreur === 'plein') { famState = 'Le service est complet pour l\'instant. Les progrès restent sur ce téléphone.'; plan(3600000); } else plan(300000); return; }
+      if (r.data) { const mine = editIdx < 0 || !$('#profile').classList.contains('on'); if (prof) prof.stars = stars; const l = mergeAll(kids, r.data); fam.rev = r.rev; if (mine) adopt(l); else { fam.rev = 0; saveFam(); plan(8000); return; } push = push || r.conflit || kids.slice(0, MAX_KIDS).some(k => !(r.data.kids || []).some(x => x && x.id === k.id)); /* une place s'est libérée */ if (push) { fam.dirty = true; saveFam(); continue; } }
       else fam.rev = r.rev;
-      fam.dirty = push ? sent !== JSON.stringify(famData()) : fam.dirty !== false; /* changé pendant la lecture : reste à envoyer */ saveFam(); famRetry = 0; famState = 'Tout est à jour.'; if (fam.dirty) plan(3000); break;
+      fam.dirty = push ? sent !== JSON.stringify(famData()) : fam.dirty !== false; /* changé pendant la lecture : reste à envoyer */ saveFam(); famRetry = 0; famState = famOk(); if (fam.dirty) plan(3000); break;
     }
   } catch { famState = 'Pas d\'internet pour l\'instant. Les progrès sont gardés ici et partiront tout seuls.'; plan(Math.min(300000, 15000 * 2 ** famRetry++)); }
   finally { famBusy = false; drawFam(); if (famAgain) { famAgain = false; plan(1500); } }
@@ -2044,8 +2046,8 @@ const plan = ms => { clearTimeout(famT); if (fam) famT = setTimeout(famSync, ms)
 const prettyCode = c => c.replace(/(.{4})(?=.)/g, '$1-');
 async function famCreate() {
   $('#famNote').textContent = 'Je crée ton code…'; $('#famNew').disabled = true;
-  try { if (prof) prof.stars = stars; const r = await srv('creer', { p_data: famData() }); if (!r.code) { $('#famNote').textContent = r.erreur === 'trop' ? 'Trop de codes créés aujourd\'hui. Réessaie demain.' : r.erreur === 'donnees' ? `Il y a trop de profils sur ce téléphone (${MAX_KIDS} au plus).` : r.erreur === 'plein' ? 'Le service est complet pour l\'instant. Réessaie dans quelques jours.' : 'Ça n\'a pas marché. Réessaie.'; return; }
-    fam = { code: r.code, rev: r.rev, dirty: true }; saveFam(); $('#famNote').textContent = ''; famState = 'Tout est à jour.'; drawFam(); plan(500);
+  try { if (prof) prof.stars = stars; const r = await srv('creer', { p_data: famData() }); if (!r.code) { $('#famNote').textContent = r.erreur === 'trop' ? 'Trop de codes créés aujourd\'hui. Réessaie demain.' : r.erreur === 'donnees' ? 'Les profils prennent trop de place pour être envoyés. Ils restent sur ce téléphone.' : r.erreur === 'plein' ? 'Le service est complet pour l\'instant. Réessaie dans quelques jours.' : 'Ça n\'a pas marché. Réessaie.'; return; }
+    fam = { code: r.code, rev: r.rev, dirty: true }; saveFam(); $('#famNote').textContent = ''; famState = famOk(); drawFam(); plan(500);
   } catch { $('#famNote').textContent = 'Il faut internet pour créer le code. Vérifie ta connexion et réessaie.'; } finally { $('#famNew').disabled = false; }
 }
 async function famJoin(same) {
@@ -2057,7 +2059,7 @@ async function famJoin(same) {
     if (!r.data) return say(r.erreur === 'trop' ? 'Trop d\'essais. Attends une heure avant de réessayer.' : 'Je ne trouve pas ce code. Vérifie chaque lettre.');
     const tw = kids.filter(k => !r.data.kids.some(x => x.id === k.id) && r.data.kids.some(x => sameName(cleanKid(x), k))).map(k => k.name);
     if (tw.length && typeof same !== 'boolean') { $('#famTwin').style.display = ''; return say(`${tw.join(', ')} : ce prénom existe déjà dans la famille. C'est le même enfant ?`); }
-    if (prof) prof.stars = stars; const l = mergeAll(kids, r.data, same !== false); fam = { code, rev: r.rev, dirty: true }; saveFam(); adopt(l, l[0] && l[0].id); famState = 'Tout est à jour.'; plan(300); if (kids.length) { openKids(true); speak('Voilà toute la famille ! Touche ton héros !'); }
+    if (prof) prof.stars = stars; const l = mergeAll(kids, r.data, same !== false); fam = { code, rev: r.rev, dirty: true }; saveFam(); adopt(l, l[0] && l[0].id); famState = famOk(); plan(300); if (kids.length) { openKids(true); speak('Voilà toute la famille ! Touche ton héros !'); }
   } catch { say('Il faut internet pour utiliser le code. Vérifie ta connexion et réessaie.'); } finally { $('#famGo').disabled = false; }
 }
 function drawFam() { const b = $('#famBox'); if (!b) return; $('#famOff').style.display = fam ? 'none' : ''; $('#famOn').style.display = fam ? '' : 'none'; if (fam) { $('#famCode').textContent = prettyCode(fam.code); $('#famState').textContent = famState; } }
@@ -2358,11 +2360,11 @@ let toLoad = null;
 const dropLoad = () => { toLoad = null; $('#loadOk').style.display = 'none'; };
 $('#loadFile').onclick = () => { dropLoad(); $('#filePick').value = ''; $('#filePick').click(); };
 $('#filePick').onchange = async e => { const f = e.target.files[0]; if (!f) return;
-  try { if (f.size > 2e6) throw 0; const d = JSON.parse(await f.text()); if (d.app !== 'mini-malins' || !Array.isArray(d.kids)) throw 0; const l = apart(d.kids.slice(0, MAX_KIDS).map(cleanKid).filter(k => k.name)); if (!l.length) throw 0;
+  try { if (f.size > 2e6) throw 0; const d = JSON.parse(await f.text()); if (d.app !== 'mini-malins' || !Array.isArray(d.kids)) throw 0; const l = apart(d.kids.slice(0, 60).map(cleanKid).filter(k => k.name)); if (!l.length) throw 0;
     toLoad = l; $('#saveNote').textContent = `Sauvegarde trouvée : ${l.map(k => `${k.name} (${k.stars} étoiles)`).join(', ')}. ${fam ? 'Elle va être réunie avec les profils de ta famille.' : 'Elle va remplacer tous les profils de ce téléphone.'}`; $('#loadOk').style.display = '';
   } catch { $('#saveNote').textContent = 'Ce fichier n\'est pas une sauvegarde de Mini\'s Malins. Rien n\'a changé.'; } };
 $('#loadOk').onclick = () => { if (!toLoad) return; for (const k of toLoad) if (!kids.some(c => c.id === k.id)) k.id = newId(); // un enfant repris n'est plus « supprimé »
-  if (fam) { const l = mergeAll(toLoad, famData(), true); dropLoad(); adopt(l, l[0].id); famChanged(); } else { kids = toLoad; dropLoad(); useKid(0); saveKids(); } openKids(); };
+  if (fam) { const l = mergeAll(toLoad, JSON.parse(JSON.stringify({ kids, gone })), true); dropLoad(); adopt(l, l[0].id); famChanged(); } else { kids = toLoad; dropLoad(); useKid(0); saveKids(); } openKids(); };
 
 /* ---------- IMAGES 3D (Fluent Emoji, licence MIT) ---------- */
 const EMO = /(?:\p{RI}\p{RI}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier}|‍\p{Extended_Pictographic}️?|‍[♀♂]️?)*)/gu;
@@ -2407,7 +2409,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v28'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v29'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
