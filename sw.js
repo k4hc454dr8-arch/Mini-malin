@@ -1,6 +1,6 @@
 // Mini's Malins : garde le jeu sur le téléphone pour qu'il marche sans internet.
 // Change le numéro de VERSION (ici ET dans index.html, même numéro) à chaque mise à jour du jeu pour que les téléphones la récupèrent.
-const VERSION = 'mini-malins-v30';
+const VERSION = 'mini-malins-v31';
 const FILES = [
 "./",
 "index.html",
@@ -219,6 +219,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.includes('/voix/')) return; // les sons du hibou : le jeu les garde lui-même, à part
   if (new URL(req.url).pathname.endsWith('/sw.js')) return; // toujours lu sur internet : c'est lui qui dit s'il y a du nouveau
   // La page : internet d'abord, sinon la copie gardée. Une page d'erreur ou une connexion trop lente ne remplace jamais le jeu.
   if (req.mode === 'navigate' && /(\/|\/index\.html)$/.test(new URL(req.url).pathname)) { // seulement la page du jeu, jamais une image ouverte à part

@@ -552,7 +552,7 @@
       <h3 style="margin-top:14px">Style</h3><div class="seg" id="sTone"><button data-v="1.2">Adulte</button><button data-v="1.6">Enfant</button><button data-v="1.9">Tout petit</button></div>
       <p class="note">« Enfant » et « Tout petit » rendent la voix choisie plus aiguë.</p>
       <h3 style="margin-top:14px">Vitesse</h3><div class="seg" id="sSpeed"><button data-v="0.7">Lente</button><button data-v="0.9">Normale</button><button data-v="1.1">Rapide</button></div>
-      <p class="note">Ces voix viennent du téléphone : la liste change d'un appareil à l'autre. La voix anglaise se choisit dans les réglages ⚙️.</p></details>
+      <p class="note">« Malin le hibou » est la voix enregistrée du jeu : le style et la vitesse ne la changent pas. Les autres voix viennent du téléphone : la liste change d'un appareil à l'autre. La voix anglaise se choisit dans les réglages ⚙️.</p></details>
     <div id="sBody"></div>
   </div>
 </div>
@@ -814,6 +814,7 @@ if (CAP && !IOS_APP && plug('TextToSpeech')) {
     if (!l.length) throw 0; list = l; if (S.onvoiceschanged) S.onvoiceschanged(); }).catch(() => { if (n < 20) setTimeout(() => names(n + 1), 500); });
   Object.defineProperty(window, 'speechSynthesis', { value: S, configurable: true }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = String(t); } }; names();
 }
+let actx = null;
 const HAS_TTS = 'speechSynthesis' in window;
 let voices = [];
 const cfg = Object.assign({ fr: '', en: '', rate: 0.9, pitch: 1.2 }, load('mm_voice', {}));
@@ -832,14 +833,47 @@ function findVoice(lang) {
   return list.find(v => !MALE.some(m => v.name.toLowerCase().includes(m))) || list[0] || null;
 }
 function utter(text, lang) {
-  const u = new SpeechSynthesisUtterance(text);
+  const u = HAS_TTS ? new SpeechSynthesisUtterance(text) : { text }; if (lang === 'fr') u.sons = sons(text);
   const v = findVoice(lang); if (v) u.voice = v;
   u.lang = lang === 'fr' ? 'fr-FR' : 'en-US'; u.rate = cfg.rate; u.pitch = cfg.pitch;
   return u;
 }
+/* ---------- LA VOIX DU HIBOU : phrases enregistrées, jouées sans internet. Ce qui n'est pas enregistré est dit par la voix du téléphone ---------- */
+const HIBOU = 'hibou-voix-1'; // à changer seulement quand les sons changent : ils sont gardés à part des versions du jeu
+let hib = null, hibOn = load('mm_hibou', 1) !== 0;
+const hNorm = s => s.toLowerCase().replace(/’/g, "'").replace(/[^\p{L}\p{N}_'\- ]/gu, ' ').replace(/\s+/g, ' ').replace(/^[ -]+|[ -]+$/g, '');
+// Le prénom n'est pas enregistré : on dit la même phrase sans lui
+function sansNom(t) { const n = prof && (prof.say || prof.name); if (!n || !t.includes(n)) return t; const N = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), W = '(?![\\p{L}\\p{N}])';
+  return t.replace(new RegExp(`(^|[^\\p{L}])${N}, (tu|je)`, 'gu'), '$1$2').replace(new RegExp(`une fois, ${N}, qui`, 'gu'), 'une fois un enfant, qui').replace(new RegExp(`et ${N} joue`, 'gu'), 'et tu joues').replace(new RegExp(`Aujourd'hui, ${N} part`, 'gu'), "Aujourd'hui, on part").replace(new RegExp(`,? ?capitaine ${N}${W}`, 'gu'), ' capitaine').replace(new RegExp(`,? ${N}${W}`, 'gu'), ''); }
+const hMemo = new Map();
+// Découpe une phrase en sons enregistrés, avec le moins de morceaux possible ; null s'il en manque un
+function sons(t) { if (!hib || !hibOn) return null; const s = sansNom(t); if (hMemo.has(s)) return hMemo.get(s); const out = []; let ok = true;
+  for (const ph of s.replace(/([.!?…:])\s+/g, "$1\n").split("\n")) { const w = hNorm(ph).split(' ').filter(Boolean); if (!w.length) continue; const n = w.length, best = Array(n + 1).fill(null); best[n] = [];
+    for (let i = n - 1; i >= 0; i--) for (let j = n; j > i; j--) { if (!best[j]) continue; const k = w.slice(i, j).join(' '); if (hib.i[k] && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = [k, ...best[j]]; }
+    if (!best[0]) { ok = false; break; } best[0].forEach((k, x) => out.push([k, x === best[0].length - 1 ? .24 : .03])); }
+  const r = ok && out.length ? out : null; if (hMemo.size > 600) hMemo.clear(); hMemo.set(s, r); return r; }
+let hRate = 0; // sons illisibles sur ce téléphone : au bout de 2, on garde la voix du téléphone jusqu'à la prochaine ouverture
+const hBuf = new Map(); // derniers sons décodés
+function hSon(k) { if (hBuf.has(k)) return hBuf.get(k); const [a, n] = hib.i[k], p = new Promise((ok, no) => { setTimeout(no, 2000); const r = actx.decodeAudioData(hib.d.slice(a, a + n), ok, no); if (r && r.then) r.then(ok, no); }); if (hBuf.size > 80) hBuf.delete(hBuf.keys().next().value); hBuf.set(k, p); p.catch(() => hBuf.delete(k)); return p; }
+// Une seule file pour les deux voix
+const VOIX = { tok: 0, src: [], on: false,
+  get speaking() { return VOIX.on || (HAS_TTS && speechSynthesis.speaking); },
+  cancel() { VOIX.tok++; VOIX.on = false; VOIX.src.forEach(s => { try { s.onended = null; s.stop(); } catch {} }); VOIX.src = []; if (HAS_TTS) speechSynthesis.cancel(); },
+  async dire(L) { const my = ++VOIX.tok, tel = u => new Promise(ok => { const f = u.onend; u.onend = u.onerror = e => { if (f) f(e); ok(); }; speechSynthesis.speak(u); });
+    VOIX.on = true; for (const u of L) { if (my !== VOIX.tok) return; const s = u.sons; let fait = false;
+      if (s && actx) try { const B = await Promise.all(s.map(x => hSon(x[0]))).catch(e => { if (++hRate >= 2) { hibOn = false; hMemo.clear(); } throw e; }); hRate = 0; if (my !== VOIX.tok) return; if (actx.state !== 'running') await Promise.race([actx.resume(), new Promise(r => setTimeout(r, 300))]); if (my !== VOIX.tok) return;
+        if (actx.state === 'running') { let t = actx.currentTime + .03; const g = actx.createGain(); g.gain.value = 1; g.connect(actx.destination); const S = B.map((b, i) => { const n = actx.createBufferSource(); n.buffer = b; n.connect(g); n.start(t); t += b.duration + s[i][1]; return n; }); VOIX.src = S; if (u.onstart) u.onstart({}); fait = true;
+          await new Promise(ok => { const z = S[S.length - 1], fin = () => { clearTimeout(x); ok(); }, x = setTimeout(fin, (t - actx.currentTime) * 1000 + 1500); z.onended = fin; }); if (my !== VOIX.tok) return; await new Promise(r => setTimeout(r, 120)); if (my !== VOIX.tok) return; if (u.onend) u.onend({}); } } catch {}
+      if (!fait && my === VOIX.tok) { if (HAS_TTS && !netOnly('fr')) await tel(u); else if (u.onend) u.onend({}); } }
+    if (my === VOIX.tok) VOIX.on = false; } };
+const hPret = parts => parts.every(p => p[1] === 'fr' && sons(p[0])); // tout est enregistré : pas besoin de la voix du téléphone
+// Les sons sont chargés après le jeu, une seule fois, puis gardés sur le téléphone
+async function hCharge() { try { const f = async n => { const u = 'voix/' + n; let c = null; try { c = CAP ? null : await caches.open(HIBOU); const h = c && await c.match(u); if (h) return h; } catch {} const r = await fetch(u); if (!r.ok) throw 0; try { if (c) await c.put(u, r.clone()); } catch {} return r; };
+    const i = await (await f('hibou.json')).json(), d = await (await f('hibou.bin')).arrayBuffer(); if (!i || d.byteLength !== i.taille) { if (!CAP) caches.delete(HIBOU); return; } hib = { i: Object.assign(Object.create(null), i.sons), d }; hMemo.clear(); if ($('#suivi').classList.contains('on')) drawVoice();
+    if (!CAP) for (const k of await caches.keys()) if (k.startsWith('hibou-voix-') && k !== HIBOU) caches.delete(k); } catch {} }
 let cutOff = false; // une phrase a été coupée ou retenue pendant que le jeu était caché
 let sayTok = 0, saying = [], voiceOK = false, voiceBad = !HAS_TTS, voiceMiss = 0, touched = false;
-document.addEventListener('pointerdown', () => { touched = true; }, true);
+document.addEventListener('pointerdown', () => { touched = true; if (!mute) try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume(); } catch {} }, true); // le téléphone n'accepte le son qu'après une touche
 /* Comme une vraie appli : ni zoom à deux doigts, ni zoom au double appui, ni menu en appuyant longtemps (iPhone ignore le réglage de la page, il faut le bloquer ici). Le zoom des réglages du téléphone, lui, marche toujours. */
 for (const n of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -856,21 +890,22 @@ let mute = load('mm_muet', 0) === 1; // le son est coupé avec le bouton du côt
 const noVoice = () => voiceBad || textOn || mute;
 const subtitle = parts => { const b = $('#sub'); if (!noVoice()) return b.classList.remove('on'); b.textContent = written(parts); b.classList.add('on'); };
 let held = null, starting = false; // pendant l'écran de démarrage, le hibou attend pour parler
-const hush = () => { held = null; sayTok++; $('#sub').classList.remove('on'); glow(); if (HAS_TTS) speechSynthesis.cancel(); };
+const hush = () => { held = null; sayTok++; $('#sub').classList.remove('on'); glow(); VOIX.cancel(); };
 // Dit les phrases ; onEnd est appelé quand la voix a fini (pas si on l'a coupée)
 function speak(parts, onEnd) {
   hush(); const my = sayTok; if (typeof parts === 'string') parts = [[parts, 'fr']]; parts = (parts || []).filter(p => p[0]);
   if (document.hidden) { cutOff = true; return; } // le téléphone est rangé, ou une autre appli est ouverte : le hibou se tait
   const fin = () => { if (my === sayTok && onEnd) { const f = onEnd; onEnd = null; f(); } };
-  if (netOnly('fr') && !voiceBad) { voiceBad = true; drawWarn(); }
+  const pret = hPret(parts); if (pret && voiceBad && actx) heard();
+  if (netOnly('fr') && !voiceBad && !pret) { voiceBad = true; drawWarn(); }
   if (starting) { held = [parts, onEnd]; return; }
-  subtitle(parts); if (!HAS_TTS || mute || !parts.length || netOnly('fr')) return;
-  parts = parts.filter(p => !netOnly(p[1])); if (!parts.length) return;
+  subtitle(parts); if (mute || !parts.length || (!pret && (!HAS_TTS || netOnly('fr')))) return;
+  if (!pret) parts = parts.filter(p => !netOnly(p[1])); if (!parts.length) return;
   saying = parts.map(([t, l, at]) => { const u = utter(t, l); if (at) u.onstart = () => { if (my === sayTok) at(); }; return u; }); const lastU = saying[saying.length - 1]; lastU.onend = lastU.onerror = fin;
   const u0 = saying[0], st = u0.onstart; u0.onstart = e => { heard(); if (st) st(e); };
   // la voix n'a pas démarré 4 secondes après la demande : deux fois de suite, on considère qu'elle ne marche pas
   if (touched && !voiceOK) setTimeout(() => { if (my === sayTok && !voiceOK && !document.hidden && ++voiceMiss >= 2 && !voiceBad) { voiceBad = true; drawWarn(); subtitle(parts); } }, 4000);
-  for (const u of saying) speechSynthesis.speak(u);
+  if (saying.some(u => u.sons) && actx) VOIX.dire(saying); else if (HAS_TTS) for (const u of saying) speechSynthesis.speak(u);
 }
 // Minuteries de la partie en cours : toutes annulées dès qu'on change d'écran
 const timers = new Set();
@@ -881,19 +916,20 @@ function speakThen(parts, min, fn) {
   if (typeof parts === 'string') parts = [[parts, 'fr']]; const t0 = Date.now(); let done = false; const go = () => { if (!done) { done = true; fn(); } };
   const chars = parts.reduce((n, p) => n + p[0].length, 0);
   speak(parts, () => { if (!done) later(go, Math.max(200, min - (Date.now() - t0))); });
-  later(go, HAS_TTS && !mute ? Math.max(min, 2000 + chars * 105 / cfg.rate) : Math.max(min, 1200 + chars * 45));
+  later(go, (HAS_TTS || hib) && !mute ? Math.max(min, 2000 + chars * 105 / cfg.rate) : Math.max(min, 1200 + chars * 45));
 }
 
 // Espace parents : le choix de la voix, sans passer par les réglages
 const REGION = { 'fr-fr': 'France', 'fr-ca': 'Canada', 'fr-be': 'Belgique', 'fr-ch': 'Suisse' };
 function drawVoice() {
-  const list = langList('fr'), cur = findVoice('fr'), auto = !list.some(v => v.voiceURI === cfg.fr), box = $('#sVoices'); box.innerHTML = '';
-  $('#sVoiceNow').textContent = !list.length ? 'Aucune voix française' : (auto ? 'Automatique' : cur.name) + (Math.abs(cfg.pitch - 1.6) < .01 ? ' · enfant' : Math.abs(cfg.pitch - 1.9) < .01 ? ' · tout petit' : '');
+  const list = langList('fr'), cur = findVoice('fr'), auto = !list.some(v => v.voiceURI === cfg.fr), box = $('#sVoices'), own = !!hib && hibOn; box.innerHTML = '';
+  $('#sVoiceNow').textContent = own ? 'Malin le hibou' : !list.length ? 'Aucune voix française' : (auto ? 'Automatique' : cur.name) + (Math.abs(cfg.pitch - 1.6) < .01 ? ' · enfant' : Math.abs(cfg.pitch - 1.9) < .01 ? ' · tout petit' : '');
   document.querySelectorAll('#sSpeed button').forEach(b => { const on = Math.abs(+b.dataset.v - cfg.rate) < .01; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('#sTone button').forEach(b => { const on = Math.abs(+b.dataset.v - cfg.pitch) < .01; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
-  if (!list.length) { box.innerHTML = '<p class="st">Ce téléphone ne propose pas de voix française. Il faut en ajouter une dans ses réglages, puis rouvrir le jeu.</p>'; return; }
-  const add = (name, small, sel, uri) => { const b = document.createElement('button'); b.className = 'vopt' + (sel ? ' sel' : ''); b.setAttribute('aria-pressed', sel); b.append(name); const s = document.createElement('small'); s.textContent = small; b.append(s);
-    b.onclick = () => { cfg.fr = uri; saveCfg(); const y = box.scrollTop; drawVoice(); box.scrollTop = y; sampleVoice(); }; box.append(b); };
+  if (hib) { const b = document.createElement('button'); b.className = 'vopt' + (own ? ' sel' : ''); b.setAttribute('aria-pressed', own); b.append('🦉 Malin le hibou'); const s = document.createElement('small'); s.textContent = 'la vraie voix du jeu'; b.append(s); b.onclick = () => { hibOn = true; hMemo.clear(); store('mm_hibou', 1); drawVoice(); sampleVoice(); }; box.append(b); }
+  if (!list.length) { if (!hib) box.innerHTML = '<p class="st">Ce téléphone ne propose pas de voix française. Il faut en ajouter une dans ses réglages, puis rouvrir le jeu.</p>'; return; }
+  const add = (name, small, sel, uri) => { const b = document.createElement('button'); b.className = 'vopt' + (sel && !own ? ' sel' : ''); b.setAttribute('aria-pressed', sel && !own); b.append(name); const s = document.createElement('small'); s.textContent = small; b.append(s);
+    b.onclick = () => { hibOn = false; hMemo.clear(); store('mm_hibou', 0); cfg.fr = uri; saveCfg(); const y = box.scrollTop; drawVoice(); box.scrollTop = y; sampleVoice(); }; box.append(b); };
   add('Automatique', 'le jeu choisit', auto, '');
   const isF = v => FEMALE_FR.some(w => v.name.toLowerCase().includes(w)), fr = v => /^fr[-_]fr/i.test(v.lang);
   list.slice().sort((a, b) => fr(b) - fr(a) || isF(b) - isF(a) || a.name.localeCompare(b.name)).forEach(v => add(v.name, REGION[v.lang.replace('_', '-').toLowerCase()] || v.lang, !auto && v.voiceURI === cur.voiceURI, v.voiceURI));
@@ -1749,11 +1785,11 @@ let nud = null, nudT = 0, nudN = 0, nudBusy = 0, nudGap = 0, hideT = 0;
 const CALL = () => pick([`${kid()}, tu es là ?`, `Coucou ${kid()} !`, `Hé, ${kid()} !`, `${kid()}, je t'attends !`, `On continue, ${kid()} ?`]);
 function armNudge() { clearTimeout(nudT); if (!nud) return;
   nudT = setTimeout(() => { if (!nud) return; if (document.hidden || $('#gate').classList.contains('on')) return armNudge();
-    if (HAS_TTS && speechSynthesis.speaking && nudBusy++ < 3) return armNudge(); nudBusy = 0; nudN++; nud(); armNudge(); }, Math.max(nudGap, [10000, 12000, 16000, 25000, 40000][nudN] || 60000)); }
+    if (VOIX.speaking && nudBusy++ < 3) return armNudge(); nudBusy = 0; nudN++; nud(); armNudge(); }, Math.max(nudGap, [10000, 12000, 16000, 25000, 40000][nudN] || 60000)); }
 function setNudge(f, gap = 0) { nud = f; nudN = 0; nudBusy = 0; nudGap = gap; armNudge(); }
 document.addEventListener('pointerdown', () => { nudN = 0; armNudge(); }, true);
 // L'enfant était parti ailleurs et revient : on lui redit où il en est
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hideT = Date.now(); cutOff = HAS_TTS && speechSynthesis.speaking; hush(); return; } const cut = cutOff; cutOff = false; if (nud && hideT && (cut || Date.now() - hideT > 8000) && prof && !newV) { const f = nud; setTimeout(() => { if (nud === f && !document.hidden) { nudN = 1; f(); armNudge(); } }, 700); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hideT = Date.now(); cutOff = VOIX.speaking; hush(); return; } const cut = cutOff; cutOff = false; if (nud && hideT && (cut || Date.now() - hideT > 8000) && prof && !newV) { const f = nud; setTimeout(() => { if (nud === f && !document.hidden) { nudN = 1; f(); armNudge(); } }, 700); } });
 const glow = (el, on = true) => { document.querySelectorAll('.say').forEach(x => x.classList.remove('say')); if (el && on) el.classList.add('say'); };
 // La règle de chaque jeu, en une phrase toute simple : dite au moment où le hibou le propose
 const RULES = {
@@ -1836,7 +1872,7 @@ function soundHelp(then) {
   $('#scBack').style.display = 'none'; setNudge(null); }
 function setText(on) { textOn = on; store('mm_ecrit', on ? 1 : 0); if (!noVoice()) $('#sub').classList.remove('on'); drawSon(); }
 /* Le petit bouton du côté : le son et les paroles, sur tous les écrans */
-function setMute(on) { mute = on; store('mm_muet', on ? 1 : 0); if (HAS_TTS && on) speechSynthesis.cancel(); if (!noVoice()) $('#sub').classList.remove('on'); drawSon(); }
+function setMute(on) { mute = on; store('mm_muet', on ? 1 : 0); if (on) VOIX.cancel(); if (!noVoice()) $('#sub').classList.remove('on'); drawSon(); }
 function drawSon() { $('#sonV').checked = !mute; $('#sonT').checked = textOn || mute; $('#sonT').disabled = mute; $('#sonB').textContent = mute ? '🔇' : '🔊'; drawText(); }
 let sonT = 0; const openSon = on => { clearTimeout(sonT); $('#son').classList.toggle('ouvert', on); $('#sonB').setAttribute('aria-expanded', on); if (on) sonT = setTimeout(() => openSon(false), 7000); };
 /* On le glisse du doigt le long du côté droit : sa place est gardée sur ce téléphone, en part de la hauteur (bonne aussi téléphone couché) */
@@ -2148,7 +2184,7 @@ const askTime = () => asking = asking || (async () => { const c = new AbortContr
   try { if (CAP) { const r = await fetch(SRV + 'heure', { cache: 'no-store', signal: c.signal }); if (r.ok) setTime(num((await r.json()).t, 9e15)); } else { const r = await fetch('sw.js?t=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: c.signal }); if (r.ok) trueTime(r); } } catch {} finally { clearTimeout(t); asking = null; } })();
 const isOver = (k, more = 0) => limSecs(k) > 0 && (daySecs(k) >= limSecs(k) + more || doubt(k));
 setInterval(() => { const now = Date.now(), dt = Math.min(10, (now - lastTick) / 1000); lastTick = now; const on = document.querySelector('.screen.on');
-  if (!prof || ended || document.hidden || !on || !PLAY_SCR.includes(on.id) || $('#gate').classList.contains('on') || (now - lastTouch > 60000 && !(HAS_TTS && speechSynthesis.speaking))) return;
+  if (!prof || ended || document.hidden || !on || !PLAY_SCR.includes(on.id) || $('#gate').classList.contains('on') || (now - lastTouch > 60000 && !VOIX.speaking)) return;
   if (doubt(prof)) { if (!asking) askTime().then(() => { if (prof && !ended && doubt(prof)) timeUp(); }); return; }
   playedToday(); countUnsure(dt); const D = dayLog(); D.t = Math.round(D.t + dt); if (++tickN % 6 === 0) saveKids(true);
   // on laisse finir ce qui est commencé, mais pas sans fin
@@ -2401,7 +2437,6 @@ emojify(document.body);
 mo.observe(document.body, { childList: true, subtree: true, characterData: true });
 
 /* ---------- PETITS SONS ---------- */
-let actx = null;
 function tone(freqs, dur = .12, type = 'sine', vol = .18) {
   if (mute) return;
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume(); // aussi après un appel téléphonique sur iPhone
@@ -2414,7 +2449,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v30'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v31'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
@@ -2459,7 +2494,7 @@ if (plug('Preferences')) { const R = plug('Preferences'), K = 'mm_copie'; let t 
   }).catch(() => {}); } // copie illisible : on ne l'écrase pas
 
 /* Démarrage */
-drawSon(); famSync();
+drawSon(); famSync(); setTimeout(hCharge, 1200);
 // Écran de démarrage : le pourcentage suit le vrai chargement (images, écriture), et le compte à rebours dure 3 secondes. Au retour d'une mise à jour, il est court.
 { const D = $('#demar'); let seen = false; try { seen = !!sessionStorage.getItem('mm_vu'); sessionStorage.setItem('mm_vu', '1'); } catch {}
   if (D) { starting = true; const T = seen ? 600 : 3000, t0 = performance.now(); let fonts = !document.fonts, n0 = '';
