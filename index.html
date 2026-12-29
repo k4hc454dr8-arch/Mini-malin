@@ -839,7 +839,7 @@ function utter(text, lang) {
   return u;
 }
 /* ---------- LA VOIX DU HIBOU : phrases enregistrées, jouées sans internet. Ce qui n'est pas enregistré est dit par la voix du téléphone ---------- */
-const HIBOU = 'hibou-voix-2'; // à changer seulement quand les sons changent : ils sont gardés à part des versions du jeu
+const HIBOU = 'hibou-voix-3'; // à changer seulement quand les sons changent : ils sont gardés à part des versions du jeu
 let hib = null, hibOn = load('mm_hibou', 1) !== 0;
 const hNorm = s => s.toLowerCase().replace(/’/g, "'").replace(/[^\p{L}\p{N}_'\- ]/gu, ' ').replace(/\s+/g, ' ').replace(/^[ -]+|[ -]+$/g, '');
 // Le prénom n'est pas enregistré : on dit la même phrase sans lui
@@ -2459,7 +2459,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v32'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v33'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
