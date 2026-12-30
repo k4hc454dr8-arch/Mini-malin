@@ -837,25 +837,27 @@ function findVoice(lang) {
   return list.find(v => !MALE.some(m => v.name.toLowerCase().includes(m))) || list[0] || null;
 }
 function utter(text, lang) {
-  const u = HAS_TTS ? new SpeechSynthesisUtterance(text) : { text }; if (lang === 'fr') u.sons = sons(text);
+  const u = HAS_TTS ? new SpeechSynthesisUtterance(text) : { text }; u.sons = sons(text, lang !== 'fr');
   const v = findVoice(lang); if (v) u.voice = v;
   u.lang = lang === 'fr' ? 'fr-FR' : 'en-US'; u.rate = cfg.rate; u.pitch = cfg.pitch;
   return u;
 }
 /* ---------- LA VOIX DU HIBOU : phrases enregistrées, jouées sans internet. Ce qui n'est pas enregistré est dit par la voix du téléphone ---------- */
-const HIBOU = 'hibou-voix-6'; // à changer seulement quand les sons changent : ils sont gardés à part des versions du jeu
+const HIBOU = 'hibou-voix-7'; // à changer seulement quand les sons changent : ils sont gardés à part des versions du jeu
 let hib = null, hibOn = load('mm_hibou', 1) !== 0;
 const hNorm = s => s.toLowerCase().replace(/’/g, "'").replace(/[^\p{L}\p{N}_'\- ]/gu, ' ').replace(/\s+/g, ' ').replace(/^[ -]+|[ -]+$/g, '');
 // Le prénom n'est pas enregistré : on dit la même phrase sans lui
 function sansNom(t) { const n = prof && (prof.say || prof.name); if (!n || !t.includes(n)) return t; const N = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), W = '(?![\\p{L}\\p{N}])';
-  return t.replace(new RegExp(`(^|[^\\p{L}])${N}, (tu|je)`, 'gu'), '$1$2').replace(new RegExp(`une fois, ${N}, qui`, 'gu'), 'une fois un enfant, qui').replace(new RegExp(`et ${N} joue`, 'gu'), 'et tu joues').replace(new RegExp(`Aujourd'hui, ${N} part`, 'gu'), "Aujourd'hui, on part").replace(new RegExp(`,? ?capitaine ${N}${W}`, 'gu'), ' capitaine').replace(new RegExp(`,? ${N}${W}`, 'gu'), ''); }
+  return t.replace(new RegExp(`(^|[^\\p{L}])${N}, (tu|je|voici|n'oublie|on)(?![\\p{L}\\p{N}])`, 'gu'), '$1$2').replace(new RegExp(`une fois, ${N}, qui`, 'gu'), 'une fois un enfant, qui').replace(new RegExp(`et ${N} joue`, 'gu'), 'et tu joues').replace(new RegExp(`Aujourd'hui, ${N} part`, 'gu'), "Aujourd'hui, on part").replace(new RegExp(`,? ?capitaine ${N}${W}`, 'gu'), ' capitaine').replace(new RegExp(`,? ${N}${W}`, 'gu'), ''); }
+// Quand « Malin le hibou » est choisi, lui seul parle : la voix du téléphone ne prend jamais sa place, même s'il manque un son (la phrase est alors écrite)
+const propre = () => hibOn && hMode !== 3;
 const hMemo = new Map();
-// Découpe une phrase en sons enregistrés, avec le moins de morceaux possible ; null s'il en manque un
-function sons(t) { if (!hib || !hibOn || hMode === 3) return null; const s = sansNom(t); if (hMemo.has(s)) return hMemo.get(s); const out = []; let ok = true;
+// Découpe une phrase en sons enregistrés, avec le moins de morceaux possible. Une phrase sans son est laissée de côté et signalée (trou)
+function sons(t, en) { if (!hib || !propre()) return null; const s = (en ? '@' : '') + sansNom(t); if (hMemo.has(s)) return hMemo.get(s); const out = [];
   for (const ph of s.replace(/([.!?…:])\s+/g, "$1\n").split("\n")) { const w = hNorm(ph).split(' ').filter(Boolean); if (!w.length) continue; const n = w.length, best = Array(n + 1).fill(null); best[n] = [];
-    for (let i = n - 1; i >= 0; i--) for (let j = n; j > i; j--) { if (!best[j]) continue; const k = w.slice(i, j).join(' '); if (hib.i[k] && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = [k, ...best[j]]; }
-    if (!best[0]) { ok = false; break; } best[0].forEach((k, x) => out.push([k, x === best[0].length - 1 ? .24 : .03])); }
-  const r = ok && out.length ? out : null; if (hMemo.size > 600) hMemo.clear(); hMemo.set(s, r); return r; }
+    for (let i = n - 1; i >= 0; i--) for (let j = n; j > i; j--) { if (!best[j]) continue; const k = (en ? '@' : '') + w.slice(i, j).join(' '); if (hib.i[k] && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = [k, ...best[j]]; }
+    if (!best[0]) { out.trou = true; continue; } best[0].forEach((k, x) => out.push([k, x === best[0].length - 1 ? .24 : en ? .1 : .03])); }
+  if (hMemo.size > 600) hMemo.clear(); hMemo.set(s, out); return out; }
 // 1 : lecteur du jeu ; 2 : lecteur des vidéos, le plus sûr sur Android ; 3 : voix du téléphone. « Tester le son » garde celui que l'on entend
 const ANDROID = /Android/i.test(navigator.userAgent); let hMode = load('mm_lecteur', 0); if (![1, 2, 3].includes(hMode)) hMode = ANDROID ? 2 : 1;
 let hInfo = 'pas encore entendue'; // pour les parents, dans le choix de la voix
@@ -870,20 +872,24 @@ const VOIX = { tok: 0, src: [], on: false,
   async bout(s, u, my) { if (!secours && secP) await Promise.race([secP, new Promise(r => setTimeout(r, 1500))]); const a = secours; if (!a || my !== VOIX.tok) return false; const url = URL.createObjectURL(new Blob(s.map(([k]) => hib.d.slice(hib.i[k][0], hib.i[k][0] + hib.i[k][1])), { type: 'audio/mpeg' }));
     try { return await new Promise(ok => { let x = setTimeout(() => ok(false), 3000); a.onended = () => { clearTimeout(x); ok(true); }; a.onerror = () => { clearTimeout(x); ok(false); }; a.onplaying = () => { clearTimeout(x); x = setTimeout(() => ok(true), ((a.duration || 12) + 2) * 1000); hInfo = 'second lecteur'; if (u.onstart) u.onstart({}); a.onplaying = null; }; a.onpause = () => { if (my !== VOIX.tok) { clearTimeout(x); ok(true); } }; a.src = url; const p = a.play(); if (p && p.catch) p.catch(() => { clearTimeout(x); ok(false); }); }); } finally { URL.revokeObjectURL(url); } },
   async dire(L) { const my = ++VOIX.tok, tel = u => new Promise(ok => { const f = u.onend, d = u.onstart; let x = setTimeout(() => fin({}), 7000); const fin = e => { clearTimeout(x); u.onend = u.onerror = null; if (f) f(e); ok(); }; u.onstart = e => { clearTimeout(x); x = setTimeout(() => fin({}), 8000 + u.text.length * 200); if (d) d(e); }; u.onend = u.onerror = fin; speechSynthesis.speak(u); }); // une voix qui ne répond jamais ne bloque pas la suite
-    VOIX.on = true; for (const u of L) { if (my !== VOIX.tok) return; const s = u.sons; let fait = false;
+    VOIX.on = true; if (propre() && !hib && !hRien) { setTimeout(() => { if (my === VOIX.tok && !hib) trous(L, true); }, 2500); await Promise.race([hLu, new Promise(r => setTimeout(r, 25000))]); if (my !== VOIX.tok) return; for (const u of L) u.sons = sons(u.text, u.lang !== 'fr-FR'); trous(L); } // les sons arrivent : on les attend
+    for (const u of L) { if (my !== VOIX.tok) return; let s = u.sons, fait = false;
+      if (s && !s.length) { if (u.onstart) u.onstart({}); await new Promise(r => setTimeout(r, 900)); if (my !== VOIX.tok) return; if (u.onend) u.onend({}); continue; }
       if (s && hMode === 2) { fait = await VOIX.bout(s, u, my); if (my !== VOIX.tok) return; if (fait && u.onend) u.onend({}); }
       if (s && actx && !fait) try { const B = await Promise.all(s.map(x => hSon(x[0]))); if (my !== VOIX.tok) return; if (actx.state !== 'running') await Promise.race([actx.resume(), new Promise(r => setTimeout(r, 900))]); if (my !== VOIX.tok) return;
         if (actx.state === 'running') { let t = actx.currentTime + .03; const g = actx.createGain(); g.gain.value = 1; g.connect(actx.destination); const S = B.map((b, i) => { const n = actx.createBufferSource(); n.buffer = b; n.connect(g); n.start(t); t += b.duration + s[i][1]; return n; }); VOIX.src = S; const h0 = actx.currentTime; await new Promise(r => setTimeout(r, 160)); if (my !== VOIX.tok) return; if (actx.currentTime <= h0) { VOIX.src.forEach(n => { try { n.stop(); } catch {} }); VOIX.src = []; const v = actx; actx = null; try { v.close(); } catch {} throw 0; } // il dit jouer mais n'avance pas : on en refera un à la prochaine touche
           hInfo = 'premier lecteur'; if (u.onstart) u.onstart({}); fait = true;
           await new Promise(ok => { const z = S[S.length - 1], fin = () => { clearTimeout(x); ok(); }, x = setTimeout(fin, (t - actx.currentTime) * 1000 + 1500); z.onended = fin; }); if (my !== VOIX.tok) return; await new Promise(r => setTimeout(r, 120)); if (my !== VOIX.tok) return; if (u.onend) u.onend({}); } } catch {}
-      if (s && !fait && hMode !== 2 && my === VOIX.tok) { fait = await VOIX.bout(s, u, my); if (my !== VOIX.tok) return; if (fait) { hRate = 0; if (u.onend) u.onend({}); } else { hInfo = 'refusée par ce téléphone (son ' + (actx ? actx.state : 'absent') + ')'; if (++hRate >= 3) { hibOn = false; hMemo.clear(); } } } else if (fait) hRate = 0;
-      if (!fait && my === VOIX.tok) { if (HAS_TTS && !netOnly('fr')) await tel(u); else if (u.onend) u.onend({}); } }
+      if (s && !fait && hMode !== 2 && my === VOIX.tok) { fait = await VOIX.bout(s, u, my); if (my !== VOIX.tok) return; if (fait) { hRate = 0; if (u.onend) u.onend({}); } else { hInfo = 'refusée par ce téléphone (son ' + (actx ? actx.state : 'absent') + ')'; if (touched && ++hRate >= 3 && !voiceBad) { voiceBad = true; drawWarn(); } } } else if (fait) hRate = 0;
+      if (!fait && my === VOIX.tok) { if (!propre() && HAS_TTS && !netOnly('fr')) await tel(u); else if (u.onend) u.onend({}); } }
     if (my === VOIX.tok) VOIX.on = false; } };
-const hPret = parts => parts.every(p => p[1] === 'fr' && sons(p[0])); // tout est enregistré : pas besoin de la voix du téléphone
+const hPret = () => propre(); // le hibou parle : pas besoin de la voix du téléphone
+let hFini, hLu = new Promise(r => { hFini = r; }); // les sons sont là
+let hRien = false; const trous = (L, oui) => { if (propre() && !mute && (oui || L.some(u => u.sons ? u.sons.trou : hRien))) { const b = $('#sub'); b.textContent = L.map(u => u.text).join(' '); b.classList.add('on'); } }; // ce qu'il ne peut pas dire est écrit
 // Les sons sont chargés après le jeu, une seule fois, puis gardés sur le téléphone
 async function hCharge(n = 0) { try { const f = async n => { const u = 'voix/' + n; let c = null; try { c = CAP ? null : await caches.open(HIBOU); const h = c && await c.match(u); if (h) return h; } catch {} const r = await fetch(u); if (!r.ok) throw 0; try { if (c) await c.put(u, r.clone()); } catch {} return r; };
-    const i = await (await f('hibou.json')).json(), d = await (await f('hibou.bin')).arrayBuffer(); if (!i || d.byteLength !== i.taille) { if (!CAP) await caches.delete(HIBOU); throw 0; } hib = { i: Object.assign(Object.create(null), i.sons), d }; hMemo.clear(); if ($('#suivi').classList.contains('on')) drawVoice();
-    try { if (!CAP) for (const k of await caches.keys()) if (k.startsWith('hibou-voix-') && k !== HIBOU) caches.delete(k); } catch {} } catch { if (!hib && n < 5) setTimeout(() => hCharge(n + 1), 15000); } }
+    const i = await (await f('hibou.json')).json(), d = await (await f('hibou.bin')).arrayBuffer(); if (!i || d.byteLength !== i.taille) { if (!CAP) await caches.delete(HIBOU); throw 0; } hRien = false; hib = { i: Object.assign(Object.create(null), i.sons), d }; hMemo.clear(); hFini(); if ($('#suivi').classList.contains('on')) drawVoice();
+    try { if (!CAP) for (const k of await caches.keys()) if (k.startsWith('hibou-voix-') && k !== HIBOU) caches.delete(k); } catch {} } catch { if (!hib && n < 5) setTimeout(() => hCharge(n + 1), 15000); if (!hib && n >= 1) { hRien = true; hFini(); } } }
 let cutOff = false; // une phrase a été coupée ou retenue pendant que le jeu était caché
 let sayTok = 0, saying = [], voiceOK = false, voiceBad = !HAS_TTS, voiceMiss = 0, touched = false;
 document.addEventListener('pointerdown', () => { touched = true; }, true);
@@ -900,7 +906,7 @@ const heard = () => { voiceOK = true; voiceMiss = 0; if (voiceBad) { voiceBad = 
 const noFrench = () => voices.length + netVoices.length > 0 && !langList('fr').length;
 // Avertissements pour l'adulte, sur « Qui joue ? » et dans l'espace parents ; texte écrit si la voix ne marche pas
 let famPlein = ''; // plus de 12 enfants dans la famille : écrit par « Qui joue ? »
-function warnings() { return [famPlein, voiceBad ? 'La voix ne marche pas sur ce téléphone. Monte le son, ou installe une voix française dans les réglages du téléphone (« Synthèse vocale »). En attendant, les phrases sont écrites en bas.' : noFrench() ? 'Ce téléphone n\'a pas de voix française : le hibou aura un drôle d\'accent. Ajoute une voix française dans ses réglages (« Synthèse vocale »).' : '', noSave ? 'Ce téléphone n\'arrive pas à enregistrer les progrès : sa mémoire est pleine, ou la page est en navigation privée. Tout sera perdu à la fermeture.' : ''].filter(Boolean); }
+function warnings() { return [famPlein, voiceBad ? 'La voix ne marche pas sur ce téléphone. Monte le son, ou installe une voix française dans les réglages du téléphone (« Synthèse vocale »). En attendant, les phrases sont écrites en bas.' : !propre() && noFrench() ? 'Ce téléphone n\'a pas de voix française : le hibou aura un drôle d\'accent. Ajoute une voix française dans ses réglages (« Synthèse vocale »).' : '', noSave ? 'Ce téléphone n\'arrive pas à enregistrer les progrès : sa mémoire est pleine, ou la page est en navigation privée. Tout sera perdu à la fermeture.' : ''].filter(Boolean); }
 function drawWarn() { const h = warnings().map(t => `<p class="warn">${t}</p>`).join(''); document.querySelectorAll('.warns').forEach(e => { e.innerHTML = h; }); if (!noVoice()) $('#sub').classList.remove('on'); if (cur && $('#game').classList.contains('on')) drawQ(); }
 const written = parts => parts.map(p => p[3] || p[0]).join(' '); // ce qu'on écrit : « G » et « po », même si la voix lit « jé » et « pot »
 let textOn = load('mm_ecrit', 0) === 1; // le parent a choisi d'écrire ce que dit le hibou
@@ -923,7 +929,7 @@ function speak(parts, onEnd) {
   const u0 = saying[0], st = u0.onstart; u0.onstart = e => { heard(); if (st) st(e); };
   // la voix n'a pas démarré 4 secondes après la demande : deux fois de suite, on considère qu'elle ne marche pas
   if (touched && !voiceOK) setTimeout(() => { if (my === sayTok && !voiceOK && !document.hidden && ++voiceMiss >= 2 && !voiceBad) { voiceBad = true; drawWarn(); subtitle(parts); } }, 4000);
-  if (saying.some(u => u.sons) && (actx || secours || secP)) VOIX.dire(saying); else if (HAS_TTS) for (const u of saying) speechSynthesis.speak(u);
+  trous(saying); if (pret) VOIX.dire(saying); else if (HAS_TTS) for (const u of saying) speechSynthesis.speak(u);
 }
 // Minuteries de la partie en cours : toutes annulées dès qu'on change d'écran
 const timers = new Set();
@@ -940,12 +946,12 @@ function speakThen(parts, min, fn) {
 // Espace parents : le choix de la voix, sans passer par les réglages
 const REGION = { 'fr-fr': 'France', 'fr-ca': 'Canada', 'fr-be': 'Belgique', 'fr-ch': 'Suisse' };
 function drawVoice() {
-  const list = langList('fr'), cur = findVoice('fr'), auto = !list.some(v => v.voiceURI === cfg.fr), box = $('#sVoices'), own = !!hib && hibOn; box.innerHTML = '';
+  const list = langList('fr'), cur = findVoice('fr'), auto = !list.some(v => v.voiceURI === cfg.fr), box = $('#sVoices'), own = propre(); box.innerHTML = '';
   $('#sVoiceNow').textContent = own ? 'Malin le hibou' : !list.length ? 'Aucune voix française' : (auto ? 'Automatique' : cur.name) + (Math.abs(cfg.pitch - 1.6) < .01 ? ' · enfant' : Math.abs(cfg.pitch - 1.9) < .01 ? ' · tout petit' : '');
   document.querySelectorAll('#sSpeed button').forEach(b => { const on = Math.abs(+b.dataset.v - cfg.rate) < .01; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('#sTone button').forEach(b => { const on = Math.abs(+b.dataset.v - cfg.pitch) < .01; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
-  if (hib) { const b = document.createElement('button'); b.className = 'vopt' + (own ? ' sel' : ''); b.setAttribute('aria-pressed', own); b.append('🦉 Malin le hibou'); const s = document.createElement('small'); s.textContent = 'la vraie voix du jeu · ' + hInfo; b.append(s); b.onclick = () => { hibOn = true; hMemo.clear(); store('mm_hibou', 1); drawVoice(); sampleVoice(); }; box.append(b); }
-  if (!list.length) { if (!hib) box.innerHTML = '<p class="st">Ce téléphone ne propose pas de voix française. Il faut en ajouter une dans ses réglages, puis rouvrir le jeu.</p>'; return; }
+  if (hib || own) { const b = document.createElement('button'); b.className = 'vopt' + (own ? ' sel' : ''); b.setAttribute('aria-pressed', own); b.append('🦉 Malin le hibou'); const s = document.createElement('small'); s.textContent = 'la vraie voix du jeu · ' + (hib ? hInfo : 'les sons arrivent…'); b.append(s); b.onclick = () => { hibOn = true; if (hMode === 3) { hMode = ANDROID ? 2 : 1; store('mm_lecteur', hMode); } hMemo.clear(); store('mm_hibou', 1); drawVoice(); sampleVoice(); }; box.append(b); }
+  if (!list.length) { if (!own) box.innerHTML += '<p class="st">Ce téléphone ne propose pas de voix française. Il faut en ajouter une dans ses réglages, puis rouvrir le jeu.</p>'; return; }
   const add = (name, small, sel, uri) => { const b = document.createElement('button'); b.className = 'vopt' + (sel && !own ? ' sel' : ''); b.setAttribute('aria-pressed', sel && !own); b.append(name); const s = document.createElement('small'); s.textContent = small; b.append(s);
     b.onclick = () => { hibOn = false; hMemo.clear(); store('mm_hibou', 0); cfg.fr = uri; saveCfg(); const y = box.scrollTop; drawVoice(); box.scrollTop = y; sampleVoice(); }; box.append(b); };
   add('Automatique', 'le jeu choisit', auto, '');
@@ -2477,7 +2483,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v36'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v37'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
