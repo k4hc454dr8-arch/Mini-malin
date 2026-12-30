@@ -843,7 +843,7 @@ function utter(text, lang) {
   return u;
 }
 /* ---------- LA VOIX DU HIBOU : phrases enregistrées, jouées sans internet. Ce qui n'est pas enregistré est dit par la voix du téléphone ---------- */
-const HIBOU = 'hibou-voix-7'; // à changer seulement quand les sons changent : ils sont gardés à part des versions du jeu
+const HIBOU = 'hibou-voix-8'; // à changer seulement quand les sons changent : ils sont gardés à part des versions du jeu
 let hib = null, hibOn = load('mm_hibou', 1) !== 0;
 const hNorm = s => s.toLowerCase().replace(/’/g, "'").replace(/[^\p{L}\p{N}_'\- ]/gu, ' ').replace(/\s+/g, ' ').replace(/^[ -]+|[ -]+$/g, '');
 // Le prénom n'est pas enregistré : on dit la même phrase sans lui
@@ -852,10 +852,10 @@ function sansNom(t) { const n = prof && (prof.say || prof.name); if (!n || !t.in
 // Quand « Malin le hibou » est choisi, lui seul parle : la voix du téléphone ne prend jamais sa place, même s'il manque un son (la phrase est alors écrite)
 const propre = () => hibOn && hMode !== 3;
 const hMemo = new Map();
-// Découpe une phrase en sons enregistrés, avec le moins de morceaux possible. Une phrase sans son est laissée de côté et signalée (trou)
+// Découpe une phrase en sons enregistrés, avec le moins de morceaux possible, et la vraie voix avant la voix fabriquée. Une phrase sans son est laissée de côté et signalée (trou)
 function sons(t, en) { if (!hib || !propre()) return null; const s = (en ? '@' : '') + sansNom(t); if (hMemo.has(s)) return hMemo.get(s); const out = [];
-  for (const ph of s.replace(/([.!?…:])\s+/g, "$1\n").split("\n")) { const w = hNorm(ph).split(' ').filter(Boolean); if (!w.length) continue; const n = w.length, best = Array(n + 1).fill(null); best[n] = [];
-    for (let i = n - 1; i >= 0; i--) for (let j = n; j > i; j--) { if (!best[j]) continue; const k = (en ? '@' : '') + w.slice(i, j).join(' '); if (hib.i[k] && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = [k, ...best[j]]; }
+  for (const ph of s.replace(/([.!?…:])\s+/g, "$1\n").split("\n")) { const w = hNorm(ph).split(' ').filter(Boolean); if (!w.length) continue; const n = w.length, best = Array(n + 1).fill(null), prix = Array(n + 1).fill(0); best[n] = [];
+    for (let i = n - 1; i >= 0; i--) for (let j = n; j > i; j--) { if (!best[j]) continue; const k = (en ? '@' : '') + w.slice(i, j).join(' '); if (!hib.i[k]) continue; const p = prix[j] + (hib.i[k][2] ? 1 : 3); if (!best[i] || p < prix[i]) { best[i] = [k, ...best[j]]; prix[i] = p; } }
     if (!best[0]) { out.trou = true; continue; } best[0].forEach((k, x) => out.push([k, x === best[0].length - 1 ? .24 : en ? .1 : .03])); }
   if (hMemo.size > 600) hMemo.clear(); hMemo.set(s, out); return out; }
 // 1 : lecteur du jeu ; 2 : lecteur des vidéos, le plus sûr sur Android ; 3 : voix du téléphone. « Tester le son » garde celui que l'on entend
@@ -2483,7 +2483,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v37'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v38'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
