@@ -274,8 +274,10 @@
   .gcards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; width: 100%; max-width: 460px; }
   .gcard { border: 0; background: #fff; border-radius: 32px; padding: 14px 8px 12px; min-height: 148px; font: inherit; color: #2b2150; box-shadow: 0 8px 0 var(--edge), 0 14px 22px rgba(20,40,90,.14); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
   .gcard:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--edge); } .gcards.odd .gcard:last-child { grid-column: 1 / -1; min-height: 116px; }
-  .gniv { text-align: center; margin: -4px 0 12px; } #gStars { display: flex; justify-content: center; gap: 2px; } #gStars button { border: 0; background: none; padding: 0; width: 56px; height: 52px; font-size: 46px; line-height: 1; color: rgba(255,255,255,.28); -webkit-text-stroke: 2px var(--ink); transition: transform .15s; } #gStars button.on { color: #ffd43b; text-shadow: 0 0 14px rgba(255,212,59,.85); } #gStars button:active { transform: scale(1.25); } #gNivT { display: inline-block; color: #fff; font-size: 18px; text-shadow: 0 2px 0 var(--ink); }
+  .duo { display: flex; gap: 6px; justify-content: center; } .choice .duo .dot { width: 42px; height: 42px; flex: none; } .trio { display: inline-block; font-size: .44em; line-height: 1.15; border-radius: 18px; padding: 6px 8px; max-width: 2.9em; } .longue { white-space: nowrap; } .longue .sq { transform: scale(.86); margin: 0 -2px; }
+  .gniv { text-align: center; margin: -4px 0 12px; } #gStars { display: flex; justify-content: center; gap: 2px; } #gStars button { border: 0; background: none; padding: 0; flex: 0 1 54px; min-width: 0; height: 52px; font-size: 46px; line-height: 1; color: rgba(255,255,255,.28); -webkit-text-stroke: 2px var(--ink); transition: transform .15s; } #gStars button.on { color: #ffd43b; text-shadow: 0 0 14px rgba(255,212,59,.85); } #gStars button:active { transform: scale(1.25); } #gNivT { display: inline-block; color: #fff; font-size: 18px; text-shadow: 0 2px 0 var(--ink); }
   .gcard .gl { font-size: 19px; line-height: 1; letter-spacing: 1px; color: #ffe066; } .gcard .gl i { font-style: normal; color: rgba(27,16,72,.45); text-shadow: none; }
+  @media (max-width: 359px) { .gcard .gl { font-size: 15px; letter-spacing: 0; } .choice .duo .dot { width: 34px; height: 34px; } }
   @media (max-height: 740px) { .gniv { margin: -6px 0 8px; } #gStars button { height: 44px; font-size: 38px; } #gNivT { font-size: 15px; } }
   .gcard .ge { font-size: 64px; line-height: 1.1; } .gcard .gt { font-size: 21px; font-weight: 700; line-height: 1.1; text-align: center; } .gcard .gs { font-size: 15px; font-weight: 600; color: #1c5d99; text-align: center; }
   .say { animation: glow 1s ease-in-out infinite !important; background: #fff9db !important; box-shadow: 0 8px 0 #fab005, 0 0 0 6px #ffe066, 0 0 34px #ffd43b !important; color: #2b2150 !important; }
@@ -847,7 +849,7 @@ function utter(text, lang) {
   return u;
 }
 /* ---------- LA VOIX DU HIBOU : phrases enregistrées, jouées sans internet. Ce qui n'est pas enregistré est dit par la voix du téléphone ---------- */
-const HIBOU = 'hibou-voix-8'; // à changer seulement quand les sons changent : ils sont gardés à part des versions du jeu
+const HIBOU = 'hibou-voix-9'; // à changer seulement quand les sons changent : ils sont gardés à part des versions du jeu
 let hib = null, hibOn = load('mm_hibou', 1) !== 0;
 const hNorm = s => s.toLowerCase().replace(/’/g, "'").replace(/[^\p{L}\p{N}_'\- ]/gu, ' ').replace(/\s+/g, ' ').replace(/^[ -]+|[ -]+$/g, '');
 // Le prénom n'est pas enregistré : on dit la même phrase sans lui
@@ -996,6 +998,7 @@ if (!Array.isArray(kids)) { // reprise de l'ancien profil unique
   const old = load('mm_profile', {});
   kids = old.name ? [Object.assign(old, { stars: load('mm_stars', 0), prog: load('mm_prog', {}) })] : [];
 }
+const NIV = 6; // nombre de niveaux dans chaque matière
 const MAX_KIDS = 12; // au plus dans une famille ; au-delà (deux téléphones réunis), les enfants en trop restent sur leur téléphone, jamais effacés
 const GAME_IDS = ['lettres', 'chiffres', 'couleurs', 'monde', 'anglais', 'heure', 'tracer', 'memoire', 'puzzle'];
 // Même objet acheté sur deux téléphones : on rembourse le deuxième achat. buy = { objet: { téléphone: prix } }
@@ -1013,15 +1016,16 @@ const keepNew = (k, ...from) => { let room = 600; for (const o of from) for (con
 function cleanKid(o) {
   o = obj(o); const a = AVATARS.find(x => x[0] === o.av) || (newAv(o.av) ? [o.av, /^[\p{L} '’-]{1,24}$/u.test(o.hero) ? o.hero : AVATARS[0][1]] : AVATARS[0]), list = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 90);
   const k = { name: String(o.name || '').slice(0, 14), say: String(o.say || '').slice(0, 24), av: a[0], hero: a[1], g: o.g === 'f' || o.g === 'm' ? o.g : '', stars: num(o.stars), prog: {}, owned: list(o.owned), wear: list(o.wear).slice(0, 3), stats: {}, wsLv: {}, redo: {}, arc: {}, now: null, guide: o.guide !== false, tuto: !!o.tuto, tips: num(o.tips), tipsP: num(o.tipsP), rid: num(o.rid), mis: num(o.mis), misDay: String(o.misDay || '').slice(0, 10), xp: 0 };
-  const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) { const half = obj(obj(o.prog)[w.g]).v3 ? 1 : 2, q = Math.min(4, Math.floor(num(w.qi) / half)); k.now = { g: w.g, n: num(w.n, 5), qi: q, good: Math.min(q, Math.floor(num(w.good) / half)) }; if (typeof w.bad === 'string') k.now.bad = w.bad.slice(0, 80); }
+  const w = obj(o.now); if (GAME_IDS.indexOf(w.g) >= 0 && GAME_IDS.indexOf(w.g) < 6 && num(w.n) >= 1) { const half = obj(obj(o.prog)[w.g]).v3 ? 1 : 2, q = Math.min(4, Math.floor(num(w.qi) / half)); k.now = { g: w.g, n: num(w.n, NIV), qi: q, good: Math.min(q, Math.floor(num(w.good) / half)) }; if (typeof w.bad === 'string') k.now.bad = w.bad.slice(0, 80); }
   for (const g of GAME_IDS) {
     const p = obj(o.prog)[g], st = obj(o.stats)[g], w = obj(o.wsLv)[g];
-    if (p && typeof p === 'object') { const best = {}; for (let n = 1; n <= 5; n++) { const b = obj(p.best)[n]; if (b != null) best[n] = Math.min(5, p.v3 ? num(b) : Math.floor((p.v2 ? num(b) : Math.round(num(b) / 2)) / 2)); } // anciens scores sur 20 ou sur 10 → sur 5
-      k.prog[g] = { open: Math.min(5, Math.max(1, num(p.open))), best, v3: 1 }; const u = num(p.cur, 5); if (u && u <= k.prog[g].open) k.prog[g].cur = u; }
+    if (p && typeof p === 'object') { const best = {}; for (let n = 1; n <= NIV; n++) { const b = obj(p.best)[n]; if (b != null) best[n] = Math.min(5, p.v3 ? num(b) : Math.floor((p.v2 ? num(b) : Math.round(num(b) / 2)) / 2)); } // anciens scores sur 20 ou sur 10 → sur 5
+      k.prog[g] = { open: Math.min(NIV, Math.max(1, num(p.open))), best, v3: 1 }; const q = k.prog[g], u = num(p.cur, NIV); if (u && u <= q.open) q.cur = u;
+      if (q.open === 5 && best[5] >= 4 && GAME_IDS.indexOf(g) < 6) { q.open = 6; if (q.cur === 5) q.cur = 6; } } // il avait déjà tout réussi : le niveau ajouté s'ouvre
     if (st && typeof st === 'object') { const m = {}; for (const [l, n] of Object.entries(obj(st.miss)).slice(0, 60)) if (l !== 'Quelle heure est-il ?') m[l.slice(0, 80)] = num(n);
       k.stats[g] = { n: num(st.n), ok: num(st.ok), done: num(st.done), miss: m, last: num(st.last, 9e15) }; }
     if (w != null) k.wsLv[g] = num(w, 2);
-    for (let n = 1; n <= 5; n++) { const l = list(obj(o.redo)[g + n]).slice(0, 12); if (l.length) k.redo[g + n] = l; }
+    for (let n = 1; n <= NIV; n++) { const l = list(obj(o.redo)[g + n]).slice(0, 12); if (l.length) k.redo[g + n] = l; }
   }
   for (const a of ['snake', 'jungle', 'foot']) if (obj(o.arc)[a]) k.arc[a] = num(o.arc[a]);
   if (k.now && k.now.n > (k.prog[k.now.g] || { open: 1 }).open) k.now = null;
@@ -1033,7 +1037,7 @@ function cleanKid(o) {
   k.hard = {}; const oh = o.hard ? Object.entries(obj(o.hard)) : Object.entries(k.stats).flatMap(([g, st]) => Object.entries(st.miss).map(([l, n]) => [g + '|' + l, [n, 0, st.last]])); // anciennes erreurs reprises
   for (const [id, v] of oh.slice(-60)) if (id.length < 120 && Array.isArray(v)) k.hard[id] = [num(v[0]), num(v[1]), num(v[2], 9e15)];
   k.conf = {}; for (const [id, v] of Object.entries(obj(o.conf)).slice(-40)) if (id.length < 80 && id.split('|').length === 3 && Array.isArray(v)) k.conf[id] = [num(v[0]), num(v[1], 9e15)];
-  k.log = (Array.isArray(o.log) ? o.log : []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && GAME_IDS.indexOf(x[1]) >= 0 && GAME_IDS.indexOf(x[1]) < 6 && num(x[2]) >= 1).slice(-60).map(x => [x[0], x[1], num(x[2], 5)]);
+  k.log = (Array.isArray(o.log) ? o.log : []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && GAME_IDS.indexOf(x[1]) >= 0 && GAME_IDS.indexOf(x[1]) < 6 && num(x[2]) >= 1).slice(-60).map(x => [x[0], x[1], num(x[2], NIV)]);
   // pour réunir plusieurs téléphones : identité, dernière activité, dernière modification du profil, étoiles gagnées par téléphone
   k.id = typeof o.id === 'string' && /^[a-z0-9]{8,32}$/.test(o.id) ? o.id : newId(); k.act = num(o.act, 9e15); k.upd = num(o.upd, 9e15); k.ep = num(o.ep); k.don = num(o.don); k.buy = {}; k.dev = {};
   for (const [e, l] of Object.entries(obj(o.buy)).slice(0, 40)) { const x = {}; for (const [d, v] of Object.entries(obj(l)).slice(0, 40)) if (/^[a-z0-9]{8,32}$/.test(d)) x[d] = num(v, 100); if (e.length < 20 && Object.keys(x).length) k.buy[e] = x; }
@@ -1109,14 +1113,15 @@ const others = (pool, good, n = 2, key = x => x) => shuffle(pool.filter(x => key
 const numsAround = (n, min, max, k = 2) => { const s = new Set(); let guard = 0; while (s.size < k && guard++ < 50) { const d = n + (rnd(7) - 3); if (d !== n && d >= min && d <= max) s.add(d); } while (s.size < k) s.add(min + rnd(max - min + 1)); return [...s].filter(x => x !== n).slice(0, k); };
 const numQ = (n, pool, q, say, show, explain, help) => ({ key: q + n, q, say, show, opts: shuffle([n, ...pool]).map(k => ({ html: k, ok: k === n })), explain, help });
 
-/* ---------- NIVEAUX : de la Petite section au CP ---------- */
+/* ---------- NIVEAUX : de la Petite section au CE1 ---------- */
 const hideN = (n, o) => Object.assign(o, { q: 'Écoute et trouve le nombre', label: `Où est le ${n} ?` }); // la réponse ne doit pas être écrite dans la question
 const LEVELS = [
   { t: 'Petite section', d: 'Pour bien commencer' },
   { t: 'Moyenne section', d: 'On va plus loin' },
   { t: 'Grande section', d: 'Presque un grand' },
   { t: 'CP · Début', d: 'Comme à la grande école' },
-  { t: 'CP · Champion', d: 'Le niveau des experts' }
+  { t: 'CP · Champion', d: 'Le niveau des experts' },
+  { t: 'CE1', d: 'Le niveau des génies' }
 ];
 const QUESTIONS_PER_LEVEL = 5, TO_PASS = 4; // des niveaux courts : 5 questions, 4 bonnes réponses pour passer
 
@@ -1129,7 +1134,8 @@ const GAMES = {
       const L = pick(SOUNDS); const [w, em] = LETTERS[L]; return { key: 's' + L, q: 'Par quelle lettre commence ce mot ?', label: `Par quelle lettre commence « ${w} » ?`, show: em, say: `Par quelle lettre commence le mot ${w} ?`, opts: shuffle([L, ...others(SOUNDS, L)]).map(k => ({ html: k, ok: k === L })), explain: `${w} commence par la lettre ${LN[L]} !`, help: W(`Écoute le tout début du mot : ${w}. On entend ${LN[L]}.`, `Écoute le tout début du mot : ${w}. On entend ${L}.`) }; },
     () => { const sy = pick(SYLL); return { key: sy, q: 'Écoute et touche ce que tu entends', label: `Syllabe « ${sy} »`, say: W(`Où est écrit : ${SY[sy]} ?`, `Où est écrit : ${sy} ?`), opts: shuffle([sy, ...others(SYLL, sy)]).map(k => ({ html: `<span style="font-size:.75em">${k}</span>`, ok: k === sy })), explain: `Oui, ${SY[sy]} !`, help: W(`On met deux lettres ensemble : ${LN[sy[0].toUpperCase()]}, avec ${LN[sy[1].toUpperCase()]}, ça fait ${SY[sy]}.`, `On met deux lettres ensemble : ${sy[0]}, avec ${sy[1]}, ça fait ${sy}.`) }; },
     () => { const [w, em, list] = pick(WORDS); const wrong = shuffle(list.filter(x => x !== w)).slice(0, 2);
-      return { key: w, q: 'Lis et trouve le bon mot', label: `Lire « ${w} »`, show: em, say: 'Regarde l\'image. Quel est le bon mot ?', opts: shuffle([w, ...wrong]).map(k => ({ html: `<span style="font-size:.42em">${k}</span>`, ok: k === w })), explain: `C'est bien écrit ${w} !`, help: `Sur l'image, on voit : ${w}. Lis chaque mot doucement, du début jusqu'à la fin.` }; }
+      return { key: w, q: 'Lis et trouve le bon mot', label: `Lire « ${w} »`, show: em, say: 'Regarde l\'image. Quel est le bon mot ?', opts: shuffle([w, ...wrong]).map(k => ({ html: `<span style="font-size:.42em">${k}</span>`, ok: k === w })), explain: `C'est bien écrit ${w} !`, help: `Sur l'image, on voit : ${w}. Lis chaque mot doucement, du début jusqu'à la fin.` }; },
+    () => Math.random() < .65 ? gapQ() : lookQ()
   ]},
   chiffres: { name: 'Chiffres', gen: [
     () => countQ(1 + rnd(3), 5),
@@ -1145,14 +1151,16 @@ const GAMES = {
     () => { const r = Math.random();
       if (r < .35) { const a = 3 + rnd(10), b = 1 + rnd(7), n = a + b; return numQ(n, numsAround(n, 4, 20), `${a} + ${b} = ?`, `Combien font ${a} plus ${b} ?`, '', `${a} plus ${b}, ça fait ${n} !`, `Tu pars de ${a} et tu avances de ${b} : ${countTo(a + 1, n)}.`); }
       if (r < .7) { const a = 5 + rnd(11), b = 1 + rnd(Math.min(a, 9)), n = a - b; return numQ(n, numsAround(n, 0, 15), `${a} − ${b} = ?`, `Combien font ${a} moins ${b} ?`, '', `${a} moins ${b}, ça fait ${n} !`, `Tu pars de ${a} et tu recules de ${b} : ${countTo(a - 1, n)}.`); }
-      const n = 20 + rnd(80), rev = +String(n).split('').reverse().join(''); return hideN(n, numQ(n, [n + 10 > 99 ? n - 10 : n + 10, rev === n ? n + 1 : rev], `Où est le ${n} ?`, `Où est le nombre ${n} ?`, '', `Bravo, c'est ${n} !`, digitsHelp(n))); }
+      const n = 20 + rnd(80), rev = +String(n).split('').reverse().join(''); return hideN(n, numQ(n, [n + 10 > 99 ? n - 10 : n + 10, rev === n ? n + 1 : rev], `Où est le ${n} ?`, `Où est le nombre ${n} ?`, '', `Bravo, c'est ${n} !`, digitsHelp(n))); },
+    () => bigNumQ()
   ]},
   couleurs: { name: 'Couleurs', gen: [
     () => findColor(COLORS.slice(0, 4)),
     () => findColor(COLORS.slice(0, 7)),
     () => Math.random() < .5 ? findColor(COLORS) : colorOfThing(),
     () => Math.random() < .55 ? thingOfColor() : oddColor(),
-    () => Math.random() < .6 ? mixColors() : shadeQ()
+    () => Math.random() < .6 ? mixColors() : shadeQ(),
+    () => Math.random() < .5 ? unmixQ() : suiteQ()
   ]},
   monde: { name: 'Le monde', gen: [
     () => Math.random() < .5 ? findColor(COLORS.slice(0, 4)) : animalQ(ANIMALS.slice(0, 6)),
@@ -1167,7 +1175,8 @@ const GAMES = {
     () => { if (Math.random() < .5) { const gs = Object.keys(GROUPS), g = pick(gs), three = shuffle(GROUPS[g].filter(x => g !== 'vole dans le ciel' || x !== '✈️')).slice(0, 3), odd = pick(GROUPS[pick(others(gs, g, 1))].filter(x => !AMBIG[g].includes(x)));
         return { key: 'i' + g + odd, q: 'Trouve l\'intrus', label: `Intrus : ${NAMES[odd]}`, show: '', say: 'Un seul n\'est pas comme les autres. Trouve l\'intrus !', opts: shuffle([...three, odd]).map(x => ({ html: x, ok: x === odd })), explain: `Les autres ${PLURAL[g]}, mais pas ${NAMES[odd]} !`, help: `Regarde : ${three.map(x => NAMES[x]).join(', ')}. ${PLURAL[g].startsWith('sont') ? 'Ce' : 'Ils'} ${PLURAL[g]}. Lequel n'est pas comme eux ?` }; }
       const a = pick(COLORS.slice(0, 4)), b = pick(others(COLORS.slice(0, 4), a, 1)), len = 4 + rnd(2), seq = Array.from({ length: len }, (_, i) => i % 2 ? b : a), nx = len % 2 ? b : a;
-      return { key: 's' + a[0] + b[0] + len, q: 'Qu\'est-ce qui vient après ?', label: `Suite ${a[0]}, ${b[0]}`, show: seq.map(x => `<span class="sq" style="background:${x[1]}"></span>`).join('') + ' ❓', say: 'Regarde bien la suite. Quelle couleur vient après ?', opts: shuffle([a, b, pick(others(COLORS.slice(0, 7), a, 5).filter(x => x !== b))]).map(x => ({ html: dot(x[1]), ok: x === nx })), explain: `Après, c'est ${nx[0]} !`, help: `Dis les couleurs une par une : ${seq.map(x => x[0]).join(', ')}. Ça recommence toujours pareil, donc après, c'est ${nx[0]}.` }; }
+      return { key: 's' + a[0] + b[0] + len, q: 'Qu\'est-ce qui vient après ?', label: `Suite ${a[0]}, ${b[0]}`, show: seq.map(x => `<span class="sq" style="background:${x[1]}"></span>`).join('') + ' ❓', say: 'Regarde bien la suite. Quelle couleur vient après ?', opts: shuffle([a, b, pick(others(COLORS.slice(0, 7), a, 5).filter(x => x !== b))]).map(x => ({ html: dot(x[1]), ok: x === nx })), explain: `Après, c'est ${nx[0]} !`, help: `Dis les couleurs une par une : ${seq.map(x => x[0]).join(', ')}. Ça recommence toujours pareil, donc après, c'est ${nx[0]}.` }; },
+    () => Math.random() < .5 ? whoQ() : legsQ()
   ]},
   anglais: { name: 'Anglais', gen: [
     () => enColorQ(EN_COLORS.slice(0, 4)),
@@ -1178,7 +1187,8 @@ const GAMES = {
     () => { if (Math.random() < .5) { const n = 2 + rnd(7), g = pick(EN_ANIMALS), pl = g[0] === 'fish' ? 'fish' : g[0] + 's'; return { key: 'h' + n + g[0], q: `🇬🇧 How many ${pl}?`, show: g[2].repeat(n), say: [[`How many ${pl}?`, 'en'], ['Combien ?', 'fr']], opts: shuffle([n, ...numsAround(n, 1, 10)]).map(k => ({ html: k, ok: k === n })), explain: [[`${EN_NUM[n]} ${pl}!`, 'en']], help: [['Compte avec moi :', 'fr'], [EN_NUM.slice(1, n + 1).join(', '), 'en'], [`Ça fait ${NUM_FR[n]}.`, 'fr']] }; }
       const t = pick(EN_THINGS), c = pick(EN_COLORS.slice(0, 4)); const wrongC = pick(others(EN_COLORS.slice(0, 4), c));
       return { key: 'w' + t[0] + c[0], q: `🇬🇧 ${c[0]} ${t[0]}`, say: [['Trouve', 'fr'], [`the ${c[0]} ${t[0]}`, 'en']],
-        opts: shuffle([[c, t], [wrongC, t], [c, pick(others(EN_THINGS, t))]]).map(([cc, tt]) => ({ html: `<span style="font-size:.68em;border-radius:22px;padding:6px 10px;background:${cc[2]}">${tt[2]}</span>`, ok: cc === c && tt === t })), explain: [[`The ${c[0]} ${t[0]}!`, 'en'], [`${cap(t[1])}, sur fond ${c[1]} !`, 'fr']], help: [[c[0], 'en'], [`c'est la couleur ${c[1]}.`, 'fr'], [t[0], 'en'], [`c'est ${t[1]}. Cherche les deux ensemble.`, 'fr']] }; }
+        opts: shuffle([[c, t], [wrongC, t], [c, pick(others(EN_THINGS, t))]]).map(([cc, tt]) => ({ html: `<span style="font-size:.68em;border-radius:22px;padding:6px 10px;background:${cc[2]}">${tt[2]}</span>`, ok: cc === c && tt === t })), explain: [[`The ${c[0]} ${t[0]}!`, 'en'], [`${cap(t[1])}, sur fond ${c[1]} !`, 'fr']], help: [[c[0], 'en'], [`c'est la couleur ${c[1]}.`, 'fr'], [t[0], 'en'], [`c'est ${t[1]}. Cherche les deux ensemble.`, 'fr']] }; },
+    () => enThreeQ()
   ]},
   heure: { name: "L'heure", gen: [
     () => { const a = pick(DAY_ACTS), g = MOMENTS.find(x => x[0] === a[2]);
@@ -1187,7 +1197,8 @@ const GAMES = {
     () => { const h = pick([12, 3, 6, 9]); return timeQ(h, 0, false, wrongTimes(h, 0, [0])); },
     () => { const h = 1 + rnd(12); return timeQ(h, 0, Math.random() < .5, wrongTimes(h, 0, [0])); },
     () => { const h = 1 + rnd(12), m = pick([0, 30, 30]); return timeQ(h, m, Math.random() < .5, wrongTimes(h, m, [0, 30])); },
-    () => { const mins = [0, 15, 30, 45, 5, 10, 20, 25, 35, 40, 50, 55], h = 1 + rnd(12), m = pick(mins); return timeQ(h, m, Math.random() < .5, wrongTimes(h, m, mins)); }
+    () => { const mins = [0, 15, 30, 45, 5, 10, 20, 25, 35, 40, 50, 55], h = 1 + rnd(12), m = pick(mins); return timeQ(h, m, Math.random() < .5, wrongTimes(h, m, mins)); },
+    () => Math.random() < .5 ? laterQ() : closeTimeQ()
   ]}
 };
 
@@ -1241,6 +1252,42 @@ function mixColors() { const [a, b, r] = pick(COLOR_MIXES), wrong = shuffle(['ve
   return { key: 'm' + r, q: `${cap(a)} et ${b}, ça donne ?`, show: `<div class="mix">${dot(colorBy(a)[1])}<span>➕</span>${dot(colorBy(b)[1])}</div>`, say: `Si je mélange du ${a} et du ${b}, quelle couleur j'obtiens ?`, opts: shuffle([r, ...wrong]).map(x => ({ html: dot(colorBy(x)[1]), ok: x === r })), explain: `${cap(a)} et ${b}, ça donne ${du(r)} !`, help: `Imagine deux pots de peinture. Si tu mélanges le ${a} et le ${b}, ça donne ${du(r)}.` }; }
 function shadeQ() { const c = pick(Object.keys(COLOR_SHADES)), dark = Math.random() < .5, w = `${c} ${dark ? 'foncé' : 'clair'}`, good = dark ? 2 : 0;
   return { key: 'f' + w, q: `Trouve le ${w}`, say: `Trouve le ${w} !`, opts: shuffle([0, 1, 2]).map(i => ({ html: dot(COLOR_SHADES[c][i]), ok: i === good })), explain: `C'est le ${w} !`, help: dark ? 'Foncé, ça veut dire plus sombre, presque noir.' : 'Clair, ça veut dire plus pâle, presque blanc.' }; }
+
+/* ---------- NIVEAU 6 : CE1 ---------- */
+// La lettre qui manque dans le mot
+function gapQ() { const [w, em] = pick(WORDS), at = pick([...w].map((c, i) => i).filter(i => /[a-z]/.test(w[i]))), L = w[at], vow = 'aeiou', near = (vow.includes(L) ? 'aeiou' : 'bcdflmnprstv').split('').filter(c => c !== L && !WORDS.some(x => [x[0], ...x[2]].includes(w.slice(0, at) + c + w.slice(at + 1))));
+  return { key: 'l' + w + at, q: 'Quelle lettre manque ?', label: `La lettre qui manque dans « ${w} »`, show: `${em}<div style="font-size:.6em;font-weight:700;letter-spacing:2px">${w.slice(0, at)}<span style="color:#ff4d6d">_</span>${w.slice(at + 1)}</div>`, say: 'Regarde l\'image. Il manque une lettre. Laquelle ?', opts: shuffle([L, ...shuffle(near).slice(0, 3)]).map(k => ({ html: k, ok: k === L })), explain: `C'est bien écrit ${w} !`, help: W(`Sur l'image, on voit : ${w}. Il manque la lettre ${LN[L.toUpperCase()]}.`, `Sur l'image, on voit : ${w}. Il manque la lettre ${L}.`) }; }
+// Lire parmi quatre mots qui se ressemblent
+function lookQ() { const [w, em, list] = pick(WORDS), a = list.filter(x => x !== w), b = shuffle(WORDS.flatMap(x => x[2]).filter(x => x !== w && !list.includes(x) && Math.abs(x.length - w.length) < 2)).slice(0, 3 - a.length);
+  return { key: '4' + w, q: 'Lis et trouve le bon mot', label: `Lire « ${w} »`, show: em, say: 'Regarde l\'image. Quel est le bon mot ?', opts: shuffle([w, ...a, ...b]).map(k => ({ html: `<span style="font-size:.42em">${k}</span>`, ok: k === w })), explain: `C'est bien écrit ${w} !`, help: `Sur l'image, on voit : ${w}. Lis chaque mot doucement, du début jusqu'à la fin.` }; }
+// Calculs et nombres jusqu'à 99
+function bigNumQ() { const t = rnd(5), near = (n, ...l) => [...new Set(l.filter(x => x !== n && x >= 0 && x < 100))], two = (n, ...l) => shuffle(near(n, ...l)).slice(0, 2);
+  if (t === 0) { const a = 20 + rnd(60), b = 2 + rnd(8), n = a + b; return numQ(n, two(n, n + 1, n - 1, n + 10, n - 10), `${a} + ${b} = ?`, `Combien font ${a} plus ${b} ?`, '', `${a} plus ${b}, ça fait ${n} !`, `Tu pars de ${a} et tu avances de ${b} : ${countTo(a + 1, n)}.`); }
+  if (t === 1) { const a = 10 * (1 + rnd(5)), b = 10 * (1 + rnd(4)), n = a + b; return numQ(n, two(n, n + 10, n - 10, n - 20), `${a} + ${b} = ?`, `Combien font ${a} plus ${b} ?`, '', `${a} plus ${b}, ça fait ${n} !`, `Tu pars de ${a} et tu avances de ${b} : ${Array.from({ length: b / 10 }, (_, i) => a + 10 * (i + 1)).join(', ')}.`); }
+  if (t === 2) { const a = 20 + rnd(60), b = 2 + rnd(8), n = a - b; return numQ(n, two(n, n + 1, n - 1, n + 10, n - 10), `${a} − ${b} = ?`, `Combien font ${a} moins ${b} ?`, '', `${a} moins ${b}, ça fait ${n} !`, `Tu pars de ${a} et tu recules de ${b} : ${countTo(a - 1, n)}.`); }
+  if (t === 3) { const n = Math.random() < .5 ? 10 * (2 + rnd(7)) : 21 + rnd(70); return numQ(n - 1, two(n - 1, n + 1, n - 2, n - 11, n + 9), `Qui vient avant ${n} ?`, `Quel nombre vient juste avant ${n} ?`, '', `Avant ${n}, il y a ${n - 1} !`, `Compte avec moi : ${countTo(n - 3, n)}.`); }
+  let d = 2 + rnd(7), u = 1 + rnd(9); if (u === d) u = d - 1; const so = [...new Set([d * 10 + u, u * 10 + d, d * 10 + (u + 1) % 10])].filter(x => x > 10).sort((x, y) => x - y); if (so.length < 3) return bigNumQ(); const m = so[2];
+  return { key: 'g' + so.join('-'), q: 'Quel est le plus grand nombre ?', label: `Le plus grand : ${so.join(', ')}`, say: 'Trouve le plus grand nombre.', opts: shuffle(so).map(k => ({ html: k, ok: k === m })), explain: `${m} est le plus grand !`, help: `Quand on compte, on dit d'abord ${so[0]}, puis ${so[1]}, puis ${so[2]}. Le dernier est le plus grand.` }; }
+// Le mélange à l'envers : quelles deux couleurs donnent celle-ci ?
+function unmixQ() { const g = pick(COLOR_MIXES), [a, b, c] = g, two = x => `<span class="duo">${dot(colorBy(x[0])[1])}${dot(colorBy(x[1])[1])}</span>`;
+  return { key: 'u' + c, q: `Je mélange quoi pour faire ${du(c)} ?`, label: `Les couleurs pour faire ${du(c)}`, show: dot(colorBy(c)[1]).replace('class="dot" style="', 'class="dot" style="margin:0 auto;'), say: `Pour faire ${du(c)}, je mélange quoi ?`, opts: shuffle([g, ...others(COLOR_MIXES, g, 2, x => x[2])]).map(x => ({ html: two(x), ok: x === g })), explain: `${cap(a)} et ${b}, ça donne ${du(c)} !`, help: `Imagine deux pots de peinture. Si tu mélanges le ${a} et le ${b}, ça donne ${du(c)}.` }; }
+// Une suite plus longue, avec trois couleurs ou une couleur doublée
+function suiteQ() { const C3 = shuffle(COLORS.slice(0, 4)).slice(0, 3), p = pick([[0, 1, 2], [0, 0, 1], [0, 1, 1]]), len = 5 + rnd(2), seq = Array.from({ length: len }, (_, i) => C3[p[i % 3]]), nx = C3[p[len % 3]];
+  return { key: 'q' + seq.map(x => x[0][0]).join(''), q: 'Qu\'est-ce qui vient après ?', label: `Suite ${seq.map(x => x[0]).join(', ')}`, show: `<span class="longue">${seq.map(x => `<span class="sq" style="background:${x[1]}"></span>`).join('')}</span> ❓`, say: 'Regarde bien la suite. Quelle couleur vient après ?', opts: shuffle(C3).map(x => ({ html: dot(x[1]), ok: x === nx })), explain: `Après, c'est ${nx[0]} !`, help: `Dis les couleurs une par une : ${seq.map(x => x[0]).join(', ')}. Ça recommence toujours pareil, donc après, c'est ${nx[0]}.` }; }
+// Deviner l'animal avec un seul indice (seulement des indices qui ne vont qu'à un animal)
+const WHO = ['la vache', 'le lion', 'le cochon', 'le lapin', 'la grenouille', 'le poussin', "l'éléphant", 'le poisson', 'la girafe', 'le mouton', 'le tigre', 'le canard', 'le serpent', 'la tortue'];
+function whoQ() { const pool = ANIMALS.filter(x => WHO.includes(x[0])), g = pick(pool);
+  return { key: 'o' + g[0], q: 'Qui est-ce ?', label: `Devine : ${g[0]}`, show: '🔎', say: `${ANIMAL_HELP[g[0]]} Qui est-ce ?`, opts: shuffle([g, ...others(pool, g, 3)]).map(x => ({ html: x[1], ok: x === g })), explain: `Voici ${g[0]} !`, help: `Cherche ${g[0]}. ${ANIMAL_HELP[g[0]]}` }; }
+const LEGS = [['le chat', 4], ['le chien', 4], ['la vache', 4], ['le lion', 4], ['le cochon', 4], ['la grenouille', 4], ['le cheval', 4], ['la girafe', 4], ['le tigre', 4], ['la tortue', 4], ['le canard', 2], ['le poussin', 2], ['le canard', 2], ['le poussin', 2], ['le serpent', 0], ['le poisson', 0]];
+function legsQ() { const [nm, n] = pick(LEGS), em = ANIMALS.find(x => x[0] === nm)[1];
+  return { key: 'p' + nm, q: `Combien de pattes a ${nm} ?`, show: em, say: `Combien de pattes a ${nm} ?`, opts: shuffle([0, 2, 4]).map(k => ({ html: k, ok: k === n })), explain: n ? `${cap(nm)} a ${n} pattes !` : `${cap(nm)} n'a pas de pattes !`, help: n === 4 ? 'Il y en a deux devant, et deux derrière.' : n ? 'Il a deux ailes, et deux pattes.' : nm === 'le serpent' ? 'Il est long et n\'a pas de pattes.' : 'Il a des nageoires et vit dans l\'eau.' }; }
+// Trois indices en anglais : combien, quelle couleur, quel animal
+function enThreeQ() { const P3 = EN_ANIMALS.filter(x => x[0] !== 'fish'), n = 2 + rnd(3), c = pick(EN_COLORS.slice(0, 4)), g = pick(P3), t = [n, c, g], T = ([a, b, d]) => `${EN_NUM[a]} ${b[0]} ${d[0]}s`, L = [t, [pick([2, 3, 4].filter(x => x !== n)), c, g], [n, pick(others(EN_COLORS.slice(0, 4), c)), g], [n, c, pick(others(P3, g))]];
+  return { key: '3' + T(t), q: `🇬🇧 ${T(t)}`, say: [['Trouve', 'fr'], [T(t), 'en']], opts: shuffle(L).map(x => ({ html: `<span class="trio" style="background:${x[1][2]}">${x[2][2].repeat(x[0])}</span>`, ok: x === t })), explain: [[`${T(t)}!`, 'en']], help: [['En anglais,', 'fr'], [EN_NUM[n], 'en'], [`ça veut dire : ${n}.`, 'fr'], [c[0], 'en'], [`c'est la couleur ${c[1]}.`, 'fr'], [g[0], 'en'], [`c'est ${g[1]}.`, 'fr']] }; }
+// L'heure qu'il sera dans une heure, et des heures très proches
+function laterQ() { const h = 1 + rnd(12), m = pick([0, 0, 15, 30, 45]), up = (x, k) => (x + k - 1) % 12 + 1, n = up(h, 1);
+  return { key: `d${h}:${m}`, label: `Une heure après ${tLab(h, m)}`, q: 'Quelle heure dans une heure ?', show: clockSVG(h, m), say: 'Regarde l\'horloge. Quelle heure sera-t-il dans une heure ?', opts: shuffle([[n, 1], [h, 0], [up(h, 2), 0]]).map(([a, k]) => ({ html: tLab(a, m), ok: !!k, wide: true })), explain: `Dans une heure, il sera ${tSay(n, m)} !`, help: `Il est ${tSay(h, m)}. Dans une heure, la petite aiguille avance d'un seul nombre. Il sera ${tSay(n, m)}.` }; }
+function closeTimeQ() { const h = 1 + rnd(12), m = 5 * (1 + rnd(10)); return timeQ(h, m, Math.random() < .5, [[h, pick([m - 5, m + 5])], [pick([h % 12 + 1, (h + 10) % 12 + 1]), m]]); }
 
 /* ---------- L'HEURE ---------- */
 const MOMENTS = [['le matin', '🌅'], ['le midi', '☀️'], ['le soir', '🌆'], ['la nuit', '🌙']];
@@ -1676,7 +1723,7 @@ function celebrate(game) {
   const last = level >= LEVELS.length, st = $('#stage');
   $('#sAv').textContent = prof.av; $('#sAcc').textContent = (prof.wear || []).join(' '); $('#sName').textContent = prof.name ? `Bravo ${prof.name} !` : 'Bravo !';
   $('#sAv').title = prof.hero || '';
-  $('#sMsg').textContent = last ? `Tu as réussi le niveau CP Champion en ${GAMES[gameId].name} ! ${G('Tu es un vrai expert', 'Tu es une vraie experte', 'Quel travail')} !` : `${good}/${QUESTIONS_PER_LEVEL} ! Tu passes au niveau ${LEVELS[level].t} !`;
+  $('#sMsg').textContent = last ? `Tu as réussi le niveau ${LEVELS[LEVELS.length - 1].t} en ${GAMES[gameId].name} ! ${G('Tu es un vrai expert', 'Tu es une vraie experte', 'Quel travail')} !` : `${good}/${QUESTIONS_PER_LEVEL} ! Tu passes au niveau ${LEVELS[level].t} !`;
   if (game) $('#sMsg').append(document.createElement('br'), `${game.em} Jeu bonus débloqué : ${game.name} !`);
   const tp = document.createElement('span'); tp.className = 'tip'; tp.innerHTML = `${petHTML()} 🦉 ${esc(tip)}`; $('#sMsg').append(tp);
   $('#sNext').textContent = !last ? 'Niveau suivant ➜' : guided ? 'Continuer ➜' : 'Retour aux niveaux';
@@ -1809,7 +1856,7 @@ function footGame() {
 /* ---------- LE GUIDE : Malin le hibou accompagne l'enfant du début à la fin ---------- */
 let guided = false, tapT = 0, guideList = [];
 const GAME_SAY = { couleurs: 'les couleurs', lettres: 'les lettres', chiffres: 'les chiffres', monde: 'les animaux et le monde', anglais: "l'anglais", heure: "l'heure" };
-const ORDER = Object.keys(GAME_SAY), ORD = ['', 'un', 'deux', 'trois', 'quatre', 'cinq'];
+const ORDER = Object.keys(GAME_SAY), ORD = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'];
 // Relance : si l'enfant ne touche à rien, la voix l'appelle et l'aide, jusqu'à ce qu'il joue ou quitte. Les relances s'espacent (10 s → 1 min)
 let nud = null, nudT = 0, nudN = 0, nudBusy = 0, nudGap = 0, hideT = 0;
 const CALL = () => pick([`${kid()}, tu es là ?`, `Coucou ${kid()} !`, `Hé, ${kid()} !`, `${kid()}, je t'attends !`, `On continue, ${kid()} ?`]);
@@ -1833,7 +1880,7 @@ const RULES = {
 let askNow = null;
 function ask(pre, question, opts, back) {
   show('guide'); askNow = { question, opts, back }; $('#gText').textContent = question.replace(/ ([?!:])/g, '\u00a0$1'); $('#gPet').innerHTML = petHTML();
-  $('#gCards').innerHTML = opts.map((o, i) => `<button class="gcard c${o.c ?? i % 4}" data-i="${i}"><span class="ge">${o.em}</span><span class="gt">${esc(o.t)}</span>${o.lv ? `<span class="gl" role="img" aria-label="niveau ${o.lv} sur 5">${'★'.repeat(o.lv)}<i>${'★'.repeat(5 - o.lv)}</i></span>` : ''}</button>`).join('');
+  $('#gCards').innerHTML = opts.map((o, i) => `<button class="gcard c${o.c ?? i % 4}" data-i="${i}"><span class="ge">${o.em}</span><span class="gt">${esc(o.t)}</span>${o.lv ? `<span class="gl" role="img" aria-label="niveau ${o.lv} sur ${NIV}">${'★'.repeat(o.lv)}<i>${'★'.repeat(NIV - o.lv)}</i></span>` : ''}</button>`).join('');
   $('#gCards').className = 'gcards color n' + opts.length; $('#gNiv').style.display = 'none';
   sayAsk(pre); setNudge(() => sayAsk(`${CALL()} Touche une image !`, true));
 }
@@ -1847,7 +1894,7 @@ function drawNiv() { const n = Math.min(...ORDER.map(niv)), B = $('#gNiv'); B.st
   $('#gStars').innerHTML = LEVELS.map((L, i) => `<button class="${i < n ? 'on' : ''}" data-n="${i + 1}" aria-label="Niveau ${i + 1} : ${L.t}" aria-pressed="${i + 1 === n}">★</button>`).join(''); }
 $('#gStars').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; sndGood();
   for (const g of ORDER) { const p = P(g); p.open = Math.max(p.open, n); p.cur = n; } prof.now = null; saveKids(); drawNiv(); glow();
-  document.querySelectorAll('#gCards .gl').forEach(x => { x.innerHTML = '★'.repeat(n) + `<i>${'★'.repeat(5 - n)}</i>`; x.setAttribute('aria-label', `niveau ${n} sur 5`); });
+  document.querySelectorAll('#gCards .gl').forEach(x => { x.innerHTML = '★'.repeat(n) + `<i>${'★'.repeat(NIV - n)}</i>`; x.setAttribute('aria-label', `niveau ${n} sur ${NIV}`); });
   speak(`Niveau ${ORD[n]}. Touche une image !`); };
 $('#gPet').onclick = openPet;
 // Retour : d'abord l'écran d'avant, puis « tu veux arrêter ? »
@@ -2094,7 +2141,7 @@ function mergeKid(a, b) {
   const newer = (x, y, i) => { const r = { ...x }; for (const f in y) if (!r[f] || y[f][i] > r[f][i]) r[f] = y[f]; return r; }; k.hard = newer(a.hard, b.hard, 2); k.conf = newer(a.conf, b.conf, 1);
   k.log = [...a.log, ...b.log].filter((x, i, l) => l.findIndex(y => y[1] === x[1] && y[2] === x[2]) === i).sort((x, y) => x[0] < y[0] ? -1 : 1).slice(-60);
   if (a.ep !== b.ep) { const e = a.ep > b.ep ? a : b; k.ep = e.ep; k.prog = JSON.parse(JSON.stringify(e.prog)); k.now = e.now && { ...e.now }; k.redo = JSON.parse(JSON.stringify(e.redo)); } // niveaux remis à zéro : la remise à zéro gagne
-  else for (const g of GAME_IDS) { const x = a.prog[g], y = b.prog[g]; if (!x && !y) continue; const best = {}; for (let i = 1; i <= 5; i++) { const m = Math.max(x && x.best[i] || 0, y && y.best[i] || 0); if (m) best[i] = m; } k.prog[g] = { open: Math.max(x ? x.open : 1, y ? y.open : 1), best, v3: 1 }; const u = ((a.act >= b.act ? x : y) || {}).cur; if (u) k.prog[g].cur = Math.min(u, k.prog[g].open); }
+  else for (const g of GAME_IDS) { const x = a.prog[g], y = b.prog[g]; if (!x && !y) continue; const best = {}; for (let i = 1; i <= NIV; i++) { const m = Math.max(x && x.best[i] || 0, y && y.best[i] || 0); if (m) best[i] = m; } k.prog[g] = { open: Math.max(x ? x.open : 1, y ? y.open : 1), best, v3: 1 }; const u = ((a.act >= b.act ? x : y) || {}).cur; if (u) k.prog[g].cur = Math.min(u, k.prog[g].open); }
   return keepNew(k, o);
 }
 const sameName = (a, b) => a.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() === b.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
@@ -2284,7 +2331,7 @@ function drawSuivi() {
   }
   // Progrès par matière
   H += `<div class="box"><h3>Ses progrès par matière</h3>${GAME_IDS.slice(0, 6).map(g => { const P2 = k.prog[g] || { open: 1, best: {} }, done = Object.values(P2.best).filter(b => b >= TO_PASS).length, a = c.g[g], b = p.g[g], pc = a && a[0] ? Math.round(a[1] / a[0] * 100) : null, d = a && b && a[0] >= 10 && b[0] >= 10 ? pc - Math.round(b[1] / b[0] * 100) : null;
-    return `<div class="sub2"><span class="se">${GAME_EMO[g]}</span><div><b>${GAMES[g].name}</b><div class="lv5" role="img" aria-label="${done} niveaux réussis sur 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= done ? 'on' : ''}"></i>`).join('')}</div><small>${pl(done, 'niveau', 'niveaux')} sur 5</small></div><div class="r">${pc === null ? '<small>pas joué</small>' : `<b>${pc} %</b><small>${pl(a[0], 'question')}${d === null ? '' : d >= 5 ? `<br>en hausse : +${d}` : d <= -5 ? `<br>en baisse : −${-d}` : '<br>stable'}</small>`}</div></div>`; }).join('')}<p class="note">Le pourcentage compte les réussites du premier coup, ${per}.</p></div>`;
+    return `<div class="sub2"><span class="se">${GAME_EMO[g]}</span><div><b>${GAMES[g].name}</b><div class="lv5" role="img" aria-label="${done} niveaux réussis sur ${NIV}">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= done ? 'on' : ''}"></i>`).join('')}</div><small>${pl(done, 'niveau', 'niveaux')} sur ${NIV}</small></div><div class="r">${pc === null ? '<small>pas joué</small>' : `<b>${pc} %</b><small>${pl(a[0], 'question')}${d === null ? '' : d >= 5 ? `<br>en hausse : +${d}` : d <= -5 ? `<br>en baisse : −${-d}` : '<br>stable'}</small>`}</div></div>`; }).join('')}<p class="note">Le pourcentage compte les réussites du premier coup, ${per}.</p></div>`;
   // Ce qui bloque, et quoi faire
   const old = Date.now() - 45 * 864e5, conf = Object.entries(k.conf).map(([id, v]) => [...id.split('|'), ...v]).filter(x => x[3] >= 2 && x[4] > old && GAMES[x[0]]).sort((a, b) => b[3] - a[3]).slice(0, 2), blk = hard.filter(x => x[3] < 2 && x[4] > old && (x[2] >= 2 || hard.length < 4)).sort((a, b) => b[2] - a[2]).slice(0, 4 - conf.length);
   H += `<div class="box"><h3>Ce qui le bloque`.replace('le bloque', k.g === 'f' ? 'la bloque' : 'le bloque') + `</h3>${conf.length || blk.length ? [...conf.map(x => [x[0], `${esc(N)} confond « ${esc(x[1])} » et « ${esc(x[2])} »`, x[3]]), ...blk.map(x => [x[0], esc(x[1].replace(/ \?$/, '')), x[2]])].map(([g, t, n]) => `<div class="blk"><span class="se">${GAME_EMO[g]}</span><div><b>${t}</b> <small>${pl(n, 'erreur')}</small><p>${GTIP[g]}</p></div></div>`).join('') : '<p class="st">Rien de particulier pour l\'instant. Ce qui revient plusieurs fois s\'affichera ici, avec une idée pour l\'aider.</p>'}</div>`;
@@ -2496,7 +2543,7 @@ const sndBad = () => tone([220, 170], .14, 'sine', .12);
 const sndWin = () => tone([523, 659, 784, 1047, 784, 1047], .14, 'triangle', .2);
 
 /* ---------- MISE À JOUR AUTOMATIQUE ---------- */
-const VERSION = 'mini-malins-v39'; // le même numéro que dans sw.js
+const VERSION = 'mini-malins-v40'; // le même numéro que dans sw.js
 let newV = '', lastCheck = 0;
 // La réponse du site donne la vraie heure : changer la date du téléphone ne remet plus la limite de temps à zéro
 function trueTime(r) { const t = Date.parse(r.headers.get('date') || ''); if (!t) return; const d = t + num(r.headers.get('age'), 864e5) * 1000 - Date.now(); setTime(Date.now() + d); }
